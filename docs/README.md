@@ -16,5 +16,6 @@ Piano di progetto diviso per fasi. Ogni file è una pagina importabile in Notion
 | 09-rischi-decisioni.md | Rischi, decisioni aperte, prossimi passi, fonti |
 | 10-architettura.md | Architettura, design pattern, best practice di codice, CI/CD, produzione |
 | 11-piano-funzionalita.md | Funzionalità mancanti, fasi di sviluppo, prossimo passo |
+| 12-multistore-multilingua.md | Piano tecnico per più negozi e più lingue su un solo backend |
 
 Aggiornato al 28/11/2026.
