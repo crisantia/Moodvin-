@@ -14,5 +14,7 @@ Piano di progetto diviso per fasi. Ogni file è una pagina importabile in Notion
 | 07-test-collaudo.md | Tipi di test, checklist UAT, criteri di go-live |
 | 08-go-live.md | Checklist di produzione, gestione dopo il rilascio |
 | 09-rischi-decisioni.md | Rischi, decisioni aperte, prossimi passi, fonti |
+| 10-architettura.md | Architettura, design pattern, best practice di codice, CI/CD, produzione |
+| 11-piano-funzionalita.md | Funzionalità mancanti, fasi di sviluppo, prossimo passo |
 
-Aggiornato al 21/11/2026.
+Aggiornato al 28/11/2026.
