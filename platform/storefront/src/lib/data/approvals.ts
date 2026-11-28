@@ -1,6 +1,6 @@
 "use server"
 
-import { sdk } from "@/lib/config"
+import { getSdk } from "@/lib/stores/context"
 import {
   getAuthHeaders,
   getCacheOptions,
@@ -40,7 +40,7 @@ export const listApprovals = async ({
     ...(await getCacheOptions("approvals")),
   }
 
-  const result = await sdk.client.fetch<StoreApprovalsResponse>(
+  const result = await (await getSdk()).client.fetch<StoreApprovalsResponse>(
     `/store/approvals`,
     {
       query: {
@@ -71,7 +71,7 @@ export const updateApproval = async (
     ...(await getAuthHeaders()),
   }
 
-  const { approval } = await sdk.client.fetch<StoreApprovalResponse>(
+  const { approval } = await (await getSdk()).client.fetch<StoreApprovalResponse>(
     `/store/approvals/${approvalId}`,
     {
       method: "POST",

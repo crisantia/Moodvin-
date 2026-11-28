@@ -1,6 +1,6 @@
 "use server"
 
-import { sdk } from "@/lib/config"
+import { getSdk } from "@/lib/stores/context"
 import {
   getAuthHeaders,
   getCacheOptions,
@@ -24,7 +24,7 @@ export const createQuote = async () => {
 
   const cartId = await getCartId()
 
-  return sdk.client
+  return (await getSdk()).client
     .fetch<StoreQuoteResponse>(`/store/quotes`, {
       method: "POST",
       body: { cart_id: cartId },
@@ -48,7 +48,7 @@ export const fetchQuotes = async (query?: QuoteFilterParams) => {
     ...(await getCacheOptions("quotes")),
   }
 
-  return sdk.client.fetch<StoreQuotesResponse>(
+  return (await getSdk()).client.fetch<StoreQuotesResponse>(
     `/store/quotes?order=-created_at`,
     {
       method: "GET",
@@ -68,7 +68,7 @@ export const fetchQuote = async (id: string, query?: QuoteFilterParams) => {
     ...(await getCacheOptions(["quote", id].join("-"))),
   }
 
-  return sdk.client.fetch<StoreQuoteResponse>(`/store/quotes/${id}`, {
+  return (await getSdk()).client.fetch<StoreQuoteResponse>(`/store/quotes/${id}`, {
     method: "GET",
     query,
     headers,
@@ -88,7 +88,7 @@ export const fetchQuotePreview = async (
     ...(await getCacheOptions(["quotePreview", id].join("-"))),
   }
 
-  return sdk.client.fetch<StoreQuotePreviewResponse>(
+  return (await getSdk()).client.fetch<StoreQuotePreviewResponse>(
     `/store/quotes/${id}/preview`,
     {
       method: "GET",
@@ -104,7 +104,7 @@ export const acceptQuote = async (id: string) => {
     ...(await getAuthHeaders()),
   }
 
-  return sdk.client
+  return (await getSdk()).client
     .fetch<StoreQuoteResponse>(`/store/quotes/${id}/accept`, {
       method: "POST",
       body: {},
@@ -133,7 +133,7 @@ export const rejectQuote = async (id: string) => {
     ...(await getAuthHeaders()),
   }
 
-  return sdk.client
+  return (await getSdk()).client
     .fetch<StoreQuoteResponse>(`/store/quotes/${id}/reject`, {
       method: "POST",
       body: {},
@@ -158,7 +158,7 @@ export const createQuoteMessage = async (
     ...(await getAuthHeaders()),
   }
 
-  return sdk.client
+  return (await getSdk()).client
     .fetch<StoreQuoteResponse>(`/store/quotes/${id}/messages`, {
       method: "POST",
       body,

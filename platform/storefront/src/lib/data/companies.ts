@@ -1,6 +1,6 @@
 "use server"
 
-import { sdk } from "@/lib/config"
+import { getSdk } from "@/lib/stores/context"
 import {
   getAuthHeaders,
   getCacheOptions,
@@ -27,7 +27,7 @@ export const retrieveCompany = async (companyId: string) => {
     ...(await getCacheOptions("companies")),
   }
 
-  const { company } = await sdk.client.fetch<StoreCompanyResponse>(
+  const { company } = await (await getSdk()).client.fetch<StoreCompanyResponse>(
     `/store/companies/${companyId}`,
     {
       query: {
@@ -50,7 +50,7 @@ export const createCompany = async (data: StoreCreateCompany) => {
 
   const {
     companies: [company],
-  } = await sdk.client.fetch<StoreCompaniesResponse>(`/store/companies`, {
+  } = await (await getSdk()).client.fetch<StoreCompaniesResponse>(`/store/companies`, {
     method: "POST",
     body: data,
     headers,
@@ -74,7 +74,7 @@ export const updateCompany = async (data: StoreUpdateCompany) => {
     ...(await getAuthHeaders()),
   }
 
-  const company = await sdk.client.fetch<StoreCompanyResponse>(
+  const company = await (await getSdk()).client.fetch<StoreCompanyResponse>(
     `/store/companies/${id}`,
     {
       method: "POST",
@@ -96,7 +96,7 @@ export const createEmployee = async (data: StoreCreateEmployee) => {
     ...(await getAuthHeaders()),
   }
 
-  const employee = await sdk.client.fetch<StoreEmployeeResponse>(
+  const employee = await (await getSdk()).client.fetch<StoreEmployeeResponse>(
     `/store/companies/${company_id}/employees`,
     {
       method: "POST",
@@ -122,7 +122,7 @@ export const updateEmployee = async (data: StoreUpdateEmployee) => {
     ...(await getAuthHeaders()),
   }
 
-  const employee = await sdk.client.fetch<StoreEmployeeResponse>(
+  const employee = await (await getSdk()).client.fetch<StoreEmployeeResponse>(
     `/store/companies/${company_id}/employees/${id}`,
     {
       method: "POST",
@@ -142,7 +142,7 @@ export const deleteEmployee = async (companyId: string, employeeId: string) => {
     ...(await getAuthHeaders()),
   }
 
-  await sdk.client.fetch(
+  await (await getSdk()).client.fetch(
     `/store/companies/${companyId}/employees/${employeeId}`,
     {
       method: "DELETE",
@@ -164,7 +164,7 @@ export const updateApprovalSettings = async (
     Accept: "plain/text",
   }
 
-  await sdk.client.fetch(`/store/companies/${companyId}/approval-settings`, {
+  await (await getSdk()).client.fetch(`/store/companies/${companyId}/approval-settings`, {
     method: "POST",
     body: {
       requires_admin_approval: requiresAdminApproval,

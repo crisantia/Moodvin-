@@ -1,6 +1,6 @@
 "use server"
 
-import { sdk } from "@/lib/config"
+import { getSdk } from "@/lib/stores/context"
 import { getAuthHeaders, getCacheOptions } from "@/lib/data/cookies"
 import { StoreFreeShippingPrice } from "@/types/shipping-option/http"
 import { HttpTypes } from "@medusajs/types"
@@ -14,7 +14,7 @@ export const listCartShippingMethods = async (cartId: string) => {
     ...(await getCacheOptions("fulfillment")),
   }
 
-  return sdk.client
+  return (await getSdk()).client
     .fetch<HttpTypes.StoreShippingOptionListResponse>(
       `/store/shipping-options`,
       {
@@ -42,7 +42,7 @@ export const listCartFreeShippingPrices = async (
     ...(await getCacheOptions("freeShipping")),
   }
 
-  return sdk.client
+  return (await getSdk()).client
     .fetch<{
       prices: StoreFreeShippingPrice[]
     }>(`/store/free-shipping/prices`, {

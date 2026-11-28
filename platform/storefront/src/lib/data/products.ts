@@ -1,6 +1,6 @@
 "use server"
 
-import { sdk } from "@/lib/config"
+import { getSdk } from "@/lib/stores/context"
 import { getAuthHeaders, getCacheOptions } from "@/lib/data/cookies"
 import { getRegion } from "@/lib/data/regions"
 import { sortProducts } from "@/lib/util/sort-products"
@@ -22,7 +22,7 @@ export const getProductsById = async ({
     ...(await getCacheOptions("products")),
   }
 
-  return sdk.client
+  return (await getSdk()).client
     .fetch<{ products: HttpTypes.StoreProduct[] }>(`/store/products`, {
       credentials: "include",
       method: "GET",
@@ -48,7 +48,7 @@ export const getProductByHandle = async (handle: string, regionId: string) => {
     ...(await getCacheOptions("products")),
   }
 
-  return sdk.client
+  return (await getSdk()).client
     .fetch<{ products: HttpTypes.StoreProduct[] }>(`/store/products`, {
       credentials: "include",
       method: "GET",
@@ -98,7 +98,7 @@ export const listProducts = async ({
     ...(await getCacheOptions("products")),
   }
 
-  return sdk.client
+  return (await getSdk()).client
     .fetch<{ products: HttpTypes.StoreProduct[]; count: number }>(
       `/store/products`,
       {

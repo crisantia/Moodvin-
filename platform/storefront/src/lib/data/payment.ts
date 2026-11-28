@@ -1,6 +1,6 @@
 "use server"
 
-import { sdk } from "@/lib/config"
+import { getSdk } from "@/lib/stores/context"
 import { getAuthHeaders, getCacheOptions } from "@/lib/data/cookies"
 import { HttpTypes } from "@medusajs/types"
 
@@ -14,7 +14,7 @@ export const listCartPaymentMethods = async (regionId: string) => {
     ...(await getCacheOptions("payment_providers")),
   }
 
-  return sdk.client
+  return (await getSdk()).client
     .fetch<HttpTypes.StorePaymentProviderListResponse>(
       `/store/payment-providers`,
       {

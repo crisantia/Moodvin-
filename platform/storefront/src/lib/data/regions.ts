@@ -1,6 +1,6 @@
 "use server"
 
-import { sdk } from "@/lib/config"
+import { getSdk } from "@/lib/stores/context"
 import medusaError from "@/lib/util/medusa-error"
 import { HttpTypes } from "@medusajs/types"
 import { getCacheOptions } from "./cookies"
@@ -10,7 +10,7 @@ export const listRegions = async (): Promise<HttpTypes.StoreRegion[]> => {
     ...(await getCacheOptions("regions")),
   }
 
-  return sdk.client
+  return (await getSdk()).client
     .fetch<{ regions: HttpTypes.StoreRegion[] }>(`/store/regions`, {
       method: "GET",
       next,
@@ -27,7 +27,7 @@ export const retrieveRegion = async (
     ...(await getCacheOptions(["regions", id].join("-"))),
   }
 
-  return sdk.client
+  return (await getSdk()).client
     .fetch<{ region: HttpTypes.StoreRegion }>(`/store/regions/${id}`, {
       method: "GET",
       next,

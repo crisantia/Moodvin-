@@ -1,4 +1,4 @@
-import { sdk } from "@/lib/config"
+import { getSdk } from "@/lib/stores/context"
 import { getAuthHeaders } from "@/lib/data/cookies"
 import { getProductByHandle } from "@/lib/data/products"
 import { getRegion, listRegions } from "@/lib/data/regions"
@@ -22,7 +22,7 @@ export async function generateStaticParams() {
       return []
     }
 
-    const { products } = await sdk.store.product.list(
+    const { products } = await (await getSdk()).store.product.list(
       { fields: "handle" },
       { next: { tags: ["products"] }, ...(await getAuthHeaders()) }
     )

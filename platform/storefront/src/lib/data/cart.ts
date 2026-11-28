@@ -1,6 +1,7 @@
 "use server"
 
-import { sdk } from "@/lib/config"
+import { MEDUSA_BACKEND_URL } from "@/lib/config"
+import { getSdk, getStoreContext } from "@/lib/stores/context"
 import medusaError from "@/lib/util/medusa-error"
 import { StoreApprovalResponse } from "@/types/approval"
 import { HttpTypes } from "@medusajs/types"
@@ -34,7 +35,7 @@ export async function retrieveCart(id?: string) {
     ...(await getCacheOptions("carts")),
   }
 
-  return await sdk.client
+  return await (await getSdk()).client
     .fetch<HttpTypes.StoreCartResponse>(`/store/carts/${cartId}`, {
       credentials: "include",
       method: "GET",
@@ -75,7 +76,7 @@ export async function getOrSetCart(countryCode: string) {
       },
     }
 
-    const cartResp = await sdk.store.cart.create(body, {}, headers)
+    const cartResp = await (await getSdk()).store.cart.create(body, {}, headers)
 
     setCartId(cartResp.cart.id)
 
@@ -86,7 +87,7 @@ export async function getOrSetCart(countryCode: string) {
   }
 
   if (cart && cart?.region_id !== region.id) {
-    await sdk.store.cart.update(cart.id, { region_id: region.id }, {}, headers)
+    await (await getSdk()).store.cart.update(cart.id, { region_id: region.id }, {}, headers)
     const cartCacheTag = await getCacheTag("carts")
     revalidateTag(cartCacheTag)
   }
@@ -105,7 +106,7 @@ export async function updateCart(data: HttpTypes.StoreUpdateCart) {
     ...(await getAuthHeaders()),
   }
 
-  return sdk.store.cart
+  return (await getSdk()).store.cart
     .update(cartId, data, {}, headers)
     .then(async ({ cart }) => {
       const fullfillmentCacheTag = await getCacheTag("fulfillment")
@@ -139,7 +140,7 @@ export async function addToCart({
     ...(await getAuthHeaders()),
   }
 
-  await sdk.store.cart
+  await (await getSdk()).store.cart
     .createLineItem(
       cart.id,
       {
@@ -171,18 +172,16 @@ export async function addToCartBulk({
     throw new Error("Error retrieving or creating cart")
   }
 
-  const headers = {
-    "Content-Type": "application/json",
-    ...(await getAuthHeaders()),
-  } as Record<string, any>
+  const { publishableKey } = await getStoreContext()
 
-  if (process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY) {
-    headers["x-publishable-api-key"] =
-      process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    "x-publishable-api-key": publishableKey,
+    ...(await getAuthHeaders()),
   }
 
   await fetch(
-    `${process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL}/store/carts/${cart.id}/line-items/bulk`,
+    `${MEDUSA_BACKEND_URL}/store/carts/${cart.id}/line-items/bulk`,
     {
       method: "POST",
       headers,
@@ -219,7 +218,7 @@ export async function updateLineItem({
     ...(await getAuthHeaders()),
   }
 
-  await sdk.store.cart
+  await (await getSdk()).store.cart
     .updateLineItem(cartId, lineId, data, {}, headers)
     .then(async () => {
       const fullfillmentCacheTag = await getCacheTag("fulfillment")
@@ -244,7 +243,7 @@ export async function deleteLineItem(lineId: string) {
     ...(await getAuthHeaders()),
   }
 
-  await sdk.store.cart
+  await (await getSdk()).store.cart
     .deleteLineItem(cartId, lineId, headers)
     .then(async () => {
       const fullfillmentCacheTag = await getCacheTag("fulfillment")
@@ -280,7 +279,7 @@ export async function setShippingMethod({
     ...(await getAuthHeaders()),
   }
 
-  return sdk.store.cart
+  return (await getSdk()).store.cart
     .addShippingMethod(cartId, { option_id: shippingMethodId }, {}, headers)
     .then(async () => {
       const cartCacheTag = await getCacheTag("carts")
@@ -300,7 +299,7 @@ export async function initiatePaymentSession(
     ...(await getAuthHeaders()),
   }
 
-  return sdk.store.payment
+  return (await getSdk()).store.payment
     .initiatePaymentSession(cart, data, {}, headers)
     .then(async (resp) => {
       const cartCacheTag = await getCacheTag("carts")
@@ -487,7 +486,7 @@ export async function placeOrder(
   const ordersTag = await getCacheTag("orders")
   const approvalsTag = await getCacheTag("approvals")
 
-  const response = await sdk.store.cart
+  const response = await (await getSdk()).store.cart
     .complete(id, {}, headers)
     .catch(medusaError)
 
@@ -546,7 +545,7 @@ export async function createCartApproval(cartId: string, createdBy: string) {
     ...(await getAuthHeaders()),
   }
 
-  const { approval } = await sdk.client
+  const { approval } = await (await getSdk()).client
     .fetch<StoreApprovalResponse>(`/store/carts/${cartId}/approvals`, {
       method: "POST",
       headers,

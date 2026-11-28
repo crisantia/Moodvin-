@@ -1,6 +1,6 @@
 "use server"
 
-import { sdk } from "@/lib/config"
+import { getSdk } from "@/lib/stores/context"
 import medusaError from "@/lib/util/medusa-error"
 import { B2BCustomer } from "@/types/global"
 import { HttpTypes } from "@medusajs/types"
@@ -32,7 +32,7 @@ export const retrieveCustomer = async (): Promise<B2BCustomer | null> => {
     ...(await getCacheOptions("customers")),
   }
 
-  return await sdk.client
+  return await (await getSdk()).client
     .fetch<{ customer: B2BCustomer }>(`/store/customers/me`, {
       method: "GET",
       query: {
@@ -51,7 +51,7 @@ export const updateCustomer = async (body: HttpTypes.StoreUpdateCustomer) => {
     ...(await getAuthHeaders()),
   }
 
-  const updateRes = await sdk.store.customer
+  const updateRes = await (await getSdk()).store.customer
     .update(body, {}, headers)
     .then(({ customer }) => customer)
     .catch(medusaError)
@@ -73,20 +73,20 @@ export async function signup(_currentState: unknown, formData: FormData) {
   }
 
   try {
-    const token = await sdk.auth.register("customer", "emailpass", {
+    const token = await (await getSdk()).auth.register("customer", "emailpass", {
       email: customerForm.email,
       password: password,
     })
 
     const customHeaders = { authorization: `Bearer ${token}` }
 
-    const { customer: createdCustomer } = await sdk.store.customer.create(
+    const { customer: createdCustomer } = await (await getSdk()).store.customer.create(
       customerForm,
       {},
       customHeaders
     )
 
-    const loginToken = await sdk.auth.login("customer", "emailpass", {
+    const loginToken = await (await getSdk()).auth.login("customer", "emailpass", {
       email: customerForm.email,
       password,
     })
@@ -137,7 +137,7 @@ export async function login(_currentState: unknown, formData: FormData) {
   const password = formData.get("password") as string
 
   try {
-    await sdk.auth
+    await (await getSdk()).auth
       .login("customer", "emailpass", { email, password })
       .then(async (token) => {
         track("customer_logged_in")
@@ -179,7 +179,7 @@ export async function login(_currentState: unknown, formData: FormData) {
 }
 
 export async function signout(countryCode: string, customerId: string) {
-  await sdk.auth.logout()
+  await (await getSdk()).auth.logout()
   removeAuthToken()
   track("customer_logged_out")
 
@@ -213,7 +213,7 @@ export async function transferCart() {
     ...(await getAuthHeaders()),
   }
 
-  await sdk.store.cart.transferCart(cartId, {}, headers)
+  await (await getSdk()).store.cart.transferCart(cartId, {}, headers)
 
   const cartCacheTag = await getCacheTag("carts")
 
@@ -241,7 +241,7 @@ export const addCustomerAddress = async (
     ...(await getAuthHeaders()),
   }
 
-  return sdk.store.customer
+  return (await getSdk()).store.customer
     .createAddress(address, {}, headers)
     .then(async () => {
       const cacheTag = await getCacheTag("customers")
@@ -260,7 +260,7 @@ export const deleteCustomerAddress = async (
     ...(await getAuthHeaders()),
   }
 
-  await sdk.store.customer
+  await (await getSdk()).store.customer
     .deleteAddress(addressId, headers)
     .then(async () => {
       const cacheTag = await getCacheTag("customers")
@@ -295,7 +295,7 @@ export const updateCustomerAddress = async (
     ...(await getAuthHeaders()),
   }
 
-  return sdk.store.customer
+  return (await getSdk()).store.customer
     .updateAddress(addressId, address, {}, headers)
     .then(async () => {
       const cacheTag = await getCacheTag("customers")

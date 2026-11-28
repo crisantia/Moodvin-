@@ -1,6 +1,6 @@
 "use server"
 
-import { sdk } from "@/lib/config"
+import { getSdk } from "@/lib/stores/context"
 import { HttpTypes } from "@medusajs/types"
 import { getCacheOptions } from "./cookies"
 
@@ -13,7 +13,7 @@ export const listCategories = async (
 
   const limit = query?.limit || 100
 
-  return sdk.client
+  return (await getSdk()).client
     .fetch<{ product_categories: HttpTypes.StoreProductCategory[] }>(
       "/store/product-categories",
       {
@@ -39,7 +39,7 @@ export const getCategoryByHandle = async (
     ...(await getCacheOptions("categories")),
   }
 
-  return sdk.client
+  return (await getSdk()).client
     .fetch<HttpTypes.StoreProductCategoryListResponse>(
       `/store/product-categories`,
       {
