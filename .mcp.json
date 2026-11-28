@@ -7,6 +7,13 @@
         "PATH": "/home/csant/.nvm/versions/node/v20.20.2/bin:/usr/local/bin:/usr/bin:/bin"
       }
     },
+    "chrome-devtools": {
+      "command": "/home/csant/.nvm/versions/node/v20.20.2/bin/npx",
+      "args": ["-y", "chrome-devtools-mcp@latest"],
+      "env": {
+        "PATH": "/home/csant/.nvm/versions/node/v20.20.2/bin:/usr/local/bin:/usr/bin:/bin"
+      }
+    },
     "playwright-firefox": {
       "command": "/home/csant/.nvm/versions/node/v20.20.2/bin/npx",
       "args": ["-y", "@playwright/mcp@latest", "--browser", "firefox"],
