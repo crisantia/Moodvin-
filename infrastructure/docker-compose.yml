@@ -1,0 +1,154 @@
+name: medusa-dev
+
+services:
+  # ---------- Database ----------
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-medusa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-medusa}
+      POSTGRES_DB: ${POSTGRES_DB:-medusa}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-medusa} -d ${POSTGRES_DB:-medusa}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------- Cache / Event bus ----------
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ---------- File storage S3 compatibile (immagini, PDF, export) ----------
+  # In produzione si sostituisce con AWS S3 / Cloudflare R2 cambiando solo le
+  # variabili S3_* del backend.
+  #
+  # NOTA RETE: medusa e storefront condividono la rete di questo container
+  # (network_mode: service:seaweedfs). Così "localhost:8333", "localhost:9000"
+  # e "localhost:8000" funzionano uguali dal browser e dai container.
+  # Per questo le porte di medusa e storefront sono pubblicate qui.
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    restart: unless-stopped
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json -master.volumeSizeLimitMB=1024
+    ports:
+      - "8333:8333"   # API S3
+      - "8888:8888"   # Filer UI (sfoglia i file) -> http://localhost:8888
+      - "9000:9000"   # Medusa API + Admin -> http://localhost:9000/app
+      - "8000:8000"   # Storefront -> http://localhost:8000
+    volumes:
+      - seaweedfs_data:/data
+      - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+
+  # Crea il bucket all'avvio (se esiste già non fa nulla)
+  seaweedfs-init:
+    image: curlimages/curl:latest
+    restart: "no"
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        until curl -s -o /dev/null http://seaweedfs:8333; do echo "attendo seaweedfs..."; sleep 2; done
+        curl -s --aws-sigv4 "aws:amz:${S3_REGION:-us-east-1}:s3" \
+          --user "${S3_ACCESS_KEY_ID:-medusa}:${S3_SECRET_ACCESS_KEY:-medusa-secret}" \
+          -X PUT "http://seaweedfs:8333/${S3_BUCKET:-medusa}"
+        echo "bucket ${S3_BUCKET:-medusa} pronto"
+    depends_on:
+      - seaweedfs
+
+  # ---------- Medusa backend + Admin (platform/backend) ----------
+  # Si avvia con: docker compose --profile app up
+  # NOTA: il codice sta in /server (non /app) perché l'Admin di Medusa è
+  # servito su /app e Vite confonde i due percorsi (pagina bianca).
+  medusa:
+    image: node:20-alpine
+    profiles: ["app"]
+    restart: unless-stopped
+    network_mode: "service:seaweedfs"
+    working_dir: /server
+    command: sh -c "corepack enable && yarn install && yarn medusa db:migrate && yarn dev"
+    volumes:
+      - ../platform/backend:/server
+      - medusa_node_modules:/server/node_modules
+    environment:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      DATABASE_URL: postgres://${POSTGRES_USER:-medusa}:${POSTGRES_PASSWORD:-medusa}@postgres:5432/${POSTGRES_DB:-medusa}?sslmode=disable
+      DATABASE_SSL: "false"
+      REDIS_URL: redis://redis:6379
+      STORE_CORS: ${STORE_CORS:-http://localhost:8000}
+      ADMIN_CORS: ${ADMIN_CORS:-http://localhost:9000,http://localhost:5173}
+      AUTH_CORS: ${AUTH_CORS:-http://localhost:8000,http://localhost:9000,http://localhost:5173}
+      JWT_SECRET: ${JWT_SECRET:-supersecret}
+      COOKIE_SECRET: ${COOKIE_SECRET:-supersecret}
+      # File storage S3 (SeaweedFS in locale, AWS S3 / R2 in produzione)
+      S3_FILE_URL: ${S3_FILE_URL:-http://localhost:8333/medusa}
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://localhost:8333}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-medusa}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-medusa}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-medusa-secret}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      seaweedfs-init:
+        condition: service_completed_successfully
+
+  # ---------- Storefront Next.js (platform/storefront) ----------
+  storefront:
+    image: node:20-alpine
+    profiles: ["app"]
+    restart: unless-stopped
+    network_mode: "service:seaweedfs"
+    working_dir: /app
+    command: sh -c "corepack enable && yarn install && yarn dev"
+    volumes:
+      - ../platform/storefront:/app
+      - storefront_node_modules:/app/node_modules
+    environment:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+    depends_on:
+      - medusa
+
+  # ---------- Ricerca prodotti ----------
+  meilisearch:
+    image: getmeili/meilisearch:v1.11
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-masterKey123456}
+      MEILI_ENV: development
+    ports:
+      - "7700:7700"
+    volumes:
+      - meili_data:/meili_data
+
+  # ---------- Email di test (cattura tutte le mail) ----------
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Web UI
+
+volumes:
+  postgres_data:
+  redis_data:
+  meili_data:
+  seaweedfs_data:
+  medusa_node_modules:
+  storefront_node_modules:

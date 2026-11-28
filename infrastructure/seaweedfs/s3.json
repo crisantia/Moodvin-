@@ -1,0 +1,18 @@
+{
+  "identities": [
+    {
+      "name": "medusa",
+      "credentials": [
+        {
+          "accessKey": "medusa",
+          "secretKey": "medusa-secret"
+        }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    },
+    {
+      "name": "anonymous",
+      "actions": ["Read"]
+    }
+  ]
+}

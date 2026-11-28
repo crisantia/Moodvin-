@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "firefox-devtools": {
+      "command": "/home/csant/.nvm/versions/node/v20.20.2/bin/npx",
+      "args": ["-y", "@mozilla/firefox-devtools-mcp@latest"],
+      "env": {
+        "PATH": "/home/csant/.nvm/versions/node/v20.20.2/bin:/usr/local/bin:/usr/bin:/bin"
+      }
+    },
+    "playwright-firefox": {
+      "command": "/home/csant/.nvm/versions/node/v20.20.2/bin/npx",
+      "args": ["-y", "@playwright/mcp@latest", "--browser", "firefox"],
+      "env": {
+        "PATH": "/home/csant/.nvm/versions/node/v20.20.2/bin:/usr/local/bin:/usr/bin:/bin"
+      }
+    }
+  }
+}
