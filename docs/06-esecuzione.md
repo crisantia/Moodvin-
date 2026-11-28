@@ -11,7 +11,7 @@ Si lavora in sprint di 2 settimane: ogni funzione passa da un ramo git, una revi
 5. Un collega revisiona il codice.
 6. Merge su `develop` e rilascio automatico in **staging**.
 7. Il referente business collauda in staging.
-8. Merge su `main` e rilascio in **produzione**.
+8. Merge su `master` e rilascio in **produzione**.
 
 ## Ambienti
 

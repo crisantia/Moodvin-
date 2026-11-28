@@ -21,7 +21,7 @@
 
 ## Prossimi passi
 
-- [ ] Creare il repository git con i rami `main` e `develop`
+- [x] Creare il repository git con i rami `master` e `develop`
 - [ ] Nominare sponsor, product owner e referenti business
 - [ ] Workshop requisiti con il business (Fase 2)
 - [ ] Proof of concept: aggiornamento Medusa a 2.22.7+ e 2 sales channel

@@ -160,9 +160,9 @@ Regola: ogni bug corretto porta con sé il test che l'avrebbe trovato.
 
 ## 6. Flusso di lavoro e CI/CD
 
-- **Git**: rami `main` (produzione) e `develop` (integrazione), feature branch `feat/<area>-<descrizione>`, pull request con revisione obbligatoria. Oggi il repository ha solo `master`: va rinominato in `main` e va creato `develop`.
+- **Git**: rami `master` (produzione) e `develop` (integrazione), feature branch `feat/<area>-<descrizione>` creati da `develop`, pull request con revisione obbligatoria.
 - **Conventional Commits** (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`).
-- **CI su GitHub Actions** a ogni pull request: install, lint, typecheck, test unit e integrazione, build di backend e storefront. Sulle pull request verso `main` anche e2e e Lighthouse CI.
+- **CI su GitHub Actions** a ogni pull request: install, lint, typecheck, test unit e integrazione, build di backend e storefront. Sulle pull request verso `master` anche e2e e Lighthouse CI.
 - **Ambienti**: locale (Docker Compose), staging (copia della produzione con dati di test e provider in sandbox), produzione.
 - **Migrazioni** del database eseguite in pipeline prima dell'avvio della nuova versione, sempre retrocompatibili con la versione precedente.
 

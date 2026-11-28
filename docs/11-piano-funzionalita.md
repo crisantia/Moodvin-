@@ -24,7 +24,7 @@ Prima di aggiungere funzionalità, il progetto deve avere basi solide.
 
 | # | Attività | Risultato |
 | --- | --- | --- |
-| 0.1 | Rami `main` e `develop`, protezione dei rami, template di pull request | Flusso git di [06-esecuzione.md](06-esecuzione.md) operativo |
+| 0.1 | Rami `master` e `develop` (creati), protezione dei rami, template di pull request | Flusso git di [06-esecuzione.md](06-esecuzione.md) operativo |
 | 0.2 | ESLint, Prettier, TypeScript strict, Conventional Commits | Stile del codice uniforme |
 | 0.3 | CI su GitHub Actions: lint, typecheck, test, build | Nessuna pull request rotta entra in `develop` |
 | 0.4 | Giacenze di test e primo ordine end-to-end con pagamento manuale | Flusso d'acquisto verificato |
