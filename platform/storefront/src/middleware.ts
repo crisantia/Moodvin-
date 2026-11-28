@@ -1,58 +1,55 @@
 import { HttpTypes } from "@medusajs/types"
 import { NextRequest, NextResponse } from "next/server"
+import { MEDUSA_BACKEND_URL } from "@/lib/config"
+import { buildStoreRegistry, resolveStore, StoreConfig, StoreId } from "@/lib/stores/registry"
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
-const PUBLISHABLE_API_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
-const DEFAULT_REGION = process.env.NEXT_PUBLIC_DEFAULT_REGION || "us"
+const STORES = buildStoreRegistry(process.env)
+const REGION_MAP_TTL_MS = 3600 * 1000
 
-const regionMapCache = {
-  regionMap: new Map<string, HttpTypes.StoreRegion>(),
-  regionMapUpdated: Date.now(),
+type RegionMapEntry = {
+  regionMap: Map<string, HttpTypes.StoreRegion>
+  updatedAt: number
 }
 
-async function getRegionMap(cacheId: string) {
-  const { regionMap, regionMapUpdated } = regionMapCache
+/** Mappa paese -> region, una per negozio (ogni negozio ha i suoi paesi). */
+const regionMapCache = new Map<StoreId, RegionMapEntry>()
 
-  if (
-    !regionMap.keys().next().value ||
-    regionMapUpdated < Date.now() - 3600 * 1000
-  ) {
-    // Fetch regions from Medusa. We can't use the JS client here because middleware is running on Edge and the client needs a Node environment.
-    const { regions } = await fetch(`${BACKEND_URL}/store/regions`, {
-      headers: {
-        "x-publishable-api-key": PUBLISHABLE_API_KEY!,
-      },
-      next: {
-        revalidate: 3600,
-        tags: [`regions-${cacheId}`],
-      },
-    }).then(async (response) => {
-      const json = await response.json()
+async function getRegionMap(store: StoreConfig, cacheId: string) {
+  const cached = regionMapCache.get(store.id)
 
-      if (!response.ok) {
-        throw new Error(json.message)
-      }
-
-      return json
-    })
-
-    if (!regions?.length) {
-      throw new Error(
-        "No regions found. Please set up regions in your Medusa Admin."
-      )
-    }
-
-    // Create a map of country codes to regions.
-    regions.forEach((region: HttpTypes.StoreRegion) => {
-      region.countries?.forEach((c) => {
-        regionMapCache.regionMap.set(c.iso_2 ?? "", region)
-      })
-    })
-
-    regionMapCache.regionMapUpdated = Date.now()
+  if (cached?.regionMap.size && cached.updatedAt > Date.now() - REGION_MAP_TTL_MS) {
+    return cached.regionMap
   }
 
-  return regionMapCache.regionMap
+  const response = await fetch(`${MEDUSA_BACKEND_URL}/store/regions`, {
+    headers: { "x-publishable-api-key": store.publishableKey },
+    next: { revalidate: 3600, tags: [`regions-${store.id}-${cacheId}`] },
+  })
+  const json = await response.json()
+
+  if (!response.ok) {
+    throw new Error(json.message)
+  }
+
+  const regions: HttpTypes.StoreRegion[] = json.regions ?? []
+
+  if (!regions.length) {
+    throw new Error(
+      `Nessuna region per il negozio ${store.id}: configurala in Medusa Admin.`
+    )
+  }
+
+  const regionMap = new Map<string, HttpTypes.StoreRegion>()
+  regions.forEach((region) => {
+    region.countries?.forEach((country) => {
+      if (country.iso_2) {
+        regionMap.set(country.iso_2, region)
+      }
+    })
+  })
+
+  regionMapCache.set(store.id, { regionMap, updatedAt: Date.now() })
+  return regionMap
 }
 
 /**
@@ -62,7 +59,8 @@ async function getRegionMap(cacheId: string) {
  */
 async function getCountryCode(
   request: NextRequest,
-  regionMap: Map<string, HttpTypes.StoreRegion | number>
+  regionMap: Map<string, HttpTypes.StoreRegion | number>,
+  store: StoreConfig
 ) {
   try {
     let countryCode
@@ -77,8 +75,8 @@ async function getCountryCode(
       countryCode = urlCountryCode
     } else if (vercelCountryCode && regionMap.has(vercelCountryCode)) {
       countryCode = vercelCountryCode
-    } else if (regionMap.has(DEFAULT_REGION)) {
-      countryCode = DEFAULT_REGION
+    } else if (regionMap.has(store.defaultCountry)) {
+      countryCode = store.defaultCountry
     } else if (regionMap.keys().next().value) {
       countryCode = regionMap.keys().next().value
     }
@@ -106,9 +104,15 @@ async function setCacheId(request: NextRequest, response: NextResponse) {
 }
 
 /**
- * Middleware to handle region selection and cache id.
+ * Middleware: negozio dall'host, region e cache id.
  */
 export async function middleware(request: NextRequest) {
+  const store = resolveStore(request.headers.get("host"), STORES)
+
+  if (!store) {
+    return new NextResponse("Negozio non trovato", { status: 404 })
+  }
+
   const searchParams = request.nextUrl.searchParams
   const cartId = searchParams.get("cart_id")
   const checkoutStep = searchParams.get("step")
@@ -122,9 +126,9 @@ export async function middleware(request: NextRequest) {
   // Set a cache id to invalidate the cache for this instance only
   const cacheId = await setCacheId(request, response)
 
-  const regionMap = await getRegionMap(cacheId)
+  const regionMap = await getRegionMap(store, cacheId)
 
-  const countryCode = regionMap && (await getCountryCode(request, regionMap))
+  const countryCode = regionMap && (await getCountryCode(request, regionMap, store))
 
   const urlHasCountryCode =
     countryCode && request.nextUrl.pathname.split("/")[1].includes(countryCode)
@@ -161,6 +165,8 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
+  // Runtime Node.js: legge le chiavi dei negozi dalle variabili d'ambiente a runtime.
+  runtime: "nodejs",
   matcher: [
     "/((?!api|_next/static|_next/image|favicon.ico|images|assets|png|svg|jpg|jpeg|gif|webp).*)",
   ],
