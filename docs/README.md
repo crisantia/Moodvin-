@@ -17,5 +17,6 @@ Piano di progetto diviso per fasi. Ogni file è una pagina importabile in Notion
 | 10-architettura.md | Architettura, design pattern, best practice di codice, CI/CD, produzione |
 | 11-piano-funzionalita.md | Funzionalità mancanti, fasi di sviluppo, prossimo passo |
 | 12-multistore-multilingua.md | Piano tecnico per più negozi e più lingue su un solo backend |
+| adr/ | Decisioni architetturali: 0001 nuova base Medusa 2.23.1, 0002 motore di ricerca |
 
-Aggiornato al 28/11/2026.
+Aggiornato al 29/11/2026.

@@ -14,7 +14,7 @@ Il flusso d'acquisto è già nel codice dello starter: catalogo, categorie, sche
 | Regione e IVA | Da configurare | Solo regione "Europe", nessuna IVA italiana |
 | Pagamenti | Da collegare | Solo pagamento manuale; Stripe predisposto nello storefront |
 | Spedizioni | Da sviluppare | Due opzioni manuali a prezzo fisso, nessun corriere |
-| Ricerca | Da sviluppare | Meilisearch avviato ma non collegato |
+| Ricerca | Attiva (base) | Modulo Search di Medusa su Postgres FTS con filtri e faccette; Meilisearch in fase successiva ([ADR 0002](adr/0002-motore-di-ricerca.md)) |
 | Testi | Da sviluppare | Solo inglese, design dello starter |
 | Infrastruttura | Da sistemare | Cache e workflow in memoria, segreti di default |
 
@@ -45,7 +45,7 @@ Obiettivo: un cliente italiano trova un prodotto, paga con carta, riceve il pacc
 | 1.5 | Email transazionali: conferma, spedito con tracking, rimborso | Notification provider + subscriber | `src/subscribers/`, template email |
 | 1.6 | **Design system e grafica** del marchio, home con hero, header e footer | Sviluppo storefront | `tailwind.config.js`, `src/modules/layout`, `src/modules/home` |
 | 1.7 | **Multilingua** dello storefront (italiano e inglese) | i18n | file di traduzione, routing per lingua |
-| 1.8 | Ricerca con Meilisearch e filtri (categoria, prezzo, taglia, colore) | Modulo + subscriber di indicizzazione + UI | `src/modules/search/`, `src/modules/search` nello storefront |
+| 1.8 | Ricerca: rifinire l'indice prodotti (campi, pesi, faccette) e configurare la ricerca per le cinque lingue; Meilisearch come provider quando servono errori di battitura e suggerimenti | Configurazione indice + provider (fase 2 dell'ADR 0002) | `platform/backend/src/search/`, `src/modules/search-meilisearch/` |
 | 1.9 | Reso richiesto dal cliente nell'area account | Workflow core + pagina storefront | `account/orders/details` |
 | 1.10 | Pagine legali, cookie banner GDPR, analytics con consenso | Storefront | pagine statiche, poi CMS |
 | 1.11 | SEO: metadata, sitemap, dati strutturati `Product` | Storefront | `generateMetadata`, `next-sitemap` |
