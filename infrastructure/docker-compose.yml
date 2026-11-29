@@ -75,7 +75,7 @@ services:
   # NOTA: il codice sta in /server (non /app) perché l'Admin di Medusa è
   # servito su /app e Vite confonde i due percorsi (pagina bianca).
   medusa:
-    image: node:20-alpine
+    image: node:22-alpine
     profiles: ["app"]
     restart: unless-stopped
     network_mode: "service:seaweedfs"
@@ -111,7 +111,7 @@ services:
 
   # ---------- Storefront Next.js (platform/storefront) ----------
   storefront:
-    image: node:20-alpine
+    image: node:22-alpine
     profiles: ["app"]
     restart: unless-stopped
     network_mode: "service:seaweedfs"

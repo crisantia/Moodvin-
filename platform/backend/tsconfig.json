@@ -8,25 +8,22 @@
     "experimentalDecorators": true,
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
+    "strict": false,
     "strictNullChecks": true,
+    "types": ["*"],
     "declaration": false,
     "sourceMap": false,
     "inlineSourceMap": true,
     "outDir": "./.medusa/server",
     "rootDir": "./",
-    "baseUrl": ".",
     "jsx": "react-jsx",
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    "checkJs": false,
-    "paths": {
-      "@starter/types": ["./src/types"],
-      "@starter/types/*": ["./src/types/*"]
-    }
+    "checkJs": false
   },
   "ts-node": {
     "swc": true
   },
   "include": ["**/*", ".medusa/types/*"],
-  "exclude": ["node_modules", ".medusa/server", ".medusa/admin", ".cache"]
+  "exclude": ["node_modules", ".medusa/server", ".medusa/admin", ".cache", "eslint.config.*"]
 }

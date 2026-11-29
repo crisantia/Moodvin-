@@ -57,8 +57,8 @@ const QuoteMessages = ({
   }, [quote.draft_order])
 
   const previewItemsMap = useMemo(() => {
-    return new Map<string, AdminOrderLineItem>(
-      preview?.items?.map((item: AdminOrderLineItem) => [item.id, item])
+    return new Map<string, AdminOrderPreview["items"][0]>(
+      preview?.items?.map((item) => [item.id, item])
     )
   }, [preview])
 
@@ -124,7 +124,7 @@ const QuoteMessages = ({
                 name="item_id"
                 control={control}
                 render={({ field: { onChange, ref, value, ...field } }) => (
-                  <Select {...field} onValueChange={onChange} value={value}>
+                  <Select {...field} onValueChange={onChange} value={value ?? undefined}>
                     <Select.Trigger className="bg-ui-bg-base" ref={ref}>
                       <Select.Value />
                       {value ? <Select.Value /> : "Select Item"}

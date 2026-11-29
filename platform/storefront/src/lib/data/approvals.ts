@@ -54,7 +54,6 @@ export const listApprovals = async ({
       headers,
       next,
       credentials: "include",
-      cache: "force-cache",
     }
   )
 
@@ -84,10 +83,10 @@ export const updateApproval = async (
   )
 
   const cacheTag = await getCacheTag("approvals")
-  revalidateTag(cacheTag)
+  revalidateTag(cacheTag, { expire: 0 })
 
   const cartTag = await getCacheTag("carts")
-  revalidateTag(cartTag)
+  revalidateTag(cartTag, { expire: 0 })
 
   return approval
 }

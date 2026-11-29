@@ -4,11 +4,11 @@ import { MEDUSA_BACKEND_URL } from "@/lib/config"
 import { getSdk, getStoreContext } from "@/lib/stores/context"
 import medusaError from "@/lib/util/medusa-error"
 import { StoreApprovalResponse } from "@/types/approval"
-import { HttpTypes } from "@medusajs/types"
+import { B2BCart } from "@/types/global"
+import { HttpTypes, StoreCart } from "@medusajs/types"
 import { track } from "@vercel/analytics/server"
 import { revalidateTag } from "next/cache"
 import { redirect } from "next/navigation"
-import { B2BCart } from "@/types/global"
 import {
   getAuthHeaders,
   getCacheOptions,
@@ -45,7 +45,6 @@ export async function retrieveCart(id?: string) {
       },
       headers,
       next,
-      cache: "force-cache",
     })
     .then(({ cart }) => {
       return cart as B2BCart
@@ -81,7 +80,7 @@ export async function getOrSetCart(countryCode: string) {
     setCartId(cartResp.cart.id)
 
     const cartCacheTag = await getCacheTag("carts")
-    revalidateTag(cartCacheTag)
+    revalidateTag(cartCacheTag, { expire: 0 })
 
     cart = await retrieveCart()
   }
@@ -89,7 +88,7 @@ export async function getOrSetCart(countryCode: string) {
   if (cart && cart?.region_id !== region.id) {
     await (await getSdk()).store.cart.update(cart.id, { region_id: region.id }, {}, headers)
     const cartCacheTag = await getCacheTag("carts")
-    revalidateTag(cartCacheTag)
+    revalidateTag(cartCacheTag, { expire: 0 })
   }
 
   return cart
@@ -110,9 +109,9 @@ export async function updateCart(data: HttpTypes.StoreUpdateCart) {
     .update(cartId, data, {}, headers)
     .then(async ({ cart }) => {
       const fullfillmentCacheTag = await getCacheTag("fulfillment")
-      revalidateTag(fullfillmentCacheTag)
+      revalidateTag(fullfillmentCacheTag, { expire: 0 })
       const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag)
+      revalidateTag(cartCacheTag, { expire: 0 })
       return cart
     })
     .catch(medusaError)
@@ -152,9 +151,9 @@ export async function addToCart({
     )
     .then(async () => {
       const fullfillmentCacheTag = await getCacheTag("fulfillment")
-      revalidateTag(fullfillmentCacheTag)
+      revalidateTag(fullfillmentCacheTag, { expire: 0 })
       const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag)
+      revalidateTag(cartCacheTag, { expire: 0 })
     })
     .catch(medusaError)
 }
@@ -172,13 +171,11 @@ export async function addToCartBulk({
     throw new Error("Error retrieving or creating cart")
   }
 
-  const { publishableKey } = await getStoreContext()
-
-  const headers: Record<string, string> = {
+  const headers = {
     "Content-Type": "application/json",
-    "x-publishable-api-key": publishableKey,
+    "x-publishable-api-key": (await getStoreContext()).publishableKey,
     ...(await getAuthHeaders()),
-  }
+  } as Record<string, string>
 
   await fetch(
     `${MEDUSA_BACKEND_URL}/store/carts/${cart.id}/line-items/bulk`,
@@ -190,9 +187,9 @@ export async function addToCartBulk({
   )
     .then(async () => {
       const fullfillmentCacheTag = await getCacheTag("fulfillment")
-      revalidateTag(fullfillmentCacheTag)
+      revalidateTag(fullfillmentCacheTag, { expire: 0 })
       const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag)
+      revalidateTag(cartCacheTag, { expire: 0 })
     })
     .catch(medusaError)
 }
@@ -222,9 +219,9 @@ export async function updateLineItem({
     .updateLineItem(cartId, lineId, data, {}, headers)
     .then(async () => {
       const fullfillmentCacheTag = await getCacheTag("fulfillment")
-      revalidateTag(fullfillmentCacheTag)
+      revalidateTag(fullfillmentCacheTag, { expire: 0 })
       const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag)
+      revalidateTag(cartCacheTag, { expire: 0 })
     })
     .catch(medusaError)
 }
@@ -244,12 +241,12 @@ export async function deleteLineItem(lineId: string) {
   }
 
   await (await getSdk()).store.cart
-    .deleteLineItem(cartId, lineId, headers)
+    .deleteLineItem(cartId, lineId, {}, headers)
     .then(async () => {
       const fullfillmentCacheTag = await getCacheTag("fulfillment")
-      revalidateTag(fullfillmentCacheTag)
+      revalidateTag(fullfillmentCacheTag, { expire: 0 })
       const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag)
+      revalidateTag(cartCacheTag, { expire: 0 })
     })
     .catch(medusaError)
 }
@@ -265,7 +262,7 @@ export async function emptyCart() {
   }
 
   const cartCacheTag = await getCacheTag("carts")
-  revalidateTag(cartCacheTag)
+  revalidateTag(cartCacheTag, { expire: 0 })
 }
 
 export async function setShippingMethod({
@@ -283,7 +280,7 @@ export async function setShippingMethod({
     .addShippingMethod(cartId, { option_id: shippingMethodId }, {}, headers)
     .then(async () => {
       const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag)
+      revalidateTag(cartCacheTag, { expire: 0 })
     })
     .catch(medusaError)
 }
@@ -300,10 +297,10 @@ export async function initiatePaymentSession(
   }
 
   return (await getSdk()).store.payment
-    .initiatePaymentSession(cart, data, {}, headers)
+    .initiatePaymentSession(cart as StoreCart, data, {}, headers)
     .then(async (resp) => {
       const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag)
+      revalidateTag(cartCacheTag, { expire: 0 })
       return resp
     })
     .catch(medusaError)
@@ -318,9 +315,9 @@ export async function applyPromotions(codes: string[]) {
   await updateCart({ promo_codes: codes })
     .then(async () => {
       const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag)
+      revalidateTag(cartCacheTag, { expire: 0 })
       const fullfillmentCacheTag = await getCacheTag("fulfillment")
-      revalidateTag(fullfillmentCacheTag)
+      revalidateTag(fullfillmentCacheTag, { expire: 0 })
     })
     .catch(medusaError)
 }
@@ -498,9 +495,9 @@ export async function placeOrder(
     order_id: response.order.id,
   })
 
-  revalidateTag(cartsTag)
-  revalidateTag(ordersTag)
-  revalidateTag(approvalsTag)
+  revalidateTag(cartsTag, { expire: 0 })
+  revalidateTag(ordersTag, { expire: 0 })
+  revalidateTag(approvalsTag, { expire: 0 })
 
   await removeCartId()
 
@@ -527,14 +524,14 @@ export async function updateRegion(countryCode: string, currentPath: string) {
   if (cartId) {
     await updateCart({ region_id: region.id })
     const cartCacheTag = await getCacheTag("carts")
-    revalidateTag(cartCacheTag)
+    revalidateTag(cartCacheTag, { expire: 0 })
   }
 
   const regionCacheTag = await getCacheTag("regions")
-  revalidateTag(regionCacheTag)
+  revalidateTag(regionCacheTag, { expire: 0 })
 
   const productsCacheTag = await getCacheTag("products")
-  revalidateTag(productsCacheTag)
+  revalidateTag(productsCacheTag, { expire: 0 })
 
   redirect(`/${countryCode}${currentPath}`)
 }
@@ -561,10 +558,10 @@ export async function createCartApproval(cartId: string, createdBy: string) {
     })
 
   const cartCacheTag = await getCacheTag("carts")
-  revalidateTag(cartCacheTag)
+  revalidateTag(cartCacheTag, { expire: 0 })
 
   const approvalsCacheTag = await getCacheTag("approvals")
-  revalidateTag(approvalsCacheTag)
+  revalidateTag(approvalsCacheTag, { expire: 0 })
 
   return approval
 }

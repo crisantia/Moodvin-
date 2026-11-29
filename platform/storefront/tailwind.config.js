@@ -6,8 +6,9 @@ module.exports = {
     "./src/pages/**/*.{js,ts,jsx,tsx}",
     "./src/components/**/*.{js,ts,jsx,tsx}",
     "./src/modules/**/*.{js,ts,jsx,tsx}",
+    // Ogni app ha il suo node_modules (niente monorepo): il percorso "../../node_modules"
+    // dello starter punterebbe fuori dal progetto e manda in errore Turbopack.
     "./node_modules/@medusajs/ui/dist/**/*.{js,jsx,ts,tsx}",
-    "../../node_modules/@medusajs/ui/dist/**/*.{js,jsx,ts,tsx}",
   ],
   theme: {
     extend: {

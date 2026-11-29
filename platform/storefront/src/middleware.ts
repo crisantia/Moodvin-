@@ -34,9 +34,7 @@ async function getRegionMap(store: StoreConfig, cacheId: string) {
   const regions: HttpTypes.StoreRegion[] = json.regions ?? []
 
   if (!regions.length) {
-    throw new Error(
-      `Nessuna region per il negozio ${store.id}: configurala in Medusa Admin.`
-    )
+    throw new Error(`Nessuna region per il negozio ${store.id}: configurala in Medusa Admin.`)
   }
 
   const regionMap = new Map<string, HttpTypes.StoreRegion>()
@@ -53,9 +51,8 @@ async function getRegionMap(store: StoreConfig, cacheId: string) {
 }
 
 /**
- * Fetches regions from Medusa and sets the region cookie.
- * @param request
- * @param response
+ * Resolves the country code from the URL, falling back to the store default.
+ * Not IP-based, so crawlers and AI agents get a stable redirect.
  */
 async function getCountryCode(
   request: NextRequest,
@@ -65,16 +62,10 @@ async function getCountryCode(
   try {
     let countryCode
 
-    const vercelCountryCode = request.headers
-      .get("x-vercel-ip-country")
-      ?.toLowerCase()
-
     const urlCountryCode = request.nextUrl.pathname.split("/")[1]?.toLowerCase()
 
     if (urlCountryCode && regionMap.has(urlCountryCode)) {
       countryCode = urlCountryCode
-    } else if (vercelCountryCode && regionMap.has(vercelCountryCode)) {
-      countryCode = vercelCountryCode
     } else if (regionMap.has(store.defaultCountry)) {
       countryCode = store.defaultCountry
     } else if (regionMap.keys().next().value) {
@@ -133,9 +124,20 @@ export async function middleware(request: NextRequest) {
   const urlHasCountryCode =
     countryCode && request.nextUrl.pathname.split("/")[1].includes(countryCode)
 
-  // check if one of the country codes is in the url
-  if (urlHasCountryCode && (!cartId || cartIdCookie) && cacheIdCookie) {
-    return NextResponse.next()
+  const isRoot = request.nextUrl.pathname === "/" && countryCode && !cartId
+
+  // Serve the page directly instead of redirecting to set the cache cookie, and
+  // serve the default region at "/", so cookieless agents and crawlers get content.
+  if ((urlHasCountryCode && (!cartId || cartIdCookie)) || isRoot) {
+    const pageResponse = isRoot
+      ? NextResponse.rewrite(new URL(`/${countryCode}`, request.url))
+      : NextResponse.next()
+    if (!cacheIdCookie) {
+      pageResponse.cookies.set("_medusa_cache_id", cacheId, {
+        maxAge: 60 * 60 * 24,
+      })
+    }
+    return pageResponse
   }
 
   // check if the url is a static asset
@@ -168,6 +170,6 @@ export const config = {
   // Runtime Node.js: legge le chiavi dei negozi dalle variabili d'ambiente a runtime.
   runtime: "nodejs",
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|images|assets|png|svg|jpg|jpeg|gif|webp).*)",
+    "/((?!api|ucp|buy|_next/static|_next/image|favicon.ico|images|assets|png|svg|jpg|jpeg|gif|webp).*)",
   ],
 }

@@ -7,7 +7,7 @@ import {
   updateLineItem,
 } from "@/lib/data/cart"
 import { addToCartEventBus } from "@/lib/data/cart-event-bus"
-import { ApprovalStatusType } from "@/types/approval/module"
+import { ApprovalStatusType } from "@/types/approval"
 import { B2BCart } from "@/types/global"
 import type {
   StoreCart,
@@ -55,9 +55,11 @@ const CartContext = createContext<
 
 export function CartProvider({
   cart,
+  onCartUpdated,
   children,
 }: PropsWithChildren<{
   cart: B2BCart | null
+  onCartUpdated?: () => Promise<void>
 }>) {
   const { countryCode } = useParams()
 
@@ -107,9 +109,10 @@ export function CartProvider({
               newItems[existingItemIndex] = {
                 ...item,
                 quantity: item.quantity + lineItem.quantity,
-                total: item.total + lineItem.quantity * item.unit_price,
+                total: (item.total || 0) + lineItem.quantity * item.unit_price,
                 original_total:
-                  item.total + lineItem.quantity * item.unit_price,
+                  (item.original_total || 0) +
+                  lineItem.quantity * item.unit_price,
               }
 
               continue
@@ -119,7 +122,7 @@ export function CartProvider({
               lineItem.productVariant.calculated_price?.calculated_amount || 0
 
             const newItem: StoreCartLineItem = {
-              cart: prev || ({} as StoreCart),
+              cart: (prev || {}) as StoreCart,
               cart_id: prev?.id || "",
               discount_tax_total: 0,
               discount_total: 0,
@@ -167,17 +170,19 @@ export function CartProvider({
             quantity: lineItem.quantity,
           })),
           countryCode: countryCode as string,
-        }).catch((e) => {
-          if (e.message === "Cart is pending approval") {
-            toast.error("Cart is locked for approval.")
-          } else {
-            toast.error("Failed to add to cart")
-          }
-          setOptimisticCart(prevCart)
         })
+          .then(onCartUpdated)
+          .catch((e) => {
+            if (e.message === "Cart is pending approval") {
+              toast.error("Cart is locked for approval.")
+            } else {
+              toast.error("Failed to add to cart")
+            }
+            setOptimisticCart(prevCart)
+          })
       })
     },
-    [setOptimisticCart]
+    [setOptimisticCart, onCartUpdated]
   )
 
   useEffect(() => {
@@ -214,10 +219,12 @@ export function CartProvider({
 
     setIsUpdatingCart(true)
 
-    await deleteLineItem(lineItem).catch((e) => {
-      toast.error("Failed to delete item")
-      setOptimisticCart(prevCart)
-    })
+    await deleteLineItem(lineItem)
+      .then(onCartUpdated)
+      .catch((e) => {
+        toast.error("Failed to delete item")
+        setOptimisticCart(prevCart)
+      })
   }
 
   const handleUpdateCartQuantity = async (
@@ -275,10 +282,12 @@ export function CartProvider({
       await updateLineItem({
         lineId: lineItem,
         data: { quantity },
-      }).catch((e) => {
-        toast.error("Failed to update cart quantity")
-        setOptimisticCart(prevCart)
       })
+        .then(onCartUpdated)
+        .catch((e) => {
+          toast.error("Failed to update cart quantity")
+          setOptimisticCart(prevCart)
+        })
     }
   }
 
@@ -294,10 +303,12 @@ export function CartProvider({
 
     setIsUpdatingCart(true)
 
-    await emptyCart().catch((e) => {
-      toast.error("Failed to empty cart")
-      setOptimisticCart(prevCart)
-    })
+    await emptyCart()
+      .then(onCartUpdated)
+      .catch((e) => {
+        toast.error("Failed to empty cart")
+        setOptimisticCart(prevCart)
+      })
   }
 
   const sortedItems = useMemo(() => {

@@ -2,14 +2,24 @@ import { getSdk } from "@/lib/stores/context"
 import { getAuthHeaders } from "@/lib/data/cookies"
 import { getProductByHandle } from "@/lib/data/products"
 import { getRegion, listRegions } from "@/lib/data/regions"
+import { isVariantInStock } from "@/lib/util/inventory"
+import {
+  buildProductStructuredData,
+  getPricedVariants,
+  toJsonLd,
+} from "@/lib/util/product-structured-data"
+import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@/lib/util/site"
 import ProductTemplate from "@/modules/products/templates"
+import { HttpTypes } from "@medusajs/types"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 export const dynamicParams = true
+export const dynamic = "force-static"
+export const revalidate = 60
 
 type Props = {
-  params: { countryCode: string; handle: string }
+  params: Promise<{ countryCode: string; handle: string }>
 }
 
 export async function generateStaticParams() {
@@ -61,15 +71,70 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     notFound()
   }
 
+  const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
+  const path = `/products/${product.handle}`
+  const productUrl = `${origin}/${params.countryCode}${path}`
+  const description = product.description || product.title
+
   return {
-    title: `${product.title} | Medusa Store`,
-    description: `${product.title}`,
+    title: `${product.title} | ${STORE_NAME}`,
+    description,
+    alternates: {
+      canonical: productUrl,
+      languages: Object.fromEntries(
+        listCountryCodes(regions).map((code) => [
+          `en-${code.toUpperCase()}`,
+          `${origin}/${code}${path}`,
+        ])
+      ),
+      types: { "text/markdown": `${productUrl}.md` },
+    },
     openGraph: {
-      title: `${product.title} | Medusa Store`,
-      description: `${product.title}`,
+      title: `${product.title} | ${STORE_NAME}`,
+      description,
+      url: productUrl,
       images: product.thumbnail ? [product.thumbnail] : [],
     },
   }
+}
+
+const ProductMetaTags = ({
+  product,
+  region,
+}: {
+  product: HttpTypes.StoreProduct
+  region: HttpTypes.StoreRegion
+}) => {
+  const variants = getPricedVariants(product)
+  const cheapest = variants.reduce<HttpTypes.StoreProductVariant | undefined>(
+    (min, v) =>
+      !min ||
+      v.calculated_price!.calculated_amount! <
+        min.calculated_price!.calculated_amount!
+        ? v
+        : min,
+    undefined
+  )
+  const currency = region.currency_code.toUpperCase()
+  const amount = cheapest?.calculated_price?.calculated_amount?.toFixed(2)
+
+  return (
+    <>
+      <meta property="og:type" content="product" />
+      {amount && (
+        <>
+          <meta property="product:price:amount" content={amount} />
+          <meta property="product:price:currency" content={currency} />
+          <meta property="og:price:amount" content={amount} />
+          <meta property="og:price:currency" content={currency} />
+        </>
+      )}
+      <meta
+        property="product:availability"
+        content={variants.some(isVariantInStock) ? "in stock" : "out of stock"}
+      />
+    </>
+  )
 }
 
 export default async function ProductPage(props: Props) {
@@ -85,11 +150,26 @@ export default async function ProductPage(props: Props) {
     notFound()
   }
 
+  const origin = await getSiteOrigin()
+  const structuredData = buildProductStructuredData({
+    product: pricedProduct,
+    region,
+    countryCode: params.countryCode,
+    productUrl: `${origin}/${params.countryCode}/products/${pricedProduct.handle}`,
+  })
+
   return (
-    <ProductTemplate
-      product={pricedProduct}
-      region={region}
-      countryCode={params.countryCode}
-    />
+    <>
+      <ProductMetaTags product={pricedProduct} region={region} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }}
+      />
+      <ProductTemplate
+        product={pricedProduct}
+        region={region}
+        countryCode={params.countryCode}
+      />
+    </>
   )
 }
