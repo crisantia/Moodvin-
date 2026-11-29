@@ -4,7 +4,7 @@ Guida per Claude Code (e per gli sviluppatori) su questo progetto.
 
 ## Progetto
 
-E-commerce **B2C + B2B** basato su **Medusa v2** (headless) partendo dal Medusa B2B Starter ufficiale.
+E-commerce **B2C + B2B** basato su **Medusa v2** (headless) partendo dal Medusa B2B Starter ufficiale (`medusajs/b2b-starter`, vedi `docs/adr/0001-base-b2b-starter-2-23.md`).
 Obiettivo: avere le funzionalità tipiche di Magento (prodotti configurabili, bundle, resi/rimborsi, listini B2B, preventivi) su uno stack moderno TypeScript.
 
 ## Struttura
@@ -15,7 +15,7 @@ medusa-e-commerce/
 │   ├── docker-compose.yml   # postgres, redis, seaweedfs (S3), meilisearch, mailpit + medusa/storefront (profile "app")
 │   └── .env
 └── platform/                # Codice applicativo
-    ├── backend/             # Medusa v2 (API + Admin) — TypeScript, yarn 4, Node 20
+    ├── backend/             # Medusa 2.23 (API + Admin) — TypeScript, yarn 4, Node 22
     │   └── src/
     │       ├── modules/     # Moduli custom (company, quote, approval) — data model + service
     │       ├── workflows/   # Workflow e step (logica di business)
@@ -24,12 +24,13 @@ medusa-e-commerce/
     │       ├── subscribers/ # Handler di eventi
     │       ├── jobs/        # Scheduled jobs
     │       ├── admin/       # Estensioni Admin dashboard (widget, route)
-    │       └── scripts/     # Script (es. seed.ts)
-    └── storefront/          # Next.js 15 (App Router) + React 19 + Tailwind
+    │       ├── migration-scripts/ # Dati iniziali (seed), eseguiti da db:migrate
+    │       └── scripts/     # Script idempotenti (seed-inventory, seed-shipping-profiles)
+    └── storefront/          # Next.js 16 (App Router) + React 19 + Tailwind
         └── src/
             ├── app/[countryCode]/  # Route per paese
             ├── modules/            # Componenti UI per area (cart, checkout, products, quotes…)
-            └── lib/                # Client Medusa (js-sdk), data fetching, config
+            └── lib/                # data/ (gateway verso Medusa), stores/ (multistore: registro negozi, getSdk()), config
 ```
 
 Previsto in futuro: `platform/cms/` (Payload CMS per contenuti, stesso Postgres).
@@ -55,10 +56,12 @@ docker compose logs -f medusa
 # Dentro il container backend
 docker compose exec medusa yarn medusa db:migrate
 docker compose exec medusa yarn medusa db:generate <nomeModulo>   # dopo modifiche ai data model
-docker compose exec medusa yarn seed
+docker compose exec medusa yarn medusa exec ./src/scripts/seed-inventory.ts          # giacenze sulle varianti demo
+docker compose exec medusa yarn medusa exec ./src/scripts/seed-shipping-profiles.ts  # profilo di spedizione sui prodotti
 docker compose exec medusa yarn medusa user -e admin@test.com -p supersecret -i admin
 docker compose exec medusa yarn test:unit
 docker compose exec medusa yarn test:integration:http
+docker compose exec storefront yarn test
 ```
 
 URL locali: storefront http://localhost:8000 · admin http://localhost:9000/app · mailpit http://localhost:8025 · meilisearch http://localhost:7700 · seaweedfs S3 http://localhost:8333 (filer UI http://localhost:8888)
@@ -74,15 +77,18 @@ URL locali: storefront http://localhost:8000 · admin http://localhost:9000/app 
   - Route API → `src/api/store/...` o `src/api/admin/...` con validazione (zod) in `middlewares.ts`.
   - Dopo modifiche ai model: generare e applicare le migration.
 - Storefront: data fetching lato server in `src/lib/data/`, componenti in `src/modules/<area>/`.
+  - Mai il client Medusa unico: lato server `getSdk()` da `@/lib/stores/context` (chiave del negozio dall'host), nel browser `usePublicStore()`.
 - Non modificare `node_modules` né il core di `@medusajs/*`: estendere tramite moduli, workflow hooks, links.
 - File `.env` / `.env.local` non vanno committati (già in `.gitignore`).
 
 ## Note
 
-- Lo starter usa Medusa **2.8.4**; cache e workflow engine sono ancora **in-memory** in `medusa-config.ts` → da passare a Redis prima della produzione.
+- Base: Medusa **2.23.1** dal nuovo B2B Starter; cache e workflow engine usano i default di Medusa → da passare a Redis prima della produzione.
+- I dati iniziali arrivano da `src/migration-scripts/` (eseguiti una volta da `db:migrate`); non esiste più `yarn seed`.
+- Prima di `db:generate` controllare i file `.snapshot-*.json`: un bug noto (v2.13.6–2.15.1) poteva generare migration che cancellano tabelle.
 - Database SSL: `DATABASE_SSL=false` in locale; in produzione omettere la variabile (SSL attivo).
 - File storage: in `medusa-config.ts` il modulo `file-s3` si attiva se `S3_BUCKET` è impostato. Per passare in produzione cambiare solo le variabili `S3_*` (togliere `S3_ENDPOINT` per AWS S3).
 - Rete Docker: `medusa` e `storefront` usano `network_mode: service:seaweedfs`, quindi le loro porte (9000, 8000) sono pubblicate sul servizio `seaweedfs`. Se si riavvia `seaweedfs`, riavviare anche `medusa` e `storefront`.
-- Lo storefront richiede `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` in `platform/storefront/.env.local` (da Admin → Settings → Publishable API Keys).
+- Lo storefront richiede `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` in `platform/storefront/.env.local` (da Admin → Settings → Publishable API Keys); con il multistore ogni negozio ha `STORE_<ID>_PUBLISHABLE_KEY` e `STORE_<ID>_HOSTS` (vedi `.env.template`).
 - Bundle personalizzabili (stile Magento) non sono nativi: vanno implementati come modulo custom.
 - Documentazione: https://docs.medusajs.com

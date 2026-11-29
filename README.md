@@ -40,7 +40,7 @@ medusa-e-commerce/
 - Windows con **WSL2** (Ubuntu)
 - **Docker** dentro WSL (o Docker Desktop con integrazione WSL)
 - **Git**
-- (Facoltativo) **Node.js 20** con `nvm` + `corepack enable`, solo per l'autocompletamento in VSCode
+- (Facoltativo) **Node.js 22** con `nvm` + `corepack enable`, solo per l'autocompletamento in VSCode
 
 Dopo aver installato Docker, aggiungi l'utente al gruppo `docker` e riavvia WSL (da PowerShell: `wsl --shutdown`), così non serve `sudo`:
 
@@ -69,13 +69,16 @@ Attendi il messaggio:
 
 Poi premi `Ctrl+C` (i container restano attivi).
 
-### 2. Carica i dati demo
+### 2. Completa i dati demo
+
+I dati di esempio (prodotti, regioni, sales channel, publishable key) vengono creati automaticamente al primo avvio da `db:migrate`, tramite `src/migration-scripts/`. Poi attiva giacenze e spedizioni sui prodotti demo:
 
 ```bash
-docker compose exec medusa yarn seed
+docker compose exec medusa yarn medusa exec ./src/scripts/seed-inventory.ts
+docker compose exec medusa yarn medusa exec ./src/scripts/seed-shipping-profiles.ts
 ```
 
-Crea prodotti di esempio, regioni (Italia inclusa), sales channel e una publishable key.
+Entrambi gli script sono idempotenti: si possono rilanciare senza duplicare nulla.
 
 ### 3. Crea il tuo utente Admin
 
