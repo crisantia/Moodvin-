@@ -34,7 +34,8 @@ Hostinger (DNS) ──► IP fisso Lightsail ──► Caddy (HTTPS, password)
 1. Console AWS → cerca **Lightsail** → **Create instance**.
 2. Regione: **Milano (eu-south-1)** o **Francoforte (eu-central-1)**.
 3. Piattaforma **Linux/Unix** → **OS Only** → **Ubuntu 24.04 LTS**.
-4. Piano: **8 GB RAM** (la build di Next.js e Medusa ha bisogno di memoria; 4 GB è il minimo, con swap).
+4. Piano: **4 GB RAM** (circa 24 $/mese) per lo staging, con lo swap del passo 4; **8 GB** (circa 44 $/mese)
+   all'apertura al pubblico. Si cambia piano da uno snapshot in pochi minuti.
 5. Nome: `zampilo-staging` → **Create instance**.
 6. Nella scheda dell'istanza → **Networking**:
    - **Create static IP** e collegalo all'istanza (gratuito finché è collegato). Annota l'IP.
@@ -103,6 +104,19 @@ exit
 ```
 
 Riconnettiti (serve per il gruppo `docker`) e controlla: `docker compose version`.
+
+### Swap (necessario con 4 GB di RAM)
+
+La build di Next.js e Medusa supera i 4 GB per qualche minuto: 4 GB di swap su disco evitano che si fermi.
+
+```bash
+sudo fallocate -l 4G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+free -h   # deve mostrare "Swap: 4.0Gi"
+```
 
 ### Accesso a GitHub (chiave solo lettura)
 
@@ -191,7 +205,7 @@ istanza → **Snapshots** attiva gli **snapshot automatici** giornalieri dell'in
 | Errore certificato HTTPS | DNS non punta ancora al server: Caddy riprova da solo, controlla `logs caddy` |
 | Pagina 404 sul negozio | `STORE_*_HOSTS` diverso dall'indirizzo aperto, o chiave mancante: controlla `.env` |
 | Immagini non visibili | bucket S3 non pubblico (passo 3.2–3.3) o `S3_FILE_URL` sbagliato |
-| La build si ferma senza errori | memoria finita: usa il piano da 8 GB |
+| La build si ferma senza errori | memoria finita: controlla lo swap (`free -h`) o passa al piano da 8 GB |
 
 Log di un servizio: `docker compose -f docker-compose.prod.yml logs -f NOME` (caddy, medusa, storefront…).
 
