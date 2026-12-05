@@ -1,5 +1,8 @@
 import { listCategories } from "@/lib/data/categories"
 import { listCollections } from "@/lib/data/collections"
+import { listRegions } from "@/lib/data/regions"
+import { buildCountryOptions } from "@/lib/regions/country-options"
+import CountrySelect from "@/modules/layout/components/country-select"
 import { Text, clx } from "@medusajs/ui"
 
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
@@ -7,7 +10,7 @@ import { BRAND } from "@/lib/brand"
 import BrandLogo from "@/modules/common/components/brand-logo"
 
 export default async function Footer() {
-  const [{ collections }, product_categories] = await Promise.all([
+  const [{ collections }, product_categories, regions] = await Promise.all([
     listCollections({
       offset: "0",
       limit: "6",
@@ -19,7 +22,9 @@ export default async function Footer() {
       fields:
         "id,name,handle,parent_category_id,category_children.id,category_children.name,category_children.handle",
     }),
+    listRegions(),
   ])
+  const countryOptions = buildCountryOptions(regions ?? [])
 
   return (
     <footer className="border-t border-ui-border-base w-full">
@@ -179,10 +184,11 @@ export default async function Footer() {
             </div>
           </div>
         </div>
-        <div className="flex w-full mb-16 justify-between text-ui-fg-muted">
+        <div className="flex w-full mb-16 flex-col-reverse gap-4 small:flex-row small:items-center justify-between text-ui-fg-muted">
           <Text className="txt-compact-small">
             © {new Date().getFullYear()} {BRAND.name}. All rights reserved.
           </Text>
+          <CountrySelect options={countryOptions} />
         </div>
       </div>
     </footer>
