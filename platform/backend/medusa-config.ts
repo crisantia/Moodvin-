@@ -41,6 +41,36 @@ if (process.env.S3_BUCKET) {
   };
 }
 
+// Ricerca (docs/adr/0002-motore-di-ricerca.md): se MEILISEARCH_HOST è impostato,
+// Meilisearch diventa il motore del modulo Search; altrimenti resta Postgres FTS,
+// il default di Medusa self-hosted. Postgres resta registrato come fa Medusa:
+// così, cambiando motore, `db:migrate` può eliminare gli indici del motore precedente.
+if (process.env.MEILISEARCH_HOST) {
+  modules[Modules.SEARCH] = {
+    resolve: "@medusajs/medusa/search",
+    options: {
+      providers: [
+        {
+          resolve: "@medusajs/medusa/search-postgres",
+          id: "postgres",
+          options: { engine: "native" },
+        },
+        {
+          resolve: "@luluhoc/medusa-search-meilisearch/providers/meilisearch",
+          id: "meilisearch",
+          options: {
+            config: {
+              host: process.env.MEILISEARCH_HOST,
+              apiKey: process.env.MEILISEARCH_API_KEY,
+            },
+          },
+        },
+      ],
+      default_provider: "meilisearch",
+    },
+  };
+}
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,

@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "5.5.7",
+    "@luluhoc/medusa-search-meilisearch": "1.1.8",
     "@medusajs/admin-sdk": "2.23.1",
     "@medusajs/admin-shared": "2.23.1",
     "@medusajs/cli": "2.23.1",

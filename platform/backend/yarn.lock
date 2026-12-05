@@ -456,6 +456,7 @@ __metadata:
   resolution: "@b2b-starter/backend@workspace:."
   dependencies:
     "@hookform/resolvers": "npm:5.5.7"
+    "@luluhoc/medusa-search-meilisearch": "npm:1.1.8"
     "@medusajs/admin-sdk": "npm:2.23.1"
     "@medusajs/admin-shared": "npm:2.23.1"
     "@medusajs/cli": "npm:2.23.1"
@@ -2177,6 +2178,19 @@ __metadata:
   version: 4.4.2
   resolution: "@js-sdsl/ordered-map@npm:4.4.2"
   checksum: 10c0/cc7e15dc4acf6d9ef663757279600bab70533d847dcc1ab01332e9e680bd30b77cdf9ad885cc774276f51d98b05a013571c940e5b360985af5eb798dc1a2ee2b
+  languageName: node
+  linkType: hard
+
+"@luluhoc/medusa-search-meilisearch@npm:1.1.8":
+  version: 1.1.8
+  resolution: "@luluhoc/medusa-search-meilisearch@npm:1.1.8"
+  dependencies:
+    meilisearch: "npm:^0.56.0"
+  peerDependencies:
+    "@medusajs/framework": ^2.21.1
+    "@medusajs/medusa": ^2.21.1
+    awilix: ^8.0.1
+  checksum: 10c0/b929382a1b12e7b73d73dbfd00a829542122216e22d8ffb8aba2992562311004bfa1f13d5b4e07d9368dd3659e8e90468c266229ac7e3257b608fc6f0e8e8ab5
   languageName: node
   linkType: hard
 
@@ -10287,6 +10301,13 @@ __metadata:
   version: 1.1.1
   resolution: "media-typer@npm:1.1.1"
   checksum: 10c0/924644de220c3107fc53ec0299b7c1488503470265d32f1492535bd798cc369ba7ceaf9c2a4533361590dcf7208d1cc7b7032dbc1a5918773f5f5d912cab5211
+  languageName: node
+  linkType: hard
+
+"meilisearch@npm:^0.56.0":
+  version: 0.56.0
+  resolution: "meilisearch@npm:0.56.0"
+  checksum: 10c0/d94e410ebe9ac0ad525fa3bf12d789a60fd68078a803eeb3e2adacc43f18f4d2ee3572ae1f26e052790b2aa6c848710c04332bbccd60862be2d17c883dfd43d9
   languageName: node
   linkType: hard
 
