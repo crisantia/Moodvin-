@@ -6,6 +6,9 @@ import { DEFAULT_LOCALE } from "@/i18n/locales"
 import { getStoreContext } from "@/lib/stores/context"
 import { getRequestOrigin, listCountryCodes, STORE_NAME } from "@/lib/util/site"
 
+// Dipende dal negozio (host) e dal catalogo: si genera a ogni richiesta, mai in build.
+export const dynamic = "force-dynamic"
+
 export async function GET(request: Request) {
   const origin = getRequestOrigin(request)
 

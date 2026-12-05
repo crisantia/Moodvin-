@@ -1,0 +1,204 @@
+# Mettere online Zampilo su AWS (staging)
+
+Guida passo passo per pubblicare il progetto su **un solo server AWS Lightsail** con Docker.
+Risultato:
+
+| Indirizzo | Cosa |
+|---|---|
+| https://staging.zampilo.com | negozio privati (B2C), protetto da password |
+| https://b2b.staging.zampilo.com | negozio aziende (B2B), protetto da password |
+| https://api.staging.zampilo.com/app | pannello Admin di Medusa |
+
+Lo staging serve per provare: pagamenti solo in modalità test, nessun cliente vero,
+invisibile ai motori di ricerca. L'apertura vera (zampilo.com) richiede partita IVA,
+pagamenti live e condizioni di vendita (vedi "Apertura al pubblico" in fondo).
+
+```
+Hostinger (DNS) ──► IP fisso Lightsail ──► Caddy (HTTPS, password)
+                                             ├─ storefront (Next.js)
+                                             └─ medusa (API + Admin)
+                                                  ├─ postgres · redis · meilisearch
+                                                  └─ file ──► AWS S3
+```
+
+---
+
+## 0. Prima di iniziare
+
+- Account AWS con **MFA** e **budget** con avviso (es. 60 $/mese).
+- Codice aggiornato su GitHub nel ramo `develop`.
+- Dominio `zampilo.com` su Hostinger.
+
+## 1. Server su Lightsail
+
+1. Console AWS → cerca **Lightsail** → **Create instance**.
+2. Regione: **Milano (eu-south-1)** o **Francoforte (eu-central-1)**.
+3. Piattaforma **Linux/Unix** → **OS Only** → **Ubuntu 24.04 LTS**.
+4. Piano: **8 GB RAM** (la build di Next.js e Medusa ha bisogno di memoria; 4 GB è il minimo, con swap).
+5. Nome: `zampilo-staging` → **Create instance**.
+6. Nella scheda dell'istanza → **Networking**:
+   - **Create static IP** e collegalo all'istanza (gratuito finché è collegato). Annota l'IP.
+   - **IPv4 Firewall**: lascia SSH (22) e HTTP (80), **aggiungi HTTPS (443)**.
+
+## 2. DNS su Hostinger
+
+hPanel → **Domini** → `zampilo.com` → **DNS / Nameserver** → **Gestisci record DNS**.
+Aggiungi (non toccare i record esistenti):
+
+| Tipo | Nome | Punta a | TTL |
+|---|---|---|---|
+| A | `staging` | IP fisso | 3600 |
+| A | `b2b.staging` | IP fisso | 3600 |
+| A | `api.staging` | IP fisso | 3600 |
+
+Controllo (dal tuo PC, dopo qualche minuto): `nslookup staging.zampilo.com` deve mostrare l'IP.
+
+## 3. Bucket S3 per le immagini
+
+1. Console AWS → **S3** → **Create bucket**, stessa regione del server, nome es. `zampilo-staging-media`.
+2. **Object Ownership**: ACLs disabled. **Block Public Access**: togli la spunta da
+   *Block all public access* (le immagini dei prodotti devono essere visibili) e conferma.
+3. Bucket → **Permissions** → **Bucket policy**, incolla (cambia il nome del bucket):
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [{
+       "Sid": "PublicRead",
+       "Effect": "Allow",
+       "Principal": "*",
+       "Action": "s3:GetObject",
+       "Resource": "arn:aws:s3:::zampilo-staging-media/*"
+     }]
+   }
+   ```
+
+4. Utente solo per Medusa: **IAM** → **Users** → **Create user** `zampilo-medusa-s3` (senza accesso alla console)
+   → **Attach policies directly** → **Create policy** (JSON):
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [{
+       "Effect": "Allow",
+       "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject", "s3:ListBucket"],
+       "Resource": ["arn:aws:s3:::zampilo-staging-media", "arn:aws:s3:::zampilo-staging-media/*"]
+     }]
+   }
+   ```
+
+5. Utente → **Security credentials** → **Create access key** (uso: *Application running outside AWS*).
+   Copia **Access key ID** e **Secret access key**: vanno nel `.env` del server, mai su GitHub o in chat.
+
+## 4. Preparare il server
+
+Lightsail → istanza → **Connect using SSH** (si apre un terminale nel browser). Poi:
+
+```bash
+# Aggiornamenti e Docker
+sudo apt update && sudo apt -y upgrade
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker ubuntu
+exit
+```
+
+Riconnettiti (serve per il gruppo `docker`) e controlla: `docker compose version`.
+
+### Accesso a GitHub (chiave solo lettura)
+
+```bash
+ssh-keygen -t ed25519 -C "zampilo-staging" -f ~/.ssh/github_deploy -N ""
+cat ~/.ssh/github_deploy.pub
+```
+
+Copia la riga stampata in GitHub → repository → **Settings** → **Deploy keys** → **Add deploy key**
+(titolo `zampilo-staging`, **senza** "Allow write access"). Poi:
+
+```bash
+cat >> ~/.ssh/config <<'EOF'
+Host github.com
+  IdentityFile ~/.ssh/github_deploy
+EOF
+git clone -b develop git@github.com:crisantia/Moodvin-.git zampilo
+cd zampilo/infrastructure/production
+```
+
+## 5. Variabili d'ambiente
+
+```bash
+cp .env.example .env
+openssl rand -hex 32   # lancialo più volte: una per POSTGRES_PASSWORD, JWT_SECRET, COOKIE_SECRET, MEILI_MASTER_KEY, REVALIDATE_SECRET
+docker run --rm caddy:2.10-alpine caddy hash-password --plaintext 'scegli-una-password'
+nano .env
+```
+
+Compila tutto tranne `STORE_B2C_PUBLISHABLE_KEY` e `STORE_B2B_PUBLISHABLE_KEY` (arrivano al passo 7).
+L'hash della password va tra apici singoli: `STAGING_PASSWORD_HASH='$2a$14$...'`.
+Salva con `Ctrl+O`, `Invio`, esci con `Ctrl+X`.
+
+## 6. Primo avvio
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml logs -f medusa
+```
+
+La prima volta la build richiede 5–10 minuti. Quando nei log compare che il server è in ascolto
+sulla porta 9000, esci con `Ctrl+C`. Medusa ha applicato le migration e i dati iniziali.
+
+Crea l'utente Admin:
+
+```bash
+docker compose -f docker-compose.prod.yml exec medusa medusa user -e TUA-EMAIL -p UNA-PASSWORD-FORTE
+```
+
+## 7. Chiavi dei negozi
+
+1. Apri https://api.staging.zampilo.com/app ed entra con l'utente appena creato.
+2. **Settings** → **Publishable API Keys**: una chiave per il negozio B2C e una per il B2B,
+   ognuna collegata al suo **sales channel**.
+3. Copiale nel `.env` (`STORE_B2C_PUBLISHABLE_KEY`, `STORE_B2B_PUBLISHABLE_KEY`) e riavvia lo storefront:
+
+```bash
+docker compose -f docker-compose.prod.yml up -d storefront
+```
+
+Apri https://staging.zampilo.com: il browser chiede utente e password di staging.
+
+## Aggiornare il sito (dopo ogni push su `develop`)
+
+```bash
+cd ~/zampilo && git pull
+cd infrastructure/production
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+## Backup del database
+
+```bash
+docker compose -f docker-compose.prod.yml exec postgres \
+  sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB" > /backups/zampilo-$(date +%F).dump'
+```
+
+I file finiscono in `infrastructure/production/backups/` sul server. Inoltre in Lightsail →
+istanza → **Snapshots** attiva gli **snapshot automatici** giornalieri dell'intero server.
+
+## Problemi comuni
+
+| Sintomo | Causa probabile |
+|---|---|
+| Il browser non trova il sito | record DNS non ancora attivi, o porta 443 non aperta nel firewall Lightsail |
+| Errore certificato HTTPS | DNS non punta ancora al server: Caddy riprova da solo, controlla `logs caddy` |
+| Pagina 404 sul negozio | `STORE_*_HOSTS` diverso dall'indirizzo aperto, o chiave mancante: controlla `.env` |
+| Immagini non visibili | bucket S3 non pubblico (passo 3.2–3.3) o `S3_FILE_URL` sbagliato |
+| La build si ferma senza errori | memoria finita: usa il piano da 8 GB |
+
+Log di un servizio: `docker compose -f docker-compose.prod.yml logs -f NOME` (caddy, medusa, storefront…).
+
+## Apertura al pubblico (più avanti)
+
+1. Partita IVA, condizioni di vendita, privacy, resi; IVA configurata in Medusa.
+2. Pagamenti Stripe/PayPal **live** (provider di pagamento da configurare nel backend).
+3. Nel `.env`: `DOMAIN_SHOP=zampilo.com`, `DOMAIN_B2B=b2b.zampilo.com`, `DOMAIN_API=api.zampilo.com` e i record DNS.
+4. Nel `Caddyfile`: togliere `import staging` (password e noindex).
+5. Server separato per la produzione o passaggio a servizi gestiti (RDS, ElastiCache) quando il traffico cresce.

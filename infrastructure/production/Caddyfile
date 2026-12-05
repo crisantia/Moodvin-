@@ -1,0 +1,27 @@
+# HTTPS automatico (Let's Encrypt) per i tre indirizzi.
+# Staging: i negozi sono protetti da password e nascosti ai motori di ricerca.
+# All'apertura vera: togliere i blocchi "basic_auth" e "X-Robots-Tag".
+{
+	email {$ACME_EMAIL}
+}
+
+(staging) {
+	header X-Robots-Tag "noindex, nofollow"
+	basic_auth {
+		{$STAGING_USER} {$STAGING_PASSWORD_HASH}
+	}
+}
+
+{$DOMAIN_SHOP}, {$DOMAIN_B2B} {
+	import staging
+	encode zstd gzip
+	reverse_proxy storefront:8000
+}
+
+# API e Admin (/app): l'Admin ha già il suo login. Le chiamate dal browser
+# all'API non possono passare dalla password di staging.
+{$DOMAIN_API} {
+	header X-Robots-Tag "noindex, nofollow"
+	encode zstd gzip
+	reverse_proxy medusa:9000
+}

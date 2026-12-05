@@ -2,6 +2,9 @@ import { getSdk, getStoreContext } from "@/lib/stores/context"
 import { getSiteOrigin } from "@/lib/util/site"
 import type { MetadataRoute } from "next"
 
+// Dipende dal negozio (host) e dal catalogo: si genera a ogni richiesta, mai in build.
+export const dynamic = "force-dynamic"
+
 const STATIC_PATHS = [
   "",
   "/store",

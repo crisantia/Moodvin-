@@ -31,8 +31,8 @@ if (process.env.S3_BUCKET) {
             bucket: process.env.S3_BUCKET,
             endpoint: process.env.S3_ENDPOINT,
             additional_client_config: {
-              // Necessario per SeaweedFS/MinIO; su AWS S3 si può lasciare
-              forcePathStyle: true,
+              // Necessario per SeaweedFS/MinIO (S3_ENDPOINT impostato); su AWS S3 no.
+              forcePathStyle: !!process.env.S3_ENDPOINT,
             },
           },
         },
@@ -67,6 +67,27 @@ if (process.env.MEILISEARCH_HOST) {
         },
       ],
       default_provider: "meilisearch",
+    },
+  };
+}
+
+// Produzione: cache, eventi, workflow e lock su Redis (CLAUDE.md, "da passare a
+// Redis prima della produzione"). In sviluppo restano i default in memoria di
+// Medusa, così il locale non cambia.
+const redisUrl = process.env.REDIS_URL;
+if (process.env.NODE_ENV === "production" && redisUrl) {
+  modules[Modules.CACHE] = { resolve: "@medusajs/medusa/cache-redis", options: { redisUrl } };
+  modules[Modules.EVENT_BUS] = { resolve: "@medusajs/medusa/event-bus-redis", options: { redisUrl } };
+  modules[Modules.WORKFLOW_ENGINE] = {
+    resolve: "@medusajs/medusa/workflow-engine-redis",
+    options: { redis: { redisUrl } },
+  };
+  modules[Modules.LOCKING] = {
+    resolve: "@medusajs/medusa/locking",
+    options: {
+      providers: [
+        { resolve: "@medusajs/medusa/locking-redis", id: "locking-redis", is_default: true, options: { redisUrl } },
+      ],
     },
   };
 }

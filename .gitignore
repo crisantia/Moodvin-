@@ -16,3 +16,6 @@ dist/
 # Sistema / editor
 .DS_Store
 *.log
+
+# Backup del database in produzione
+infrastructure/production/backups/

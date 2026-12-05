@@ -1,0 +1,9 @@
+node_modules
+.next
+.env
+.env.*
+!.env.template
+coverage
+*.log
+.yarn/cache
+.yarn/install-state.gz
