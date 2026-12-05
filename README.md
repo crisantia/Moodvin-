@@ -184,6 +184,25 @@ docker compose exec medusa yarn medusa db:generate <modulo>     # genera migrati
 docker compose exec medusa yarn test:unit                       # test
 ```
 
+### Dopo aver aggiornato il progetto da Git
+
+Le dipendenze (`package.json` / `yarn.lock`) si installano da sole all'avvio dei container (`yarn install` nel comando di avvio). Se i container erano già accesi quando hai fatto `git pull`, riavviali per installare le librerie nuove e applicare le migration:
+
+```bash
+git pull
+docker compose --profile app restart medusa storefront
+docker compose logs -f medusa        # attendi "Server is ready", poi Ctrl+C
+```
+
+| Cosa è cambiato | Cosa fare |
+|---|---|
+| Dipendenze (`package.json`, `yarn.lock`) | `docker compose --profile app restart medusa storefront` |
+| Model del database o indici di ricerca | lo stesso riavvio: il backend esegue `db:migrate` all'avvio |
+| `docker-compose.yml` (servizi, versioni, variabili) | `docker compose --profile app up -d` (ricrea solo i container cambiati) |
+| `.env.template` | confronta con il tuo `.env` / `.env.local` e aggiungi le variabili nuove |
+
+Per aggiungere una libreria usa sempre yarn dentro il container (es. `docker compose exec storefront yarn add <pacchetto>`): il `docker-compose.yml` non va modificato, cambiano solo `package.json` e `yarn.lock`, da includere nel commit.
+
 Se cambi variabili d'ambiente nel `docker-compose.yml`, ricrea il container:
 
 ```bash
