@@ -1,0 +1,57 @@
+{
+  "nav": {
+    "products": "Products",
+    "quote": "Quote",
+    "login": "Log in",
+    "home": "Zampilo – home"
+  },
+  "preferences": {
+    "button": "Country, language and currency",
+    "title": "Country and language",
+    "shipTo": "Ship to",
+    "language": "Language",
+    "currency": "Currency",
+    "currencyHint": "The currency depends on the shipping country.",
+    "save": "Save",
+    "saving": "Updating…",
+    "close": "Close"
+  },
+  "search": {
+    "open": "Search products",
+    "title": "Search products",
+    "placeholder": "Search products",
+    "idle": "Start typing to search.",
+    "error": "Search failed",
+    "noResults": "No products found for \"{query}\".",
+    "categories": "Categories"
+  },
+  "cart": {
+    "button": "Cart",
+    "items": "{count, plural, one {You have # item in your cart} other {You have # items in your cart}}",
+    "empty": "Your cart is empty",
+    "subtotal": "Subtotal",
+    "view": "View cart",
+    "checkout": "Secure checkout",
+    "loginToCheckout": "Log in to check out"
+  },
+  "footer": {
+    "tagline": "Find what you need, right on target.",
+    "categories": "Categories",
+    "collections": "Collections",
+    "customerService": "Customer service",
+    "shipping": "Shipping information",
+    "returns": "Return policy",
+    "terms": "Terms of service",
+    "privacy": "Privacy policy",
+    "contact": "Contact",
+    "search": "Search",
+    "rights": "© {year} {brand}. All rights reserved."
+  },
+  "hero": {
+    "eyebrow": "Be light on your feet",
+    "title": "Portable bestsellers",
+    "subtitle": "See our widest selection of electronics",
+    "cta": "Shop now",
+    "imageAlt": "Background"
+  }
+}

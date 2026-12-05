@@ -1,0 +1,57 @@
+{
+  "nav": {
+    "products": "Produits",
+    "quote": "Devis",
+    "login": "Se connecter",
+    "home": "Zampilo – accueil"
+  },
+  "preferences": {
+    "button": "Pays, langue et devise",
+    "title": "Pays et langue",
+    "shipTo": "Livrer en",
+    "language": "Langue",
+    "currency": "Devise",
+    "currencyHint": "La devise dépend du pays de livraison.",
+    "save": "Enregistrer",
+    "saving": "Mise à jour…",
+    "close": "Fermer"
+  },
+  "search": {
+    "open": "Rechercher des produits",
+    "title": "Rechercher des produits",
+    "placeholder": "Rechercher des produits",
+    "idle": "Commencez à taper pour rechercher.",
+    "error": "La recherche a échoué",
+    "noResults": "Aucun produit trouvé pour « {query} ».",
+    "categories": "Catégories"
+  },
+  "cart": {
+    "button": "Panier",
+    "items": "{count, plural, one {Vous avez # article dans votre panier} other {Vous avez # articles dans votre panier}}",
+    "empty": "Votre panier est vide",
+    "subtotal": "Sous-total",
+    "view": "Voir le panier",
+    "checkout": "Paiement sécurisé",
+    "loginToCheckout": "Connectez-vous pour payer"
+  },
+  "footer": {
+    "tagline": "Trouvez ce qu'il vous faut, sans hésiter.",
+    "categories": "Catégories",
+    "collections": "Collections",
+    "customerService": "Service client",
+    "shipping": "Livraison",
+    "returns": "Retours",
+    "terms": "Conditions d'utilisation",
+    "privacy": "Confidentialité",
+    "contact": "Contact",
+    "search": "Recherche",
+    "rights": "© {year} {brand}. Tous droits réservés."
+  },
+  "hero": {
+    "eyebrow": "Légèreté à chaque pas",
+    "title": "Les best-sellers à emporter",
+    "subtitle": "Découvrez notre plus large sélection d'électronique",
+    "cta": "Acheter",
+    "imageAlt": "Arrière-plan"
+  }
+}

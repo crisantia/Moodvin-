@@ -1,0 +1,57 @@
+{
+  "nav": {
+    "products": "Produkte",
+    "quote": "Angebot",
+    "login": "Anmelden",
+    "home": "Zampilo – Startseite"
+  },
+  "preferences": {
+    "button": "Land, Sprache und Währung",
+    "title": "Land und Sprache",
+    "shipTo": "Liefern nach",
+    "language": "Sprache",
+    "currency": "Währung",
+    "currencyHint": "Die Währung richtet sich nach dem Lieferland.",
+    "save": "Speichern",
+    "saving": "Wird aktualisiert…",
+    "close": "Schließen"
+  },
+  "search": {
+    "open": "Produkte suchen",
+    "title": "Produkte suchen",
+    "placeholder": "Produkte suchen",
+    "idle": "Tippen Sie, um zu suchen.",
+    "error": "Suche fehlgeschlagen",
+    "noResults": "Keine Produkte für „{query}“ gefunden.",
+    "categories": "Kategorien"
+  },
+  "cart": {
+    "button": "Warenkorb",
+    "items": "{count, plural, one {# Artikel im Warenkorb} other {# Artikel im Warenkorb}}",
+    "empty": "Ihr Warenkorb ist leer",
+    "subtotal": "Zwischensumme",
+    "view": "Zum Warenkorb",
+    "checkout": "Sicher bezahlen",
+    "loginToCheckout": "Zum Bezahlen anmelden"
+  },
+  "footer": {
+    "tagline": "Finden Sie, was Sie brauchen – zielsicher.",
+    "categories": "Kategorien",
+    "collections": "Kollektionen",
+    "customerService": "Kundenservice",
+    "shipping": "Versand",
+    "returns": "Rückgabe",
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutz",
+    "contact": "Kontakt",
+    "search": "Suche",
+    "rights": "© {year} {brand}. Alle Rechte vorbehalten."
+  },
+  "hero": {
+    "eyebrow": "Leichtfüßig unterwegs",
+    "title": "Bestseller für unterwegs",
+    "subtitle": "Entdecken Sie unsere größte Auswahl an Elektronik",
+    "cta": "Jetzt kaufen",
+    "imageAlt": "Hintergrund"
+  }
+}

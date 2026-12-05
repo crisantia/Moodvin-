@@ -1,4 +1,8 @@
 const checkEnvVariables = require("./check-env-variables")
+const createNextIntlPlugin = require("next-intl/plugin")
+
+// Multilingua: traduzioni e lingua della richiesta in src/i18n/request.ts
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts")
 
 checkEnvVariables()
 
@@ -15,7 +19,7 @@ const nextConfig = {
         headers: [{ key: "Link", value: '</.well-known/ucp>; rel="ucp"' }],
       },
       {
-        source: "/:countryCode/products/:handle",
+        source: "/:locale/products/:handle",
         headers: [{ key: "Vary", value: "Accept" }],
       },
     ]
@@ -24,13 +28,13 @@ const nextConfig = {
     return {
       beforeFiles: [
         {
-          source: "/:countryCode/products/:handle([^/.]+).md",
-          destination: "/:countryCode/products/:handle/markdown",
+          source: "/:locale/products/:handle([^/.]+).md",
+          destination: "/:locale/products/:handle/markdown",
         },
         {
-          source: "/:countryCode/products/:handle([^/.]+)",
+          source: "/:locale/products/:handle([^/.]+)",
           has: [{ type: "header", key: "accept", value: ".*text/markdown.*" }],
-          destination: "/:countryCode/products/:handle/markdown",
+          destination: "/:locale/products/:handle/markdown",
         },
       ],
     }
@@ -78,4 +82,4 @@ const nextConfig = {
   },
 }
 
-module.exports = nextConfig
+module.exports = withNextIntl(nextConfig)
