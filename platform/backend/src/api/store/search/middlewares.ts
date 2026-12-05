@@ -12,6 +12,8 @@ export const storeSearchMiddlewares: MiddlewareRoute[] = [
       configureStoreSearch({
         allowed_indexes: {
           product: true,
+          // Suggerimenti di categoria nel pannello di ricerca (src/search/category.ts).
+          category: true,
         },
       }),
     ],

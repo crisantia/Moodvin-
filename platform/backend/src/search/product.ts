@@ -160,6 +160,25 @@ export default defineSearchIndex({
   settings: {
     // Typeahead: completed terms must match in full, the last term is a prefix.
     typo_tolerance: { enabled: true },
+    provider_options: {
+      // Sinonimi di base del catalogo demo (docs/adr/0002-motore-di-ricerca.md);
+      // con il multilingua diventano per lingua.
+      meilisearch: {
+        synonyms: {
+          camera: ['webcam', 'fotocamera'],
+          webcam: ['camera'],
+          cuffie: ['headset', 'headphones'],
+          headset: ['cuffie'],
+          schermo: ['monitor'],
+          monitor: ['schermo'],
+          telefono: ['phone', 'smartphone'],
+          portatile: ['laptop'],
+          laptop: ['portatile'],
+          tastiera: ['keyboard'],
+          keyboard: ['tastiera'],
+        },
+      },
+    },
   },
   events: PRODUCT_EVENTS,
   consume: graphConsume<typeof productFields, ProductRow>({
