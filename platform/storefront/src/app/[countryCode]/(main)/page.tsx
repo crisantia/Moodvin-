@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand"
 import { listRegions } from "@/lib/data/regions"
 import { toJsonLd } from "@/lib/util/product-structured-data"
 import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@/lib/util/site"
@@ -18,9 +19,8 @@ export async function generateMetadata(props: {
   const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
 
   return {
-    title: "Medusa Next.js Starter Template",
-    description:
-      "A performant frontend ecommerce starter template with Next.js 14 and Medusa.",
+    title: `${BRAND.name} – ${BRAND.tagline}`,
+    description: BRAND.tagline,
     alternates: {
       canonical: `${origin}/${countryCode}`,
       languages: {

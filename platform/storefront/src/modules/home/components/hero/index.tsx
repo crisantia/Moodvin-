@@ -1,8 +1,8 @@
 "use client"
 
-import { Github } from "@medusajs/icons"
+import { BRAND } from "@/lib/brand"
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { Heading } from "@medusajs/ui"
-import Button from "@/modules/common/components/button"
 import Image from "next/image"
 
 const Hero = () => {
@@ -32,15 +32,14 @@ const Hero = () => {
             See our widest selection of electronics
           </p>
         </span>
-        <a
-          href="https://github.com/medusajs/b2b-starter-medusa"
-          target="_blank"
+        <LocalizedClientLink
+          href="/store"
+          className="rounded-full px-6 py-3 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-neutral-900"
+          style={{ backgroundColor: BRAND.colors.coral }}
+          data-testid="hero-shop-link"
         >
-          <Button variant="secondary" className="rounded-2xl">
-            <Github />
-            Github Repository
-          </Button>
-        </a>
+          Shop now
+        </LocalizedClientLink>
       </div>
     </div>
   )

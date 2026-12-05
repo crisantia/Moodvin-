@@ -1,6 +1,6 @@
 import { SEARCH_PRICE_CURRENCIES } from "@/lib/search-client"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
-import LogoIcon from "@/modules/common/icons/logo"
+import BrandLogo from "@/modules/common/components/brand-logo"
 import { MegaMenuWrapper } from "@/modules/layout/components/mega-menu"
 import NavSessionActions from "@/modules/layout/components/nav-session-actions"
 import Search from "@/modules/layout/components/search"
@@ -18,13 +18,12 @@ export async function NavigationHeader({
         <div className="small:mx-auto flex justify-between items-center min-w-full">
           <div className="flex items-center small:space-x-4">
             <LocalizedClientLink
-              className="hover:text-ui-fg-base flex items-center w-fit"
+              className="flex items-center w-fit rounded-md outline-none focus-visible:ring-2 focus-visible:ring-neutral-300"
               href="/"
+              aria-label="Zampilo – home"
+              data-testid="nav-brand-link"
             >
-              <span className="small:text-base text-sm font-medium flex items-center">
-                <LogoIcon className="inline mr-2" />
-                Medusa B2B Starter
-              </span>
+              <BrandLogo className="small:h-8 h-7" />
             </LocalizedClientLink>
 
             <nav>

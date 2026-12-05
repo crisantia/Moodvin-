@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand"
 import { getCollectionByHandle, listCollections } from "@/lib/data/collections"
 import { listRegions } from "@/lib/data/regions"
 import CollectionTemplate from "@/modules/collections/templates"
@@ -61,7 +62,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   }
 
   const metadata = {
-    title: `${collection.title} | Medusa Store`,
+    title: `${collection.title} | ${BRAND.name}`,
     description: `${collection.title} collection`,
   } as Metadata
 
