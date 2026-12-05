@@ -53,5 +53,26 @@
     "subtitle": "Descubre nuestra mayor selección de electrónica",
     "cta": "Comprar ahora",
     "imageAlt": "Fondo"
+  },
+  "product": {
+    "from": "Desde {price}",
+    "taxIncluded": "IVA incluido",
+    "taxExcluded": "IVA no incluido",
+    "choose": "Elige {option}",
+    "selected": "{option}: {value}",
+    "inStock": "En stock",
+    "lowStock": "{count, plural, one {Última unidad disponible} other {Solo quedan #}}",
+    "outOfStock": "Agotado",
+    "unavailable": "No disponible en esta combinación",
+    "quantity": "Cantidad",
+    "decrease": "Reducir cantidad",
+    "increase": "Aumentar cantidad",
+    "quantityFor": "Cantidad para {variant}",
+    "addToCart": "Añadir al carrito",
+    "adding": "Añadiendo…",
+    "added": "Añadido al carrito",
+    "variants": "Variantes",
+    "bulkEmpty": "Indica las cantidades",
+    "bulkAdd": "{count, plural, one {Añadir # artículo} other {Añadir # artículos}} · {total}"
   }
 }

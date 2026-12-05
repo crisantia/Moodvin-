@@ -1,188 +1,180 @@
-import { addToCartEventBus } from "@/lib/data/cart-event-bus"
-import { getProductPrice } from "@/lib/util/get-product-price"
-import { isVariantInStock } from "@/lib/util/inventory"
-import { HttpTypes, StoreProduct, StoreProductVariant } from "@medusajs/types"
-import { clx, Table } from "@medusajs/ui"
-import Button from "@/modules/common/components/button"
-import ShoppingBag from "@/modules/common/icons/shopping-bag"
-import { useLocale } from "next-intl"
-import { FormEvent, useState, useSyncExternalStore } from "react"
-import BulkTableQuantity from "../bulk-table-quantity"
+"use client"
 
-const ProductVariantsTable = ({
-  product,
-  region,
-}: {
+import { addToCartEventBus } from "@/lib/data/cart-event-bus"
+import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
+import {
+  maxQuantity,
+  selectableOptions,
+  stockStatus,
+  variantValue,
+} from "@/lib/products/variant-selection"
+import { MAX_QUANTITY } from "@/lib/ucp/ucp"
+import { convertToLocale } from "@/lib/util/money"
+import ShoppingBag from "@/modules/common/icons/shopping-bag"
+import ProductPrice from "@/modules/products/components/product-price"
+import QuantityStepper from "@/modules/products/components/quantity-stepper"
+import StockBadge from "@/modules/products/components/stock-badge"
+import { HttpTypes } from "@medusajs/types"
+import { clx } from "@medusajs/ui"
+import { useLocale, useTranslations } from "next-intl"
+import { FormEvent, useMemo, useState, useSyncExternalStore } from "react"
+
+type Props = {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
-}) => {
-  const locale = useLocale()
-  const [isAdding, setIsAdding] = useState(false)
-  // Keeps the submit button enabled in server HTML so the form posts without JavaScript.
+}
+
+/**
+ * Ordine multiplo per il negozio aziende (B2B): una riga per variante, con
+ * quantità per ognuna e un solo "Aggiungi". Mobile first: ogni riga è una
+ * scheda (valori e SKU sopra, prezzo, disponibilità e quantità sotto) e da
+ * 512px diventa una riga unica. Niente tabella larga con scorrimento orizzontale.
+ * I valori si allineano per id opzione, non per posizione.
+ */
+export default function ProductVariantsTable({ product, region }: Props) {
+  const t = useTranslations("product")
+  const locale = useLocale() as Locale
+  const options = useMemo(() => selectableOptions(product.options, product.variants), [product.options, product.variants])
+  const variants = product.variants ?? []
+  const [quantities, setQuantities] = useState<Record<string, number>>({})
+  const [added, setAdded] = useState(false)
+  // Senza JavaScript il bottone resta attivo e il form invia le quantità.
   const isHydrated = useSyncExternalStore(
     () => () => {},
     () => true,
     () => false
   )
-  const [lineItemsMap, setLineItemsMap] = useState<
-    Map<
-      string,
-      StoreProductVariant & {
-        product: StoreProduct
-        quantity: number
-      }
-    >
-  >(new Map())
 
-  const totalQuantity = Array.from(lineItemsMap.values()).reduce(
-    (acc, curr) => acc + curr.quantity,
+  const chosen = variants.filter((v) => (quantities[v.id] ?? 0) > 0)
+  const totalQuantity = chosen.reduce((sum, v) => sum + quantities[v.id], 0)
+  const currency = variants.find((v) => v.calculated_price?.currency_code)?.calculated_price?.currency_code ?? ""
+  const format = (amount: number) => convertToLocale({ amount, currency_code: currency, locale: LOCALE_TAGS[locale] })
+  const totalAmount = chosen.reduce(
+    (sum, v) => sum + (v.calculated_price?.calculated_amount ?? 0) * quantities[v.id],
     0
   )
 
-  const handleQuantityChange = (variantId: string, quantity: number) => {
-    setLineItemsMap((prev) => {
-      const newLineItems = new Map(prev)
-
-      if (!prev.get(variantId)) {
-        newLineItems.set(variantId, {
-          ...product.variants?.find((v) => v.id === variantId)!,
-          product,
-          quantity,
-        })
-      } else {
-        newLineItems.set(variantId, {
-          ...prev.get(variantId)!,
-          quantity,
-        })
-      }
-
-      return newLineItems
-    })
+  const setQuantity = (variantId: string, quantity: number) => {
+    setQuantities((current) => ({ ...current, [variantId]: quantity }))
+    setAdded(false)
   }
 
-  const handleAddToCart = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (totalQuantity === 0) {
-      return
-    }
-
-    setIsAdding(true)
-
-    const lineItems = Array.from(lineItemsMap.entries()).map(
-      ([variantId, { quantity, ...variant }]) => ({
-        productVariant: {
-          ...variant,
-        },
-        quantity,
-      })
-    )
+    if (!totalQuantity) return
 
     addToCartEventBus.emitCartAdd({
-      lineItems,
+      lineItems: chosen.map((variant) => ({
+        productVariant: { ...variant, product },
+        quantity: quantities[variant.id],
+      })),
       regionId: region.id,
     })
-
-    setIsAdding(false)
+    setQuantities({})
+    setAdded(true)
+    window.setTimeout(() => setAdded(false), 2500)
   }
+
+  const describe = (variant: HttpTypes.StoreProductVariant) =>
+    options.map((o) => variantValue(variant, o.id)).filter(Boolean).join(" · ") || variant.title || variant.sku || ""
 
   return (
     <form
       method="post"
       action={`/${locale}/cart/add`}
-      onSubmit={handleAddToCart}
-      className="flex flex-col gap-6"
+      onSubmit={handleSubmit}
+      className="flex w-full flex-col gap-4"
       {...{
         toolname: "add_to_cart",
         tooldescription:
           "Add product variants to the shopping cart. Set a quantity for each variant to add.",
       }}
     >
-      <div className="overflow-x-auto p-px">
-        <Table className="w-full rounded-xl overflow-hidden shadow-borders-base border-none ">
-          <Table.Header className="border-t-0">
-            <Table.Row className="bg-neutral-100 border-none hover:!bg-neutral-100">
-              <Table.HeaderCell className="px-4">SKU</Table.HeaderCell>
-              {product.options?.map((option) => {
-                if (option.title === "Default option") {
-                  return null
-                }
-                return (
-                  <Table.HeaderCell key={option.id} className="px-4 border-x">
-                    {option.title}
-                  </Table.HeaderCell>
-                )
-              })}
-              <Table.HeaderCell className="px-4 border-x">
-                Price
-              </Table.HeaderCell>
-              <Table.HeaderCell className="px-4 border-x">
-                Availability
-              </Table.HeaderCell>
-              <Table.HeaderCell className="px-4">Quantity</Table.HeaderCell>
-            </Table.Row>
-          </Table.Header>
-          <Table.Body className="border-none">
-            {product.variants?.map((variant, index) => {
-              const { variantPrice } = getProductPrice({
-                product,
-                variantId: variant.id,
-              })
+      <ProductPrice product={product} />
 
-              return (
-                <Table.Row
-                  key={variant.id}
-                  className={clx({
-                    "border-b-0": index === product.variants?.length! - 1,
-                  })}
-                >
-                  <Table.Cell className="px-4">{variant.sku}</Table.Cell>
-                  {variant.options?.map((option, index) => {
-                    if (option.value === "Default option value") {
-                      return null
-                    }
-                    return (
-                      <Table.Cell key={option.id} className="px-4 border-x">
-                        {option.value}
-                      </Table.Cell>
-                    )
-                  })}
-                  <Table.Cell className="px-4 border-x">
-                    {variantPrice?.calculated_price}
-                  </Table.Cell>
-                  <Table.Cell className="px-4 border-x">
-                    {isVariantInStock(variant) ? "In stock" : "Out of stock"}
-                  </Table.Cell>
-                  <Table.Cell className="pl-1 !pr-1">
-                    <BulkTableQuantity
-                      variantId={variant.id}
-                      label={`Quantity for ${variant.title ?? variant.sku}`}
-                      onChange={handleQuantityChange}
-                    />
-                  </Table.Cell>
-                </Table.Row>
-              )
-            })}
-          </Table.Body>
-        </Table>
-      </div>
-      <Button
+      <ul
+        className="flex flex-col divide-y divide-ui-border-base overflow-hidden rounded-xl border border-ui-border-base bg-white"
+        aria-label={t("variants")}
+        data-testid="variants-list"
+      >
+        {variants.map((variant) => {
+          const status = stockStatus(variant)
+          const max = maxQuantity(variant, MAX_QUANTITY)
+          const quantity = quantities[variant.id] ?? 0
+          const price = variant.calculated_price?.calculated_amount
+          const label = describe(variant)
+          return (
+            <li
+              key={variant.id}
+              className={clx(
+                "flex flex-col gap-3 p-4 transition-colors xsmall:flex-row xsmall:items-center xsmall:gap-4",
+                quantity > 0 && "bg-neutral-50"
+              )}
+              data-testid="variant-row"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-ui-fg-base">
+                  {options.length > 0
+                    ? options.map((option, index) => {
+                        const value = variantValue(variant, option.id)
+                        return value ? (
+                          <span key={option.id}>
+                            {index > 0 && <span className="px-1 text-ui-fg-muted">·</span>}
+                            <span className="sr-only">{option.title}: </span>
+                            {value}
+                          </span>
+                        ) : null
+                      })
+                    : label}
+                </p>
+                {variant.sku && (
+                  <p className="mt-0.5 truncate font-mono text-xs text-ui-fg-muted" title={variant.sku}>
+                    {variant.sku}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between gap-4 xsmall:justify-end">
+                <div className="flex flex-col items-start xsmall:items-end">
+                  <span className="text-sm font-semibold tabular-nums text-ui-fg-base">
+                    {price != null ? format(price) : "—"}
+                  </span>
+                  <StockBadge status={status} className="text-xs" />
+                </div>
+                <QuantityStepper
+                  name={`quantity[${variant.id}]`}
+                  value={quantity}
+                  onChange={(q) => setQuantity(variant.id, q)}
+                  max={max}
+                  label={t("quantityFor", { variant: label })}
+                  disabled={status.kind === "out"}
+                />
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+
+      <button
         type="submit"
-        variant="primary"
-        className="w-full h-10"
-        isLoading={isAdding}
         disabled={isHydrated && totalQuantity === 0}
+        className={clx(
+          "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2",
+          isHydrated && totalQuantity === 0
+            ? "cursor-not-allowed bg-neutral-200 text-ui-fg-muted"
+            : "bg-ui-fg-base text-white hover:bg-neutral-800"
+        )}
         data-testid="add-product-button"
       >
-        <ShoppingBag
-          className="text-white"
-          fill={totalQuantity === 0 ? "none" : "#fff"}
-        />
-        {isHydrated && totalQuantity === 0
-          ? "Choose product variant(s) above"
-          : "Add to cart"}
-      </Button>
+        <ShoppingBag className="text-current" fill={added ? "currentColor" : "none"} />
+        {added
+          ? t("added")
+          : isHydrated && totalQuantity === 0
+            ? t("bulkEmpty")
+            : isHydrated
+              ? t("bulkAdd", { count: totalQuantity, total: format(totalAmount) })
+              : t("addToCart")}
+      </button>
     </form>
   )
 }
-
-export default ProductVariantsTable

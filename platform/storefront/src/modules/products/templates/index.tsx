@@ -31,7 +31,7 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
         data-testid="product-container"
       >
         <ImageGallery product={product} />
-        <div className="flex flex-col bg-neutral-100 w-full gap-6 items-start justify-center small:p-20 p-6 h-full">
+        <div className="flex flex-col bg-neutral-100 w-full gap-6 items-start justify-center p-4 pb-8 xsmall:p-8 small:p-12 medium:p-16 h-full rounded-lg">
           <ProductInfo product={product} />
           <ProductActions product={product} region={region} />
           <ProductFacts product={product} />

@@ -2,20 +2,27 @@
 
 import { useSession } from "@/lib/context/session-context"
 import { getProductsById } from "@/lib/data/products"
+import { usePublicStore } from "@/lib/stores/public-store"
 import { HttpTypes } from "@medusajs/types"
 import { useEffect, useState } from "react"
-import ProductPrice from "../product-price"
 import ProductVariantsTable from "../product-variants-table"
+import VariantPicker from "../variant-picker"
 
 type ProductActionsProps = {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
 }
 
+/**
+ * Acquisto dalla pagina prodotto. L'esperienza dipende dal negozio:
+ * - privati (B2C): selettore varianti con un "Aggiungi al carrello";
+ * - aziende (B2B): lista varianti con quantità per ognuna (ordine multiplo).
+ */
 export default function ProductActions({
   product,
   region,
 }: ProductActionsProps) {
+  const store = usePublicStore()
   const { customer } = useSession()
   const customerId = customer?.id
   const [customerPrices, setCustomerPrices] = useState<{
@@ -53,12 +60,9 @@ export default function ProductActions({
         }
       : product
 
-  return (
-    <>
-      <div className="flex flex-col gap-y-2 w-full">
-        <ProductPrice product={pricedProduct} />
-        <ProductVariantsTable product={pricedProduct} region={region} />
-      </div>
-    </>
+  return store.id === "b2b" ? (
+    <ProductVariantsTable product={pricedProduct} region={region} />
+  ) : (
+    <VariantPicker product={pricedProduct} region={region} />
   )
 }

@@ -1,8 +1,12 @@
+import { listRegions } from "@/lib/data/regions"
+import { buildCountryOptions } from "@/lib/regions/country-options"
 import { SEARCH_PRICE_CURRENCIES } from "@/lib/search-client"
+import { getStoreContext } from "@/lib/stores/context"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import BrandLogo from "@/modules/common/components/brand-logo"
 import { MegaMenuWrapper } from "@/modules/layout/components/mega-menu"
 import NavSessionActions from "@/modules/layout/components/nav-session-actions"
+import PreferencesMenu from "@/modules/layout/components/preferences-menu"
 import Search from "@/modules/layout/components/search"
 import SkeletonMegaMenu from "@/modules/skeletons/components/skeleton-mega-menu"
 import { Suspense } from "react"
@@ -12,6 +16,9 @@ export async function NavigationHeader({
 }: {
   currencyCode?: string
 }) {
+  const [regions, store] = await Promise.all([listRegions(), getStoreContext()])
+  const countries = buildCountryOptions(regions ?? [])
+
   return (
     <div className="sticky top-0 inset-x-0 group bg-white text-zinc-900 small:p-4 p-2 text-sm border-b duration-200 border-ui-border-base z-50">
       <header className="flex w-full content-container relative small:mx-auto justify-between">
@@ -38,6 +45,8 @@ export async function NavigationHeader({
           </div>
           <div className="flex justify-end items-center gap-2">
             <Search currencyCode={currencyCode} />
+
+            <PreferencesMenu countries={countries} locales={store.locales} />
 
             <div className="h-4 w-px bg-neutral-300" />
 

@@ -6,6 +6,7 @@ import {
   parseAcceptLanguage,
   resolveCountry,
   resolveLocale,
+  safeReturnPath,
   stripFirstSegment,
   suggestedLocaleForCountry,
 } from "../locales"
@@ -95,5 +96,20 @@ describe("stripFirstSegment", () => {
     ["/italia/store", "it", "/italia/store"],
   ])("%s senza %s → %s", (path, segment, expected) => {
     expect(stripFirstSegment(path, segment)).toBe(expected)
+  })
+})
+
+describe("safeReturnPath", () => {
+  it.each([
+    ["/products/zaino", "/products/zaino"],
+    ["/", ""],
+    ["", ""],
+    [null, ""],
+    ["//evil.example.com", ""],
+    ["https://evil.example.com", ""],
+    ["/\\evil.example.com", ""],
+    ["/store\r\nSet-Cookie: x", ""],
+  ])("%s → %s", (input, expected) => {
+    expect(safeReturnPath(input as string | null)).toBe(expected)
   })
 })

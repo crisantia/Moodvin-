@@ -1,45 +1,21 @@
-import {
-  CheckCircleSolid,
-  ExclamationCircleSolid,
-  InformationCircleSolid,
-} from "@medusajs/icons"
+import { InformationCircleSolid } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 
+/**
+ * Dati aggiuntivi del prodotto. La disponibilità non sta più qui: la mostrano
+ * il selettore (B2C) e la lista varianti (B2B) per ogni variante, perché la
+ * somma delle giacenze di tutte le varianti era fuorviante.
+ */
 const ProductFacts = ({ product }: { product: HttpTypes.StoreProduct }) => {
-  const managedVariants = product.variants?.filter(
-    (variant) => variant.manage_inventory !== false
-  )
-
-  const inventoryQuantity =
-    managedVariants?.reduce(
-      (acc, variant) => acc + (variant.inventory_quantity ?? 0),
-      0
-    ) || 0
-
-  const hasManageInventory = !!managedVariants?.length
+  if (!product.mid_code) {
+    return null
+  }
 
   return (
-    <div className="flex flex-col gap-y-2 w-full">
-      {hasManageInventory && (inventoryQuantity > 10 ? (
-        <span className="flex items-center gap-x-2 text-neutral-600 text-sm">
-          <CheckCircleSolid className="text-green-500" /> Can be shipped
-          immediately ({inventoryQuantity} in stock)
-        </span>
-      ) : (
-        <span className="flex items-center gap-x-2 text-neutral-600 text-sm ">
-          <ExclamationCircleSolid className="text-orange-500" />
-          Limited quantity available ({inventoryQuantity} in stock)
-        </span>
-      ))}
-      <span className="flex items-center gap-x-2 text-neutral-600 text-sm">
-        {product.mid_code && (
-          <>
-            <InformationCircleSolid />
-            MID: {product.mid_code}
-          </>
-        )}
-      </span>
-    </div>
+    <span className="flex items-center gap-x-2 text-neutral-600 text-sm">
+      <InformationCircleSolid />
+      MID: {product.mid_code}
+    </span>
   )
 }
 

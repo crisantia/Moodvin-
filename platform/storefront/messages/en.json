@@ -53,5 +53,26 @@
     "subtitle": "See our widest selection of electronics",
     "cta": "Shop now",
     "imageAlt": "Background"
+  },
+  "product": {
+    "from": "From {price}",
+    "taxIncluded": "VAT included",
+    "taxExcluded": "Excl. VAT",
+    "choose": "Choose {option}",
+    "selected": "{option}: {value}",
+    "inStock": "In stock",
+    "lowStock": "{count, plural, one {Last item in stock} other {Only # left in stock}}",
+    "outOfStock": "Out of stock",
+    "unavailable": "Not available in this combination",
+    "quantity": "Quantity",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "quantityFor": "Quantity for {variant}",
+    "addToCart": "Add to cart",
+    "adding": "Adding…",
+    "added": "Added to cart",
+    "variants": "Variants",
+    "bulkEmpty": "Set the quantities",
+    "bulkAdd": "{count, plural, one {Add # item} other {Add # items}} · {total}"
   }
 }

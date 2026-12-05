@@ -9,17 +9,17 @@ type ProductInfoProps = {
 const ProductInfo = ({ product }: ProductInfoProps) => {
   return (
     <div id="product-info">
-      <div className="flex flex-col gap-y-4 w-full">
+      <div className="flex flex-col gap-y-2 w-full">
         <Heading
           level="h1"
-          className="text-[2.5rem] leading-10 text-ui-fg-base"
+          className="text-2xl leading-tight font-semibold text-balance text-ui-fg-base xsmall:text-3xl small:text-[2rem]"
           data-testid="product-title"
         >
           {product.title}
         </Heading>
 
         <Text
-          className="text-2xl text-ui-fg-subtle whitespace-pre-line"
+          className="text-base text-ui-fg-subtle whitespace-pre-line small:text-lg"
           data-testid="product-description"
         >
           {product.subtitle}

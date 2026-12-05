@@ -166,3 +166,18 @@ export const stripFirstSegment = (pathname: string, segment: string): string => 
   }
   return pathname === "/" ? "" : pathname
 }
+
+/**
+ * Percorso di ritorno sicuro dopo un cambio di paese o lingua: solo percorsi
+ * interni ("/products/x"), mai URL esterni o "//altro-sito" (open redirect).
+ */
+export const safeReturnPath = (path: string | null | undefined): string => {
+  const value = (path ?? "").trim()
+  if (!value || value === "/") {
+    return ""
+  }
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\") || /[\r\n]/.test(value)) {
+    return ""
+  }
+  return value
+}

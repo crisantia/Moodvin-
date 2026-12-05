@@ -8,7 +8,8 @@ import { B2BCart } from "@/types/global"
 import { HttpTypes, StoreCart } from "@medusajs/types"
 import { track } from "@vercel/analytics/server"
 import { revalidateTag } from "next/cache"
-import { COUNTRY_COOKIE } from "@/i18n/locales"
+import { COUNTRY_COOKIE, isLocale, LOCALE_COOKIE, safeReturnPath } from "@/i18n/locales"
+import { getCountryCode } from "@/lib/i18n/server"
 import { getLocale } from "next-intl/server"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
@@ -511,40 +512,62 @@ export async function placeOrder(
   )
 }
 
+const ONE_YEAR = 60 * 60 * 24 * 365
+
 /**
- * Cambia il paese ("Spedisci in"): salva il paese nel cookie, sposta il carrello
- * nella region del paese (prezzi, valuta e IVA ricalcolati) e torna alla stessa
- * pagina nella lingua corrente. La lingua non cambia: è una scelta separata.
+ * Applica il paese scelto: salva il cookie e sposta il carrello nella region
+ * del paese (prezzi, valuta e IVA ricalcolati). Privata: la usano le azioni sotto.
+ */
+async function applyCountry(countryCode: string) {
+  const code = countryCode.toLowerCase()
+  const region = await getRegion(code)
+
+  if (!region) {
+    throw new Error(`Region not found for country code: ${code}`)
+  }
+
+  if (await getCartId()) {
+    await updateCart({ region_id: region.id })
+    revalidateTag(await getCacheTag("carts"), { expire: 0 })
+  }
+
+  revalidateTag(await getCacheTag("regions"), { expire: 0 })
+  revalidateTag(await getCacheTag("products"), { expire: 0 })
+  ;(await cookies()).set(COUNTRY_COOKIE, code, { maxAge: ONE_YEAR, sameSite: "lax", path: "/" })
+}
+
+/**
+ * Cambia solo il paese ("Spedisci in") e torna alla stessa pagina nella lingua corrente.
  * @param countryCode paese ISO-2 scelto
  * @param currentPath percorso corrente senza la lingua, es. "/products/zaino"
  */
 export async function updateRegion(countryCode: string, currentPath: string) {
-  const cartId = await getCartId()
-  const region = await getRegion(countryCode)
+  await applyCountry(countryCode)
+  redirect(`/${await getLocale()}${safeReturnPath(currentPath)}`)
+}
 
-  if (!region) {
-    throw new Error(`Region not found for country code: ${countryCode}`)
+/**
+ * Pannello "Paese e lingua": applica paese e lingua insieme e torna alla stessa
+ * pagina nella lingua scelta. Il paese cambia region e carrello solo se è diverso.
+ */
+export async function updatePreferences({
+  countryCode,
+  locale,
+  currentPath,
+}: {
+  countryCode: string
+  locale: string
+  currentPath: string
+}) {
+  const store = await getStoreContext()
+  const targetLocale = isLocale(locale, store.locales) ? locale : store.defaultLocale
+
+  if (countryCode.toLowerCase() !== (await getCountryCode())) {
+    await applyCountry(countryCode)
   }
 
-  if (cartId) {
-    await updateCart({ region_id: region.id })
-    const cartCacheTag = await getCacheTag("carts")
-    revalidateTag(cartCacheTag, { expire: 0 })
-  }
-
-  const regionCacheTag = await getCacheTag("regions")
-  revalidateTag(regionCacheTag, { expire: 0 })
-
-  const productsCacheTag = await getCacheTag("products")
-  revalidateTag(productsCacheTag, { expire: 0 })
-
-  ;(await cookies()).set(COUNTRY_COOKIE, countryCode.toLowerCase(), {
-    maxAge: 60 * 60 * 24 * 365,
-    sameSite: "lax",
-    path: "/",
-  })
-
-  redirect(`/${await getLocale()}${currentPath}`)
+  ;(await cookies()).set(LOCALE_COOKIE, targetLocale, { maxAge: ONE_YEAR, sameSite: "lax", path: "/" })
+  redirect(`/${targetLocale}${safeReturnPath(currentPath)}`)
 }
 
 export async function createCartApproval(cartId: string, createdBy: string) {
