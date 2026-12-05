@@ -1,3 +1,4 @@
+import { getCountryCode } from "@/lib/i18n/server"
 import { retrieveCustomer } from "@/lib/data/customer"
 import { getRegion } from "@/lib/data/regions"
 import AddressBook from "@/modules/account/components/address-book"
@@ -10,10 +11,9 @@ export const metadata: Metadata = {
 }
 
 export default async function Addresses(props: {
-  params: Promise<{ countryCode: string }>
+  params: Promise<{ locale: string }>
 }) {
-  const params = await props.params
-  const { countryCode } = params
+  const countryCode = await getCountryCode()
   const customer = await retrieveCustomer()
   const region = await getRegion(countryCode)
 

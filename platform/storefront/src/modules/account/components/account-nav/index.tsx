@@ -10,7 +10,8 @@ import User from "@/modules/common/icons/user"
 import { B2BCustomer } from "@/types/global"
 import { ArrowRightOnRectangle, BuildingStorefront } from "@medusajs/icons"
 import { clx } from "@medusajs/ui"
-import { useParams, usePathname } from "next/navigation"
+import { useLocale } from "next-intl"
+import { usePathname } from "next/navigation"
 
 const AccountNav = ({
   customer,
@@ -21,16 +22,16 @@ const AccountNav = ({
 }) => {
   const route = usePathname()
 
-  const { countryCode } = useParams() as { countryCode: string }
+  const locale = useLocale()
 
   const handleLogout = async () => {
-    await signout(countryCode, customer?.id as string)
+    await signout(locale, customer?.id as string)
   }
 
   return (
     <div>
       <div className="small:hidden" data-testid="mobile-account-nav">
-        {route !== `/${countryCode}/account` ? (
+        {route !== `/${locale}/account` ? (
           <LocalizedClientLink
             href="/account"
             className="flex items-center gap-x-2 text-small-regular py-2"
@@ -255,9 +256,9 @@ const AccountNavLink = ({
   children,
   "data-testid": dataTestId,
 }: AccountNavLinkProps) => {
-  const { countryCode }: { countryCode: string } = useParams()
+  const locale = useLocale()
 
-  const active = route.split(countryCode)[1] === href
+  const active = route.split(`/${locale}`)[1] === href
   return (
     <LocalizedClientLink
       href={href}

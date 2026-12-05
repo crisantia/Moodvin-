@@ -1,10 +1,10 @@
+import { getCountryCode } from "@/lib/i18n/server"
 import { Metadata } from "next"
 
 import { getStorePolicies } from "@/lib/data/store-policies"
 import { PoliciesUnavailable, PolicyPage } from "@/modules/policies/templates"
 
-export const dynamic = "force-static"
-export const revalidate = 60
+// Dinamica: dipende da negozio (host), lingua e paese della richiesta.
 
 export const metadata: Metadata = {
   title: "Return policy",
@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 }
 
 export default async function ReturnsPage(props: {
-  params: Promise<{ countryCode: string }>
+  params: Promise<{ locale: string }>
 }) {
-  const { countryCode } = await props.params
+  const countryCode = await getCountryCode()
   const { current } = await getStorePolicies(countryCode)
 
   return (

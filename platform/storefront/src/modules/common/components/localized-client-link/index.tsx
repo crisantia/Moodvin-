@@ -1,12 +1,12 @@
 "use client"
 
+import { useLocale } from "next-intl"
 import Link from "next/link"
-import { useParams } from "next/navigation"
 import React from "react"
 
 /**
- * Use this component to create a Next.js `<Link />` that persists the current country code in the url,
- * without having to explicitly pass it as a prop.
+ * Link Next.js che mantiene la lingua corrente nell'URL (/it/…, /de/…) senza passarla
+ * come prop. Il paese non va nell'URL: sta in un cookie (docs/12-multistore-multilingua.md).
  */
 const LocalizedClientLink = ({
   children,
@@ -20,10 +20,10 @@ const LocalizedClientLink = ({
   passHref?: true
   [x: string]: any
 }) => {
-  const { countryCode } = useParams()
+  const locale = useLocale()
 
   return (
-    <Link href={`/${countryCode}${href}`} {...props}>
+    <Link href={`/${locale}${href}`} {...props}>
       {children}
     </Link>
   )

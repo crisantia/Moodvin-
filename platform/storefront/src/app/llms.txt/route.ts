@@ -2,12 +2,9 @@ import { listCategories } from "@/lib/data/categories"
 import { listCollections } from "@/lib/data/collections"
 import { listRegions } from "@/lib/data/regions"
 import { UCP_MCP_PATH, UCP_REST_BASE_PATH } from "@/lib/ucp/ucp"
-import {
-  getDefaultCountryCode,
-  getRequestOrigin,
-  listCountryCodes,
-  STORE_NAME,
-} from "@/lib/util/site"
+import { DEFAULT_LOCALE } from "@/i18n/locales"
+import { getStoreContext } from "@/lib/stores/context"
+import { getRequestOrigin, listCountryCodes, STORE_NAME } from "@/lib/util/site"
 
 export async function GET(request: Request) {
   const origin = getRequestOrigin(request)
@@ -19,7 +16,8 @@ export async function GET(request: Request) {
   ])
 
   const countries = listCountryCodes(regions)
-  const base = `${origin}/${getDefaultCountryCode(regions)}`
+  const store = await getStoreContext()
+  const base = `${origin}/${store.defaultLocale ?? DEFAULT_LOCALE}`
   const currencies = Array.from(
     new Set(regions.map((r) => r.currency_code?.toUpperCase()).filter(Boolean))
   )
@@ -39,7 +37,9 @@ export async function GET(request: Request) {
     countries.length
   } countries. Prices in ${currencies.join(", ")}, shown excluding VAT.
 
-URLs are prefixed with a two-letter country code that sets currency and pricing, for example \`${base}\`. Available country codes: ${countries.join(
+URLs are prefixed with a two-letter language code (${store.locales.join(
+    ", "
+  )}), for example \`${base}\`. The shipping country, which sets currency and pricing, is chosen in the store and kept in a cookie. Ships to: ${countries.join(
     ", "
   )}.
 

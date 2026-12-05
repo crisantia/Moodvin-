@@ -1,7 +1,10 @@
+import { LOCALE_TAGS } from "@/i18n/locales"
 import { BRAND } from "@/lib/brand"
 import { listRegions } from "@/lib/data/regions"
 import { toJsonLd } from "@/lib/util/product-structured-data"
-import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@/lib/util/site"
+import { getCountryCode } from "@/lib/i18n/server"
+import { getStoreContext } from "@/lib/stores/context"
+import { getSiteOrigin, STORE_NAME } from "@/lib/util/site"
 import { buildRegionsReturnPolicies } from "@/lib/util/store-policies"
 import FeaturedProducts from "@/modules/home/components/featured-products"
 import Hero from "@/modules/home/components/hero"
@@ -9,26 +12,23 @@ import SkeletonFeaturedProducts from "@/modules/skeletons/templates/skeleton-fea
 import { Metadata } from "next"
 import { Suspense } from "react"
 
-export const dynamic = "force-static"
-export const revalidate = 60
+// Pagina dinamica: prezzi e prodotti dipendono da negozio (host), lingua e paese (cookie).
 
 export async function generateMetadata(props: {
-  params: Promise<{ countryCode: string }>
+  params: Promise<{ locale: string }>
 }): Promise<Metadata> {
-  const { countryCode } = await props.params
-  const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
+  const { locale } = await props.params
+  const [origin, store] = await Promise.all([getSiteOrigin(), getStoreContext()])
 
   return {
     title: `${BRAND.name} – ${BRAND.tagline}`,
     description: BRAND.tagline,
     alternates: {
-      canonical: `${origin}/${countryCode}`,
+      canonical: `${origin}/${locale}`,
+      // Un URL per lingua; x-default lascia scegliere la lingua al middleware.
       languages: {
         ...Object.fromEntries(
-          listCountryCodes(regions).map((code) => [
-            `en-${code.toUpperCase()}`,
-            `${origin}/${code}`,
-          ])
+          store.locales.map((code) => [LOCALE_TAGS[code], `${origin}/${code}`])
         ),
         "x-default": origin,
       },
@@ -37,14 +37,16 @@ export async function generateMetadata(props: {
 }
 
 export default async function Home(props: {
-  params: Promise<{ countryCode: string }>
+  params: Promise<{ locale: string }>
 }) {
-  const params = await props.params
+  const { locale } = await props.params
 
-  const { countryCode } = params
-
-  const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
-  const homeUrl = `${origin}/${countryCode}`
+  const [origin, regions, countryCode] = await Promise.all([
+    getSiteOrigin(),
+    listRegions(),
+    getCountryCode(),
+  ])
+  const homeUrl = `${origin}/${locale}`
   const returnPolicies = buildRegionsReturnPolicies(regions)
   const structuredData = [
     {

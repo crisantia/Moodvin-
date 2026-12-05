@@ -1,3 +1,4 @@
+import { getCountryCode } from "@/lib/i18n/server"
 import { getProductByHandle } from "@/lib/data/products"
 import { getRegion } from "@/lib/data/regions"
 import { renderProductMarkdown } from "@/lib/util/product-markdown"
@@ -12,9 +13,10 @@ const HEADERS = {
 /** Served for `<product-url>.md` and `Accept: text/markdown` via rewrites in next.config.js. */
 export async function GET(
   request: Request,
-  { params }: { params: Promise<{ countryCode: string; handle: string }> }
+  { params }: { params: Promise<{ locale: string; handle: string }> }
 ) {
-  const { countryCode, handle } = await params
+  const { locale, handle } = await params
+  const countryCode = await getCountryCode()
   const region = await getRegion(countryCode)
   const product = region
     ? await getProductByHandle(handle, region.id).catch(() => undefined)
@@ -33,6 +35,7 @@ export async function GET(
       region,
       origin: getRequestOrigin(request),
       countryCode,
+      locale,
     }),
     { headers: HEADERS }
   )

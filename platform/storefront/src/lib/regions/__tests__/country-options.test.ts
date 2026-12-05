@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildCountryOptions, pathWithoutCountry } from "../country-options"
+import { buildCountryOptions } from "../country-options"
 
 const europe = {
   id: "reg_eu",
@@ -37,17 +37,5 @@ describe("buildCountryOptions", () => {
       ["dk", "DK", ""],
       ["se", "Sweden", ""],
     ])
-  })
-})
-
-describe("pathWithoutCountry", () => {
-  it.each([
-    ["/it/products/zaino", "it", "/products/zaino"],
-    ["/it", "it", ""],
-    ["/IT/store", "it", "/store"],
-    ["/", "it", ""],
-    ["/italia/store", "it", "/italia/store"],
-  ])("%s senza %s → %s", (path, code, expected) => {
-    expect(pathWithoutCountry(path, code)).toBe(expected)
   })
 })

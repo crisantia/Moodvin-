@@ -1,3 +1,4 @@
+import { getCountryCode } from "@/lib/i18n/server"
 import { getOrSetCart } from "@/lib/data/cart"
 import { getAuthHeaders, getCacheTag } from "@/lib/data/cookies"
 import { MAX_LINE_ITEMS, MAX_QUANTITY } from "@/lib/ucp/ucp"
@@ -41,9 +42,10 @@ const parseLineItems = (form: FormData) => {
 /** No-JavaScript add-to-cart: the product page form posts here. */
 export async function POST(
   request: NextRequest,
-  { params }: { params: Promise<{ countryCode: string }> }
+  { params }: { params: Promise<{ locale: string }> }
 ) {
-  const { countryCode } = await params
+  const { locale } = await params
+  const countryCode = await getCountryCode()
   const items = parseLineItems(await request.formData())
 
   if (!items.length || items.length > MAX_LINE_ITEMS) {
@@ -76,7 +78,7 @@ export async function POST(
   }
 
   return NextResponse.redirect(
-    `${getRequestOrigin(request)}/${countryCode}/cart`,
+    `${getRequestOrigin(request)}/${locale}/cart`,
     303
   )
 }

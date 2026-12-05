@@ -35,18 +35,3 @@ export const buildCountryOptions = (regions: RegionLike[]): CountryOption[] => {
 
   return [...byCode.values()].sort((a, b) => a.label.localeCompare(b.label))
 }
-
-/**
- * Percorso corrente senza il segmento del paese: "/it/products/zaino" → "/products/zaino".
- * Serve per tornare sulla stessa pagina dopo il cambio di paese.
- */
-export const pathWithoutCountry = (pathname: string, countryCode: string): string => {
-  const prefix = `/${countryCode.toLowerCase()}`
-  if (pathname.toLowerCase() === prefix) {
-    return ""
-  }
-  if (pathname.toLowerCase().startsWith(`${prefix}/`)) {
-    return pathname.slice(prefix.length)
-  }
-  return pathname === "/" ? "" : pathname
-}

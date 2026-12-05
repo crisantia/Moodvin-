@@ -177,7 +177,8 @@ export async function login(_currentState: unknown, formData: FormData) {
   }
 }
 
-export async function signout(countryCode: string, customerId: string) {
+/** `locale`: lingua corrente, per tornare alla pagina account nella stessa lingua. */
+export async function signout(locale: string, customerId: string) {
   await (await getSdk()).auth.logout()
   removeAuthToken()
   track("customer_logged_out")
@@ -198,7 +199,7 @@ export async function signout(countryCode: string, customerId: string) {
   revalidateTag(productsCacheTag, { expire: 0 })
   revalidateTag(cartsCacheTag, { expire: 0 })
 
-  redirect(`/${countryCode}/account`)
+  redirect(`/${locale}/account`)
 }
 
 export async function transferCart() {

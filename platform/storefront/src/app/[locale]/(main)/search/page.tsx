@@ -1,3 +1,4 @@
+import { getCountryCode } from "@/lib/i18n/server"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
@@ -9,7 +10,7 @@ import SearchForm from "@/modules/search/components/search-form"
 const RESULT_LIMIT = 24
 
 type Props = {
-  params: Promise<{ countryCode: string }>
+  params: Promise<{ locale: string }>
   searchParams: Promise<{ q?: string | string[] }>
 }
 
@@ -25,7 +26,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function SearchPage(props: Props) {
-  const { countryCode } = await props.params
+  const { locale } = await props.params
+  const countryCode = await getCountryCode()
   const query = getQuery((await props.searchParams).q)
 
   const region = await getRegion(countryCode)
@@ -51,7 +53,7 @@ export default async function SearchPage(props: Props) {
         {query ? `Search results for "${query}"` : "Search"}
       </h1>
       <SearchForm
-        countryCode={countryCode}
+        locale={locale}
         defaultValue={query}
         className="mb-8 max-w-xl"
       />

@@ -1,3 +1,4 @@
+import { getCountryCode } from "@/lib/i18n/server"
 import { SessionProvider } from "@/lib/context/session-context"
 import { getRegion } from "@/lib/data/regions"
 import { retrieveSession } from "@/lib/data/session"
@@ -16,9 +17,9 @@ export const metadata: Metadata = {
 
 export default async function PageLayout(props: {
   children: React.ReactNode
-  params: Promise<{ countryCode: string }>
+  params: Promise<{ locale: string }>
 }) {
-  const { countryCode } = await props.params
+  const countryCode = await getCountryCode()
   const [session, region] = await Promise.all([
     retrieveSession(),
     getRegion(countryCode),

@@ -21,13 +21,14 @@ type QuoteDetailsProps = {
     customer: B2BCustomer
   }
   preview: AdminOrderPreview
-  countryCode: string
+  /** Lingua corrente, per i link interni. */
+  locale: string
 }
 
 const QuoteDetails: React.FC<QuoteDetailsProps> = ({
   quote,
   preview,
-  countryCode,
+  locale,
 }) => {
   const order = quote.draft_order
   const originalItemsMap = useMemo(() => {
@@ -67,7 +68,7 @@ const QuoteDetails: React.FC<QuoteDetailsProps> = ({
                   size="small"
                   onClick={() =>
                     router.push(
-                      `/${countryCode}/account/orders/details/${quote.draft_order_id}`
+                      `/${locale}/account/orders/details/${quote.draft_order_id}`
                     )
                   }
                 >

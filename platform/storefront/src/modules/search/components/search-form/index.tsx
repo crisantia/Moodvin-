@@ -1,21 +1,22 @@
 import { clx } from "@medusajs/ui"
 
 type SearchFormProps = {
-  countryCode: string
+  /** Lingua corrente: il form va a /<lingua>/search. */
+  locale: string
   defaultValue?: string
   className?: string
 }
 
 /** Plain GET form so search works without JavaScript and for browser agents. */
 const SearchForm = ({
-  countryCode,
+  locale,
   defaultValue,
   className,
 }: SearchFormProps) => (
   <form
     role="search"
     method="get"
-    action={`/${countryCode}/search`}
+    action={`/${locale}/search`}
     className={clx("flex gap-2", className)}
     {...{
       toolname: "search_products",

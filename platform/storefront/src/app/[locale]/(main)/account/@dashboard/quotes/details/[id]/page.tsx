@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import QuoteDetails from "../../components/quote-details"
 
 type Props = {
-  params: Promise<{ id: string; countryCode: string }>
+  params: Promise<{ id: string; locale: string }>
 }
 
 export default async function QuoteDetailsPage(props: Props) {
@@ -21,7 +21,7 @@ export default async function QuoteDetailsPage(props: Props) {
     <QuoteDetails
       quote={quote}
       preview={quotePreview}
-      countryCode={params.countryCode}
+      locale={params.locale}
     />
   )
 }

@@ -13,7 +13,7 @@ import { isAdyen } from "@/lib/constants"
 import { AdyenPaymentResult, submitAdyenPayment } from "@/lib/data/adyen"
 import { B2BCart } from "@/types"
 import Button from "@/modules/common/components/button"
-import { useParams } from "next/navigation"
+import { useLocale } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 import ErrorMessage from "@/modules/checkout/components/error-message"
 
@@ -36,7 +36,7 @@ const AdyenPaymentButton = ({
 }: AdyenPaymentButtonProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const { countryCode } = useParams()
+  const locale = useLocale()
 
   const session = cart.payment_collection?.payment_sessions?.find((s) =>
     isAdyen(s.provider_id)
@@ -91,7 +91,7 @@ const AdyenPaymentButton = ({
               store_payment_method: state.data.storePaymentMethod,
               origin: window.location.origin,
               // Used when the shopper's bank redirects them for authentication.
-              return_url: `${window.location.origin}/api/payment-return?cart_id=${cart.id}&country_code=${countryCode}`,
+              return_url: `${window.location.origin}/api/payment-return?cart_id=${cart.id}&locale=${locale}`,
             }),
             actions
           )

@@ -6,7 +6,8 @@ import { MagnifyingGlass } from "@medusajs/icons"
 import { Drawer } from "@medusajs/ui"
 import type { SearchClient } from "instantsearch.js"
 import Link from "next/link"
-import { useParams, usePathname } from "next/navigation"
+import { useLocale } from "next-intl"
+import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Configure, InstantSearch } from "react-instantsearch"
 
@@ -18,7 +19,7 @@ const Search = ({ currencyCode }: { currencyCode: string }) => {
   const searchClient = useSearchClient()
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
-  const { countryCode } = useParams<{ countryCode: string }>()
+  const locale = useLocale()
 
   // Close the panel when a hit navigates, matching the cart drawer.
   useEffect(() => {
@@ -29,7 +30,7 @@ const Search = ({ currencyCode }: { currencyCode: string }) => {
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       {/* A real link so search works without JavaScript; with JS it opens the drawer instead. */}
       <Link
-        href={`/${countryCode}/search`}
+        href={`/${locale}/search`}
         onClick={(event) => {
           event.preventDefault()
           setIsOpen(true)

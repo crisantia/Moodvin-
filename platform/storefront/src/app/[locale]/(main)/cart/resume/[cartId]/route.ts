@@ -11,9 +11,9 @@ const NO_STORE = {
 /** UCP checkout `continue_url`: hands an agent-built cart to the buyer for payment. */
 export async function GET(
   request: Request,
-  { params }: { params: Promise<{ countryCode: string; cartId: string }> }
+  { params }: { params: Promise<{ locale: string; cartId: string }> }
 ) {
-  const { countryCode, cartId } = await params
+  const { locale, cartId } = await params
 
   try {
     const { cart } = await (await getSdk()).store.cart.retrieve(cartId, {
@@ -32,7 +32,7 @@ export async function GET(
   await activateCart(cartId)
 
   return NextResponse.redirect(
-    `${getRequestOrigin(request)}/${countryCode}/checkout`,
+    `${getRequestOrigin(request)}/${locale}/checkout`,
     { status: 303, headers: NO_STORE }
   )
 }

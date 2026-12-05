@@ -16,7 +16,7 @@ import type {
   StoreProductVariant,
 } from "@medusajs/types"
 import { toast } from "@medusajs/ui"
-import { useParams } from "next/navigation"
+import { useCountryCode } from "@/lib/i18n/country-context"
 import type { PropsWithChildren } from "react"
 import {
   createContext,
@@ -61,7 +61,7 @@ export function CartProvider({
   cart: B2BCart | null
   onCartUpdated?: () => Promise<void>
 }>) {
-  const { countryCode } = useParams()
+  const countryCode = useCountryCode()
 
   const [optimisticCart, setOptimisticCart] = useOptimistic<B2BCart | null>(
     cart
@@ -169,7 +169,7 @@ export function CartProvider({
             variant_id: lineItem.productVariant.id,
             quantity: lineItem.quantity,
           })),
-          countryCode: countryCode as string,
+          countryCode,
         })
           .then(onCartUpdated)
           .catch((e) => {

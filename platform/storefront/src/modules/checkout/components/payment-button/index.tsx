@@ -12,7 +12,7 @@ import { Container, Text, toast } from "@medusajs/ui"
 import { OnApproveActions, OnApproveData } from "@paypal/paypal-js"
 import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
-import { useParams } from "next/navigation"
+import { useLocale } from "next-intl"
 import React, { useState } from "react"
 import AdyenPaymentButton from "./adyen-payment-button"
 
@@ -197,7 +197,7 @@ const StripePaymentButton = ({
 
   const stripe = useStripe()
   const elements = useElements()
-  const { countryCode } = useParams()
+  const locale = useLocale()
 
   const disabled = !stripe || !elements ? true : false
 
@@ -214,7 +214,7 @@ const StripePaymentButton = ({
         elements,
         confirmParams: {
           // Methods that leave the site, such as iDEAL or Klarna, return the customer here to place the order.
-          return_url: `${window.location.origin}/api/payment-return?cart_id=${cart.id}&country_code=${countryCode}`,
+          return_url: `${window.location.origin}/api/payment-return?cart_id=${cart.id}&locale=${locale}`,
           payment_method_data: {
             billing_details: {
               name:

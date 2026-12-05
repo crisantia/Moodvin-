@@ -5,7 +5,8 @@ import { XCircle } from "@medusajs/icons"
 import { toast } from "@medusajs/ui"
 import Button from "@/modules/common/components/button"
 import * as Dialog from "@radix-ui/react-dialog"
-import { useParams, useRouter } from "next/navigation"
+import { useLocale } from "next-intl"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 export const RequestQuoteConfirmation = ({
@@ -15,7 +16,7 @@ export const RequestQuoteConfirmation = ({
 }) => {
   const [requesting, setRequesting] = useState(false)
   const [open, setOpen] = useState(false)
-  const { countryCode } = useParams()
+  const locale = useLocale()
   const router = useRouter()
 
   const handleCreateQuoteRequest = async () => {
@@ -24,7 +25,7 @@ export const RequestQuoteConfirmation = ({
     try {
       const { quote } = await createQuote()
 
-      router.push(`/${countryCode}/account/quotes/details/${quote.id}`)
+      router.push(`/${locale}/account/quotes/details/${quote.id}`)
     } catch (error) {
       setRequesting(false)
       toast.error("Failed to create quote request")

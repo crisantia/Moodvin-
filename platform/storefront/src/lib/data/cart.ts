@@ -8,6 +8,9 @@ import { B2BCart } from "@/types/global"
 import { HttpTypes, StoreCart } from "@medusajs/types"
 import { track } from "@vercel/analytics/server"
 import { revalidateTag } from "next/cache"
+import { COUNTRY_COOKIE } from "@/i18n/locales"
+import { getLocale } from "next-intl/server"
+import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import {
   getAuthHeaders,
@@ -509,9 +512,11 @@ export async function placeOrder(
 }
 
 /**
- * Updates the countrycode param and revalidates the regions cache
- * @param regionId
- * @param countryCode
+ * Cambia il paese ("Spedisci in"): salva il paese nel cookie, sposta il carrello
+ * nella region del paese (prezzi, valuta e IVA ricalcolati) e torna alla stessa
+ * pagina nella lingua corrente. La lingua non cambia: è una scelta separata.
+ * @param countryCode paese ISO-2 scelto
+ * @param currentPath percorso corrente senza la lingua, es. "/products/zaino"
  */
 export async function updateRegion(countryCode: string, currentPath: string) {
   const cartId = await getCartId()
@@ -533,7 +538,13 @@ export async function updateRegion(countryCode: string, currentPath: string) {
   const productsCacheTag = await getCacheTag("products")
   revalidateTag(productsCacheTag, { expire: 0 })
 
-  redirect(`/${countryCode}${currentPath}`)
+  ;(await cookies()).set(COUNTRY_COOKIE, countryCode.toLowerCase(), {
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: "lax",
+    path: "/",
+  })
+
+  redirect(`/${await getLocale()}${currentPath}`)
 }
 
 export async function createCartApproval(cartId: string, createdBy: string) {

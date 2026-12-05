@@ -12,14 +12,16 @@ export async function GET(req: NextRequest) {
   const { origin, searchParams } = req.nextUrl
 
   const cartId = searchParams.get("cart_id")
-  const countryCode = searchParams.get("country_code")
+  // `locale` dal 2026-12: lingua nell'URL. `country_code` resta per i link di ritorno
+  // creati prima del cambio (il middleware reindirizza un paese alla sua lingua).
+  const localeOrCountry = searchParams.get("locale") ?? searchParams.get("country_code")
   const redirectResult = searchParams.get("redirectResult")
   const paymentIntent = searchParams.get("payment_intent")
   const paymentIntentClientSecret = searchParams.get(
     "payment_intent_client_secret"
   )
 
-  const prefix = countryCode ? `/${countryCode}` : ""
+  const prefix = localeOrCountry ? `/${localeOrCountry}` : ""
   const backToReview = NextResponse.redirect(
     `${origin}${prefix}/checkout?step=review`
   )

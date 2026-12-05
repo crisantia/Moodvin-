@@ -1,65 +1,29 @@
-import { getSdk } from "@/lib/stores/context"
-import { getAuthHeaders } from "@/lib/data/cookies"
+import { LOCALE_TAGS } from "@/i18n/locales"
+import { getCountryCode } from "@/lib/i18n/server"
+import { getStoreContext } from "@/lib/stores/context"
 import { getProductByHandle } from "@/lib/data/products"
-import { getRegion, listRegions } from "@/lib/data/regions"
+import { getRegion } from "@/lib/data/regions"
 import { isVariantInStock } from "@/lib/util/inventory"
 import {
   buildProductStructuredData,
   getPricedVariants,
   toJsonLd,
 } from "@/lib/util/product-structured-data"
-import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@/lib/util/site"
+import { getSiteOrigin, STORE_NAME } from "@/lib/util/site"
 import ProductTemplate from "@/modules/products/templates"
 import { HttpTypes } from "@medusajs/types"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-export const dynamicParams = true
-export const dynamic = "force-static"
-export const revalidate = 60
+// Pagina dinamica: prezzi e disponibilità dipendono dal paese (cookie) e dal negozio (host).
 
 type Props = {
-  params: Promise<{ countryCode: string; handle: string }>
-}
-
-export async function generateStaticParams() {
-  try {
-    const countryCodes = await listRegions().then((regions) =>
-      regions?.map((r) => r.countries?.map((c) => c.iso_2)).flat()
-    )
-
-    if (!countryCodes) {
-      return []
-    }
-
-    const { products } = await (await getSdk()).store.product.list(
-      { fields: "handle" },
-      { next: { tags: ["products"] }, ...(await getAuthHeaders()) }
-    )
-
-    return countryCodes
-      .map((countryCode) =>
-        products.map((product) => ({
-          countryCode,
-          handle: product.handle,
-        }))
-      )
-      .flat()
-      .filter((param) => param.handle)
-  } catch (error) {
-    console.error(
-      `Failed to generate static paths for product pages: ${
-        error instanceof Error ? error.message : "Unknown error"
-      }.`
-    )
-    return []
-  }
+  params: Promise<{ locale: string; handle: string }>
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const params = await props.params
-  const { handle } = params
-  const region = await getRegion(params.countryCode)
+  const { locale, handle } = await props.params
+  const region = await getRegion(await getCountryCode())
 
   if (!region) {
     notFound()
@@ -71,9 +35,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     notFound()
   }
 
-  const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
+  const [origin, store] = await Promise.all([getSiteOrigin(), getStoreContext()])
   const path = `/products/${product.handle}`
-  const productUrl = `${origin}/${params.countryCode}${path}`
+  const productUrl = `${origin}/${locale}${path}`
   const description = product.description || product.title
 
   return {
@@ -82,10 +46,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     alternates: {
       canonical: productUrl,
       languages: Object.fromEntries(
-        listCountryCodes(regions).map((code) => [
-          `en-${code.toUpperCase()}`,
-          `${origin}/${code}${path}`,
-        ])
+        store.locales.map((code) => [LOCALE_TAGS[code], `${origin}/${code}${path}`])
       ),
       types: { "text/markdown": `${productUrl}.md` },
     },
@@ -139,7 +100,8 @@ const ProductMetaTags = ({
 
 export default async function ProductPage(props: Props) {
   const params = await props.params
-  const region = await getRegion(params.countryCode)
+  const countryCode = await getCountryCode()
+  const region = await getRegion(countryCode)
 
   if (!region) {
     notFound()
@@ -154,8 +116,8 @@ export default async function ProductPage(props: Props) {
   const structuredData = buildProductStructuredData({
     product: pricedProduct,
     region,
-    countryCode: params.countryCode,
-    productUrl: `${origin}/${params.countryCode}/products/${pricedProduct.handle}`,
+    countryCode,
+    productUrl: `${origin}/${params.locale}/products/${pricedProduct.handle}`,
   })
 
   return (
@@ -168,7 +130,7 @@ export default async function ProductPage(props: Props) {
       <ProductTemplate
         product={pricedProduct}
         region={region}
-        countryCode={params.countryCode}
+        countryCode={countryCode}
       />
     </>
   )

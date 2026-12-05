@@ -12,7 +12,8 @@ import {
   XMarkMini,
 } from "@medusajs/icons"
 import { usePrompt } from "@medusajs/ui"
-import { useParams, useRouter } from "next/navigation"
+import { useLocale } from "next-intl"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 const ApprovalCardActions = ({
@@ -23,7 +24,7 @@ const ApprovalCardActions = ({
   const [approving, setApproving] = useState(false)
   const [rejecting, setRejecting] = useState(false)
   const [isRedirecting, setIsRedirecting] = useState(false)
-  const { countryCode } = useParams()
+  const locale = useLocale()
   const router = useRouter()
 
   const dialog = usePrompt()
@@ -71,7 +72,7 @@ const ApprovalCardActions = ({
   const handlePlaceOrder = () => {
     setIsRedirecting(true)
     router.push(
-      `/${countryCode}/checkout?cart_id=${cartWithApprovals.id}&step=payment`
+      `/${locale}/checkout?cart_id=${cartWithApprovals.id}&step=payment`
     )
   }
 

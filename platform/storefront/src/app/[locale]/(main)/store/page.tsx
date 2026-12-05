@@ -1,3 +1,4 @@
+import { getCountryCode } from "@/lib/i18n/server"
 import { getRegion } from "@/lib/data/regions"
 import SearchStoreTemplate from "@/modules/store/templates/search-store"
 import { Metadata } from "next"
@@ -11,9 +12,9 @@ export const metadata: Metadata = {
 }
 
 export default async function StorePage(props: {
-  params: Promise<{ countryCode: string }>
+  params: Promise<{ locale: string }>
 }) {
-  const { countryCode } = await props.params
+  const countryCode = await getCountryCode()
   const region = await getRegion(countryCode)
 
   if (!region) {

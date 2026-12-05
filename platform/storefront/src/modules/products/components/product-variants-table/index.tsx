@@ -5,7 +5,7 @@ import { HttpTypes, StoreProduct, StoreProductVariant } from "@medusajs/types"
 import { clx, Table } from "@medusajs/ui"
 import Button from "@/modules/common/components/button"
 import ShoppingBag from "@/modules/common/icons/shopping-bag"
-import { useParams } from "next/navigation"
+import { useLocale } from "next-intl"
 import { FormEvent, useState, useSyncExternalStore } from "react"
 import BulkTableQuantity from "../bulk-table-quantity"
 
@@ -16,7 +16,7 @@ const ProductVariantsTable = ({
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
 }) => {
-  const { countryCode } = useParams<{ countryCode: string }>()
+  const locale = useLocale()
   const [isAdding, setIsAdding] = useState(false)
   // Keeps the submit button enabled in server HTML so the form posts without JavaScript.
   const isHydrated = useSyncExternalStore(
@@ -88,7 +88,7 @@ const ProductVariantsTable = ({
   return (
     <form
       method="post"
-      action={`/${countryCode}/cart/add`}
+      action={`/${locale}/cart/add`}
       onSubmit={handleAddToCart}
       className="flex flex-col gap-6"
       {...{

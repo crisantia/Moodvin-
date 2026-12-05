@@ -2,6 +2,16 @@ import { HttpTypes } from "@medusajs/types"
 import { NextRequest, NextResponse } from "next/server"
 import { MEDUSA_BACKEND_URL } from "@/lib/config"
 import { buildStoreRegistry, resolveStore, StoreConfig, StoreId } from "@/lib/stores/registry"
+import {
+  classifyFirstSegment,
+  COUNTRY_COOKIE,
+  COUNTRY_HEADER,
+  LOCALE_COOKIE,
+  LOCALE_HEADER,
+  resolveCountry,
+  resolveLocale,
+  stripFirstSegment,
+} from "@/i18n/locales"
 
 const STORES = buildStoreRegistry(process.env)
 const REGION_MAP_TTL_MS = 3600 * 1000
@@ -50,52 +60,25 @@ async function getRegionMap(store: StoreConfig, cacheId: string) {
   return regionMap
 }
 
-/**
- * Resolves the country code from the URL, falling back to the store default.
- * Not IP-based, so crawlers and AI agents get a stable redirect.
- */
-async function getCountryCode(
-  request: NextRequest,
-  regionMap: Map<string, HttpTypes.StoreRegion | number>,
-  store: StoreConfig
-) {
-  try {
-    let countryCode
+const ONE_YEAR = 60 * 60 * 24 * 365
+const ONE_DAY = 60 * 60 * 24
 
-    const urlCountryCode = request.nextUrl.pathname.split("/")[1]?.toLowerCase()
-
-    if (urlCountryCode && regionMap.has(urlCountryCode)) {
-      countryCode = urlCountryCode
-    } else if (regionMap.has(store.defaultCountry)) {
-      countryCode = store.defaultCountry
-    } else if (regionMap.keys().next().value) {
-      countryCode = regionMap.keys().next().value
-    }
-
-    return countryCode
-  } catch (error) {
-    if (process.env.NODE_ENV === "development") {
-      console.error(
-        "Middleware.ts: Error getting the country code. Did you set up regions in your Medusa Admin and define a NEXT_PUBLIC_MEDUSA_BACKEND_URL environment variable?"
-      )
-    }
-  }
-}
-
-async function setCacheId(request: NextRequest, response: NextResponse) {
-  const cacheId = request.nextUrl.searchParams.get("_medusa_cache_id")
-
-  if (cacheId) {
-    return cacheId
-  }
-
-  const newCacheId = crypto.randomUUID()
-  response.cookies.set("_medusa_cache_id", newCacheId, { maxAge: 60 * 60 * 24 })
-  return newCacheId
+/** Header interni per le pagine: lingua (next-intl) e paese (region). */
+function withLocaleHeaders(request: NextRequest, locale: string, countryCode: string) {
+  const headers = new Headers(request.headers)
+  headers.set(LOCALE_HEADER, locale)
+  headers.set(COUNTRY_HEADER, countryCode)
+  return headers
 }
 
 /**
- * Middleware: negozio dall'host, region e cache id.
+ * Middleware: negozio dall'host, lingua nell'URL, paese nel cookie.
+ *
+ * - /it/…, /de/…            → lingua valida: si serve la pagina
+ * - /dk/…, /gb/… (vecchi URL con un paese che non è una lingua)
+ *                           → si salva il paese e si reindirizza alla lingua
+ * - /, /store, …            → si aggiunge la lingua (scelta salvata → paese → browser → predefinita)
+ * Regole in src/i18n/locales.ts (testate). Vedi docs/12-multistore-multilingua.md.
  */
 export async function middleware(request: NextRequest) {
   const store = resolveStore(request.headers.get("host"), STORES)
@@ -104,72 +87,98 @@ export async function middleware(request: NextRequest) {
     return new NextResponse("Negozio non trovato", { status: 404 })
   }
 
-  const searchParams = request.nextUrl.searchParams
+  const { pathname, search, searchParams } = request.nextUrl
   const cartId = searchParams.get("cart_id")
   const checkoutStep = searchParams.get("step")
-  const cacheIdCookie = request.cookies.get("_medusa_cache_id")
-  const cartIdCookie = request.cookies.get("_medusa_cart_id")
-
-  let redirectUrl = request.nextUrl.href
-
-  let response = NextResponse.redirect(redirectUrl, 307)
-
-  // Set a cache id to invalidate the cache for this instance only
-  const cacheId = await setCacheId(request, response)
+  const cartIdCookie = request.cookies.get("_medusa_cart_id")?.value
+  const cacheIdCookie = request.cookies.get("_medusa_cache_id")?.value
+  const cacheId = searchParams.get("_medusa_cache_id") ?? cacheIdCookie ?? crypto.randomUUID()
 
   const regionMap = await getRegionMap(store, cacheId)
+  const countries = [...regionMap.keys()]
+  const segment = classifyFirstSegment(pathname.split("/")[1], store.locales, countries)
 
-  const countryCode = regionMap && (await getCountryCode(request, regionMap, store))
-
-  const urlHasCountryCode =
-    countryCode && request.nextUrl.pathname.split("/")[1].includes(countryCode)
-
-  const isRoot = request.nextUrl.pathname === "/" && countryCode && !cartId
-
-  // Serve the page directly instead of redirecting to set the cache cookie, and
-  // serve the default region at "/", so cookieless agents and crawlers get content.
-  if ((urlHasCountryCode && (!cartId || cartIdCookie)) || isRoot) {
-    const pageResponse = isRoot
-      ? NextResponse.rewrite(new URL(`/${countryCode}`, request.url))
-      : NextResponse.next()
-    if (!cacheIdCookie) {
-      pageResponse.cookies.set("_medusa_cache_id", cacheId, {
-        maxAge: 60 * 60 * 24,
-      })
-    }
-    return pageResponse
-  }
-
-  // check if the url is a static asset
-  if (request.nextUrl.pathname.includes(".")) {
+  // Asset senza lingua (immagini, file): nessuna logica di lingua o paese.
+  if (segment.kind === "none" && pathname.includes(".")) {
     return NextResponse.next()
   }
 
-  const redirectPath =
-    request.nextUrl.pathname === "/" ? "" : request.nextUrl.pathname
+  const cookieCountry = request.cookies.get(COUNTRY_COOKIE)?.value
+  const countryCode = resolveCountry({
+    cookieCountry: segment.kind === "legacy-country" ? segment.countryCode : cookieCountry,
+    available: countries,
+    fallback: store.defaultCountry,
+  })
 
-  const queryString = request.nextUrl.search ? request.nextUrl.search : ""
-
-  // If no country code is set, we redirect to the relevant region.
-  if (!urlHasCountryCode && countryCode) {
-    redirectUrl = `${request.nextUrl.origin}/${countryCode}${redirectPath}${queryString}`
-    response = NextResponse.redirect(`${redirectUrl}`, 307)
+  /** Cookie comuni: cache id e paese validato. */
+  const finalize = (response: NextResponse) => {
+    if (!cacheIdCookie) {
+      response.cookies.set("_medusa_cache_id", cacheId, { maxAge: ONE_DAY })
+    }
+    if (cookieCountry !== countryCode) {
+      response.cookies.set(COUNTRY_COOKIE, countryCode, { maxAge: ONE_YEAR, sameSite: "lax" })
+    }
+    return response
   }
 
-  // If a cart_id is in the params, we set it as a cookie and redirect to the address step.
-  if (cartId && !checkoutStep) {
-    redirectUrl = `${redirectUrl}&step=address`
-    response = NextResponse.redirect(`${redirectUrl}`, 307)
-    response.cookies.set("_medusa_cart_id", cartId, { maxAge: 60 * 60 * 24 })
+  // Link con cart_id (es. ripresa del carrello): salva il carrello e va al passo indirizzo.
+  const needsCartRedirect = Boolean(cartId && !cartIdCookie && !checkoutStep)
+
+  if (segment.kind === "locale" && !needsCartRedirect) {
+    const response = NextResponse.next({
+      request: { headers: withLocaleHeaders(request, segment.locale, countryCode) },
+    })
+    if (request.cookies.get(LOCALE_COOKIE)?.value !== segment.locale) {
+      response.cookies.set(LOCALE_COOKIE, segment.locale, { maxAge: ONE_YEAR, sameSite: "lax" })
+    }
+    return finalize(response)
   }
 
-  return response
+  const locale =
+    segment.kind === "locale"
+      ? segment.locale
+      : resolveLocale({
+          cookieLocale: request.cookies.get(LOCALE_COOKIE)?.value,
+          countryCode: segment.kind === "legacy-country" ? segment.countryCode : cookieCountry,
+          acceptLanguage: request.headers.get("accept-language"),
+          allowed: store.locales,
+          fallback: store.defaultLocale,
+        })
+
+  // "/" si serve direttamente nella lingua scelta: crawler e agenti senza cookie ricevono contenuto.
+  if (pathname === "/" && !cartId) {
+    return finalize(
+      NextResponse.rewrite(new URL(`/${locale}`, request.url), {
+        request: { headers: withLocaleHeaders(request, locale, countryCode) },
+      })
+    )
+  }
+
+  const rest =
+    segment.kind === "locale"
+      ? stripFirstSegment(pathname, segment.locale)
+      : segment.kind === "legacy-country"
+        ? stripFirstSegment(pathname, segment.countryCode)
+        : pathname === "/"
+          ? ""
+          : pathname
+
+  const target = new URL(`/${locale}${rest}${search}`, request.url)
+  if (needsCartRedirect) {
+    target.searchParams.set("step", "address")
+  }
+
+  const response = NextResponse.redirect(target, 307)
+  if (needsCartRedirect && cartId) {
+    response.cookies.set("_medusa_cart_id", cartId, { maxAge: ONE_DAY })
+  }
+  return finalize(response)
 }
 
 export const config = {
   // Runtime Node.js: legge le chiavi dei negozi dalle variabili d'ambiente a runtime.
   runtime: "nodejs",
   matcher: [
-    "/((?!api|ucp|buy|_next/static|_next/image|favicon.ico|images|assets|png|svg|jpg|jpeg|gif|webp).*)",
+    "/((?!api|ucp|buy|_next/static|_next/image|favicon.ico|icon.svg|images|assets|png|svg|jpg|jpeg|gif|webp).*)",
   ],
 }

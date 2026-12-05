@@ -1,13 +1,16 @@
 "use client"
 
 import { updateRegion } from "@/lib/data/cart"
-import { CountryOption, pathWithoutCountry } from "@/lib/regions/country-options"
+import { stripFirstSegment } from "@/i18n/locales"
+import { useCountryCode } from "@/lib/i18n/country-context"
+import { CountryOption } from "@/lib/regions/country-options"
 import Flag from "@/modules/common/components/flag"
 import Spinner from "@/modules/common/icons/spinner"
 import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from "@headlessui/react"
 import { ChevronUpDown } from "@medusajs/icons"
 import { clx } from "@medusajs/ui"
-import { useParams, usePathname } from "next/navigation"
+import { useLocale } from "next-intl"
+import { usePathname } from "next/navigation"
 import { useTransition } from "react"
 
 /**
@@ -16,11 +19,12 @@ import { useTransition } from "react"
  * Non cambia la lingua: è una scelta separata (docs/12-multistore-multilingua.md).
  */
 export default function CountrySelect({ options }: { options: CountryOption[] }) {
-  const { countryCode } = useParams<{ countryCode: string }>()
+  const countryCode = useCountryCode()
+  const locale = useLocale()
   const pathname = usePathname()
   const [isPending, startTransition] = useTransition()
 
-  const current = options.find((option) => option.countryCode === countryCode?.toLowerCase())
+  const current = options.find((option) => option.countryCode === countryCode.toLowerCase())
 
   if (!options.length || !current) {
     return null
@@ -31,7 +35,8 @@ export default function CountrySelect({ options }: { options: CountryOption[] })
       return
     }
     startTransition(async () => {
-      await updateRegion(option.countryCode, pathWithoutCountry(pathname, current.countryCode))
+      // Stessa pagina, stessa lingua: cambia solo il paese (cookie) e la region del carrello.
+      await updateRegion(option.countryCode, stripFirstSegment(pathname, locale))
     })
   }
 
