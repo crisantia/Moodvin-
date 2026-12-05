@@ -28,7 +28,7 @@ medusa-e-commerce/
 | **postgres** | Database | `localhost:5432` |
 | **redis** | Cache / eventi | `localhost:6379` |
 | **seaweedfs** | Storage file compatibile S3 (immagini) | S3: `localhost:8333` · UI: http://localhost:8888 |
-| **meilisearch** | Ricerca prodotti | http://localhost:7700 |
+| **meilisearch** | Motore della ricerca prodotti (v1.56) | http://localhost:7700 (dashboard, chiave: vedi [Ricerca](#ricerca-meilisearch)) |
 | **mailpit** | Cattura email di test | http://localhost:8025 |
 
 `medusa` e `storefront` partono solo con `--profile app`.
@@ -110,9 +110,56 @@ Esempio solo per sviluppo locale: `-e admin@test.com -p supersecret`
    docker compose restart storefront
    ```
 
+> **Multistore**: lo storefront riconosce il negozio dal dominio (`localhost:8000` → B2C, `b2b.localhost:8000` → B2B). In sviluppo, se un negozio non ha una chiave propria, usa `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`. Quando i negozi avranno sales channel separati, aggiungi in `.env.local` una chiave per negozio (nomi e formato in `platform/storefront/.env.template`):
+> ```
+> STORE_B2C_PUBLISHABLE_KEY=pk_...
+> STORE_B2B_PUBLISHABLE_KEY=pk_...
+> ```
+> In produzione ogni negozio **deve** avere la sua chiave: senza, il negozio risponde 404. Dettagli: [docs/12-multistore-multilingua.md](docs/12-multistore-multilingua.md).
+
 ### 5. Apri il negozio
 
 http://localhost:8000
+
+---
+
+## Ricerca (Meilisearch)
+
+La ricerca del negozio (pannello con la lente e pagina prodotti con i filtri) passa dal **modulo Search di Medusa**, che usa **Meilisearch** come motore. Decisione e dettagli: [docs/adr/0002-motore-di-ricerca.md](docs/adr/0002-motore-di-ricerca.md).
+
+```
+Negozio (InstantSearch) → POST /store/search → Medusa, modulo Search → Meilisearch
+```
+
+- L'indice dei prodotti è definito in `platform/backend/src/search/product.ts` (campi, pesi, filtri).
+- Medusa crea e riempie l'indice da solo all'avvio (`db:migrate`) e lo aggiorna quando cambiano i prodotti.
+- Il provider è `@luluhoc/medusa-search-meilisearch`, versione **fissata a 1.1.8**: aggiornarla solo dopo aver rivisto il codice della nuova versione.
+
+### Avviare e verificare
+
+```bash
+docker compose up -d meilisearch
+curl http://localhost:7700/health        # {"status":"available"}
+```
+
+**Dashboard**: http://localhost:7700 chiede solo una **API Key** (nessun utente): è il valore di `MEILI_MASTER_KEY` in `infrastructure/.env`, di default `masterKey123456`. Scegli l'indice `product_v2…` e prova a cercare.
+
+Ricerca da terminale (anche con errori di battitura, es. `mosue` → Mouse):
+
+```bash
+K=masterKey123456
+curl -s -H "Authorization: Bearer $K" http://localhost:7700/indexes                  # elenco indici
+curl -s -H "Authorization: Bearer $K" -H "Content-Type: application/json" \
+  -X POST http://localhost:7700/indexes/product_v2/search -d '{"q":"mosue","limit":3}'
+```
+
+Il nome dell'indice cambia quando cambia la sua definizione (`product_v2`, `product_v3`…): controllalo con l'elenco indici.
+
+### Tornare a Postgres
+
+Senza `MEILISEARCH_HOST` il backend usa la ricerca full-text di Postgres (il default di Medusa). Per tornarci: togli `MEILISEARCH_HOST` dalla sezione `medusa` di `docker-compose.yml` e ricrea il backend (`docker compose --profile app up -d --force-recreate medusa`). Al riavvio Medusa ricostruisce l'indice nel nuovo motore.
+
+> In produzione: chiave master lunga e casuale, e per lo storefront solo chiavi di ricerca, mai la master key.
 
 ---
 
@@ -162,6 +209,10 @@ docker compose --profile app down -v
 | `Invalid email or password` (Admin) | Utente non creato | Esegui il passo 3 |
 | Container `Exited (137)` | Memoria WSL insufficiente | In `C:\Users\<utente>\.wslconfig`: `[wsl2]` `memory=8GB`, poi `wsl --shutdown` |
 | Medusa/storefront non raggiungibili dopo riavvio di `seaweedfs` | Condividono la sua rete | `docker compose restart medusa storefront` |
+| La ricerca del negozio non trova niente / errore su `/store/search` | Meilisearch spento o riavviato | `docker compose up -d meilisearch`, poi `docker compose restart medusa` |
+| Dashboard Meilisearch: chiave rifiutata | Chiave diversa da quella del container | Usa il valore di `MEILI_MASTER_KEY` in `infrastructure/.env` (default `masterKey123456`) |
+| Meilisearch non parte dopo un cambio di versione | Dati del volume creati da una versione incompatibile | Il volume si può ricreare (l'indice si ricostruisce da Medusa): `docker compose rm -sf meilisearch && docker volume rm medusa-dev_meili_data && docker compose up -d meilisearch && docker compose restart medusa` |
+| `A valid publishable key is required` dopo aver ricreato il database | La chiave cambia a ogni database nuovo | Copia la nuova chiave in `platform/storefront/.env.local` (passo 4) e riavvia lo storefront |
 
 ---
 

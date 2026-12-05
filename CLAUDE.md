@@ -90,5 +90,6 @@ URL locali: storefront http://localhost:8000 · admin http://localhost:9000/app 
 - File storage: in `medusa-config.ts` il modulo `file-s3` si attiva se `S3_BUCKET` è impostato. Per passare in produzione cambiare solo le variabili `S3_*` (togliere `S3_ENDPOINT` per AWS S3).
 - Rete Docker: `medusa` e `storefront` usano `network_mode: service:seaweedfs`, quindi le loro porte (9000, 8000) sono pubblicate sul servizio `seaweedfs`. Se si riavvia `seaweedfs`, riavviare anche `medusa` e `storefront`.
 - Lo storefront richiede `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` in `platform/storefront/.env.local` (da Admin → Settings → Publishable API Keys); con il multistore ogni negozio ha `STORE_<ID>_PUBLISHABLE_KEY` e `STORE_<ID>_HOSTS` (vedi `.env.template`).
+- Ricerca: modulo Search di Medusa con provider Meilisearch (`@luluhoc/medusa-search-meilisearch`, versione fissata 1.1.8) se `MEILISEARCH_HOST` è impostato, altrimenti Postgres FTS. Indice in `src/search/product.ts`. Vedi `docs/adr/0002-motore-di-ricerca.md` e la sezione Ricerca del README.
 - Bundle personalizzabili (stile Magento) non sono nativi: vanno implementati come modulo custom.
 - Documentazione: https://docs.medusajs.com
