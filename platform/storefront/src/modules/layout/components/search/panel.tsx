@@ -12,6 +12,7 @@ import {
   useSearchBox,
 } from "react-instantsearch"
 
+import CategorySuggestions from "./category-suggestions"
 import SearchHit, { ProductHit } from "./hit"
 
 const DEBOUNCE_MS = 250
@@ -124,6 +125,7 @@ const SearchPanel = ({
 
     return (
       <div className="flex flex-col gap-y-4">
+        <CategorySuggestions productHits={items} onNavigate={onNavigate} />
         <ul className="flex flex-col" data-testid="search-results">
           {items.map((hit) => (
             <SearchHit
