@@ -71,6 +71,27 @@ if (process.env.MEILISEARCH_HOST) {
   };
 }
 
+// Pagamenti: Stripe se STRIPE_API_KEY è impostata (chiavi test in staging, live
+// all'apertura). Il provider di sistema (pagamento manuale) resta sempre attivo.
+// Webhook: https://<api>/hooks/payment/stripe_stripe con STRIPE_WEBHOOK_SECRET.
+if (process.env.STRIPE_API_KEY) {
+  modules[Modules.PAYMENT] = {
+    resolve: "@medusajs/medusa/payment",
+    options: {
+      providers: [
+        {
+          resolve: "@medusajs/medusa/payment-stripe",
+          id: "stripe",
+          options: {
+            apiKey: process.env.STRIPE_API_KEY,
+            webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+          },
+        },
+      ],
+    },
+  };
+}
+
 // Produzione: cache, eventi, workflow e lock su Redis (CLAUDE.md, "da passare a
 // Redis prima della produzione"). In sviluppo restano i default in memoria di
 // Medusa, così il locale non cambia.
