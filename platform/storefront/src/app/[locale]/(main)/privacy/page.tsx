@@ -1,28 +1,29 @@
 import { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 
 import { STORE_NAME } from "@/lib/util/site"
 import { PlaceholderNotice, PolicyPage } from "@/modules/policies/templates"
 
 // Dinamica: dipende da negozio (host), lingua e paese della richiesta.
+// Testo legale in bozza: da far rivedere a un avvocato prima dell'apertura.
 
-export const metadata: Metadata = {
-  title: "Privacy policy",
-  description: `How ${STORE_NAME} collects and uses personal data.`,
+type Props = { params: Promise<{ locale: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "pages.privacy" })
+  return { title: t("metaTitle"), description: t("metaDescription", { brand: STORE_NAME }) }
 }
 
-export default function PrivacyPage() {
+export default async function PrivacyPage({ params }: Props) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "pages.privacy" })
+
   return (
-    <PolicyPage title="Privacy policy">
+    <PolicyPage title={t("title")}>
       <PlaceholderNotice />
-      <p>
-        {STORE_NAME} collects the information you provide at checkout, such as
-        your name, email address and shipping address, to process and deliver
-        your order.
-      </p>
-      <p>
-        Payment details are handled by our payment provider and are not stored
-        by the store. Cookies are used to keep your cart and sign-in session.
-      </p>
+      <p>{t("collect", { brand: STORE_NAME })}</p>
+      <p>{t("payments")}</p>
     </PolicyPage>
   )
 }

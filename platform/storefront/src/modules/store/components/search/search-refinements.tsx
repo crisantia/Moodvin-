@@ -1,6 +1,7 @@
 "use client"
 
 import { Container } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 import * as AccordionPrimitive from "@radix-ui/react-accordion"
 
 import CheckboxFacet from "./checkbox-facet"
@@ -28,7 +29,9 @@ const LABELS_ATTRIBUTE = "labels"
  * channel filters are applied by the core `/store/search` route, where the
  * client cannot drop them.
  */
-const SearchRefinements = ({ currencyCode }: { currencyCode: string }) => (
+const SearchRefinements = ({ currencyCode }: { currencyCode: string }) => {
+  const t = useTranslations("store.filters")
+  return (
   <div className="flex flex-col divide-neutral-200 small:w-1/5 w-full gap-3">
     <Container className="p-0 w-full">
       <SortSelect currencyCode={currencyCode} />
@@ -47,12 +50,13 @@ const SearchRefinements = ({ currencyCode }: { currencyCode: string }) => (
       >
         <PriceRangeFacet currencyCode={currencyCode} />
         <OnSaleFacet currencyCode={currencyCode} />
-        <CheckboxFacet attribute={CATEGORY_ATTRIBUTE} title="Categories" />
+        <CheckboxFacet attribute={CATEGORY_ATTRIBUTE} title={t("categories")} />
         <OptionValuesFacet />
-        <CheckboxFacet attribute={LABELS_ATTRIBUTE} title="Labels" />
+        <CheckboxFacet attribute={LABELS_ATTRIBUTE} title={t("labels")} />
       </AccordionPrimitive.Root>
     </Container>
   </div>
 )
+}
 
 export default SearchRefinements

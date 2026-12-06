@@ -1,5 +1,6 @@
 import { getCountryCode } from "@/lib/i18n/server"
 import { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
 
 import { listProducts } from "@/lib/data/products"
@@ -19,8 +20,10 @@ const getQuery = (q?: string | string[]) =>
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const query = getQuery((await props.searchParams).q)
+  const { locale } = await props.params
+  const t = await getTranslations({ locale, namespace: "store.search" })
   return {
-    title: query ? `Search results for "${query}"` : "Search",
+    title: query ? t("resultsFor", { query }) : t("title"),
     robots: { index: false, follow: true },
   }
 }
@@ -29,6 +32,7 @@ export default async function SearchPage(props: Props) {
   const { locale } = await props.params
   const countryCode = await getCountryCode()
   const query = getQuery((await props.searchParams).q)
+  const t = await getTranslations("store.search")
 
   const region = await getRegion(countryCode)
   if (!region) {
@@ -50,7 +54,7 @@ export default async function SearchPage(props: Props) {
   return (
     <div className="content-container py-6" data-testid="search-container">
       <h1 className="text-2xl-semi mb-6">
-        {query ? `Search results for "${query}"` : "Search"}
+        {query ? t("resultsFor", { query }) : t("title")}
       </h1>
       <SearchForm
         locale={locale}
@@ -59,12 +63,12 @@ export default async function SearchPage(props: Props) {
       />
       {query && (
         <p className="text-small-regular text-ui-fg-subtle mb-6">
-          {response.count} {response.count === 1 ? "product" : "products"} found
+          {t("count", { count: response.count })}
         </p>
       )}
       {query && response.products.length === 0 ? (
         <p className="text-ui-fg-subtle">
-          No products match your search. Try a different keyword.
+          {t("noResults")}
         </p>
       ) : (
         <ul

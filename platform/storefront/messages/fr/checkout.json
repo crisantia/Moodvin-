@@ -1,0 +1,86 @@
+{
+  "nextStep": "Étape suivante",
+  "reviewOrder": "Vérifier la commande",
+  "edit": "Modifier",
+  "backToCart": "Retour au panier",
+  "meta": {
+    "title": "Paiement"
+  },
+  "address": {
+    "choose": "Choisir une adresse",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "phone": "Téléphone",
+    "company": "Raison sociale",
+    "address": "Adresse",
+    "postalCode": "Code postal",
+    "city": "Ville",
+    "province": "Région / département",
+    "country": "Pays",
+    "useSaved": "Bonjour {name}, voulez-vous utiliser l'une de vos adresses enregistrées ?"
+  },
+  "billing": {
+    "title": "Adresse de facturation",
+    "sameAsShipping": "Identique à l'adresse de livraison"
+  },
+  "shippingAddress": {
+    "title": "Adresse de livraison"
+  },
+  "delivery": {
+    "title": "Mode de livraison"
+  },
+  "company": {
+    "title": "Entreprise",
+    "onBehalf": "Commander pour le compte de {name}",
+    "custom": "Paiement personnalisé"
+  },
+  "contact": {
+    "title": "Coordonnées",
+    "email": "E-mail",
+    "invoiceRecipient": "Destinataire de la facture",
+    "costCenter": "Centre de coûts",
+    "requisitionNumber": "Numéro de demande d'achat",
+    "doorCode": "Code d'accès / marquage des colis",
+    "notes": "Remarques",
+    "notesHint": "La remarque apparaîtra uniquement sur la facture et la confirmation de commande et ne sera pas lue par le vendeur.",
+    "noteSummary": "Remarque : {note}"
+  },
+  "payment": {
+    "title": "Moyen de paiement",
+    "enterDetails": "Saisissez vos informations de paiement :",
+    "loadError": "Impossible de charger les moyens de paiement.",
+    "giftCard": "Carte cadeau",
+    "enterDetailsButton": "Saisir les informations de paiement",
+    "method": "Moyen de paiement",
+    "select": "Sélectionnez un moyen de paiement",
+    "placeOrder": "Passer la commande",
+    "statusError": "Une erreur est survenue, statut : {status}",
+    "unknownError": "Une erreur inconnue est survenue, veuillez réessayer.",
+    "processError": "Impossible de traiter le paiement. Veuillez réessayer.",
+    "testAttention": "Attention :",
+    "testOnly": "à des fins de test uniquement."
+  },
+  "approval": {
+    "requiresBoth": "Cette commande doit être approuvée par un administrateur de l'entreprise et par un responsable commercial.",
+    "requiresAdmin": "Cette commande doit être approuvée par un administrateur de l'entreprise.",
+    "requiresSalesManager": "Cette commande doit être approuvée par un responsable commercial.",
+    "requested": "Approbation demandée",
+    "request": "Demander une approbation"
+  },
+  "review": {
+    "agreement": "En finalisant cette commande, j'accepte les <terms>Conditions générales de vente ↗</terms> et la <privacy>Politique de confidentialité ↗</privacy> de {brand}.",
+    "placeOrder": "Passer la commande"
+  },
+  "promotion": {
+    "enter": "Saisir un code promo",
+    "inputLabel": "Code promo",
+    "apply": "Appliquer",
+    "applied": "{count, plural, one {Promotion appliquée :} other {Promotions appliquées :}}",
+    "remove": "Retirer le code de réduction de la commande"
+  },
+  "guest": {
+    "title": "Vous avez déjà un compte ?",
+    "body": "Connectez-vous pour utiliser vos adresses enregistrées, ou continuez en tant qu'invité : votre e-mail et votre adresse suffisent.",
+    "login": "Se connecter"
+  }
+}

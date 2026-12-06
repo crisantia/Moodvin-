@@ -1,5 +1,6 @@
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
+import { useTranslations } from "next-intl"
 
 const CollectionBreadcrumbItem = ({
   title,
@@ -25,9 +26,10 @@ const CollectionBreadcrumb = ({
 }: {
   collection: HttpTypes.StoreCollection
 }) => {
+  const t = useTranslations("store.breadcrumb")
   return (
     <ul className="flex items-center gap-x-3 text-sm">
-      <CollectionBreadcrumbItem title="Products" key="base" />
+      <CollectionBreadcrumbItem title={t("products")} key="base" />
       <span className="text-neutral-500">{">"}</span>
       <CollectionBreadcrumbItem
         title={collection.title}

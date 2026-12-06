@@ -1,3 +1,5 @@
+import { useLocale } from "next-intl"
+import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import { convertToLocale } from "@/lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import { clx, Text } from "@medusajs/ui"
@@ -15,6 +17,7 @@ const LineItemPrice = ({
   className,
   currencyCode,
 }: LineItemPriceProps) => {
+  const moneyLocale = LOCALE_TAGS[useLocale() as Locale]
   const adjustmentsSum = (item.adjustments || []).reduce(
     (acc, adjustment) => adjustment.amount + acc,
     0
@@ -40,7 +43,7 @@ const LineItemPrice = ({
               className="line-through text-ui-fg-muted"
               data-testid="product-original-price"
             >
-              {convertToLocale({
+              {convertToLocale({ locale: moneyLocale,
                 amount: originalPrice,
                 currency_code: currencyCode ?? "eur",
               })}
@@ -49,7 +52,7 @@ const LineItemPrice = ({
             {style === "default" && (
               <span className="text-base-regular text-ui-fg-interactive">
                 -
-                {convertToLocale({
+                {convertToLocale({ locale: moneyLocale,
                   amount: adjustmentsSum,
                   currency_code: currencyCode ?? "eur",
                 })}
@@ -58,7 +61,7 @@ const LineItemPrice = ({
           </>
         )}
         <span className="text-base-regular" data-testid="product-price">
-          {convertToLocale({
+          {convertToLocale({ locale: moneyLocale,
             amount: currentPrice,
             currency_code: currencyCode ?? "eur",
           })}

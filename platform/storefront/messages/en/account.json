@@ -1,0 +1,238 @@
+{
+  "common": {
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "remove": "Remove",
+    "yes": "Yes",
+    "no": "No",
+    "back": "Back",
+    "details": "Details",
+    "continueShopping": "Continue shopping",
+    "nothingHere": "Nothing to see here",
+    "noRequests": "No requests",
+    "loading": "Loading…",
+    "notImplemented": "Not available yet",
+    "items": "{count, plural, one {# item} other {# items}}",
+    "bannerAlt": "Customer area banner"
+  },
+  "fields": {
+    "email": "Email",
+    "emailTitle": "Enter a valid email address.",
+    "password": "Password",
+    "name": "Name",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "company": "Company",
+    "address": "Address",
+    "address2": "Apartment, suite, etc.",
+    "postalCode": "Postal code",
+    "city": "City",
+    "province": "Province / State",
+    "state": "State",
+    "zip": "Zip",
+    "country": "Country",
+    "currency": "Currency",
+    "companyName": "Company name"
+  },
+  "nav": {
+    "account": "Account",
+    "hello": "Hello {name}",
+    "overview": "Overview",
+    "profile": "Profile",
+    "company": "Company",
+    "addresses": "Addresses",
+    "orders": "Orders",
+    "approvals": "Approvals",
+    "quotes": "Quotes",
+    "logout": "Log out",
+    "login": "Log in"
+  },
+  "meta": {
+    "login": {
+      "title": "Log in",
+      "description": "Log in to your Zampilo account."
+    },
+    "overview": {
+      "title": "My account",
+      "description": "Overview of your account activity."
+    },
+    "addresses": {
+      "title": "Addresses",
+      "description": "View and manage your addresses."
+    },
+    "profile": {
+      "title": "Profile",
+      "description": "View and edit your Zampilo profile."
+    },
+    "approvals": {
+      "title": "Approvals",
+      "description": "Overview of your pending approvals."
+    },
+    "orders": {
+      "title": "Orders",
+      "description": "Overview of your previous orders."
+    },
+    "order": {
+      "title": "Order #{id}",
+      "description": "View your order"
+    },
+    "quotes": {
+      "title": "Quotes",
+      "description": "Your quotes and their negotiations."
+    },
+    "company": {
+      "title": "Company",
+      "description": "Company details, approvals and employees."
+    }
+  },
+  "login": {
+    "headingLine1": "Log in for faster",
+    "headingLine2": "checkout.",
+    "rememberMe": "Remember me",
+    "submit": "Log in",
+    "register": "Register"
+  },
+  "register": {
+    "headingLine1": "Create your",
+    "headingLine2": "company account.",
+    "companyAddress": "Company address",
+    "companyCity": "Company city",
+    "companyState": "Company state",
+    "companyZip": "Company zip",
+    "selectCountry": "Select a country",
+    "selectCurrency": "Select a currency",
+    "terms": "I agree to the terms and conditions.",
+    "submit": "Register",
+    "alreadyMember": "Already a member?",
+    "login": "Log in"
+  },
+  "overview": {
+    "signedInAs": "Signed in as:",
+    "profile": "Profile",
+    "completed": "Completed",
+    "addresses": "Addresses",
+    "saved": "Saved",
+    "recentOrders": "Recent orders",
+    "noRecentOrders": "No recent orders",
+    "previouslyPurchased": "Previously purchased items",
+    "noPreviouslyPurchased": "No previously purchased items",
+    "buyAgain": "Buy again"
+  },
+  "orders": {
+    "title": "Orders",
+    "pendingApprovals": "Pending approvals",
+    "completed": "Completed orders",
+    "empty": "You don't have any orders yet. Let's change that!"
+  },
+  "approvals": {
+    "title": "Approvals",
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "empty": "You don't have any approvals yet.",
+    "orderCompletedAt": "Order completed on {date}",
+    "approvedAt": "Approved on {date}",
+    "rejectedAt": "Rejected on {date}",
+    "reject": "Reject",
+    "approve": "Approve",
+    "awaitingExternal": "Awaiting external approval",
+    "placeOrder": "Place order",
+    "confirmApproveTitle": "Are you sure you want to approve this cart?",
+    "confirmRejectTitle": "Are you sure you want to reject this cart?",
+    "irreversible": "This action cannot be undone."
+  },
+  "addresses": {
+    "title": "Shipping addresses",
+    "description": "View and update your shipping addresses; you can add as many as you like. Saved addresses will be available at checkout.",
+    "new": "New address",
+    "addTitle": "Add address",
+    "editTitle": "Edit address"
+  },
+  "profile": {
+    "details": "Details",
+    "security": "Security",
+    "updated": "Profile updated",
+    "updateError": "Error updating your profile"
+  },
+  "company": {
+    "details": "Company details",
+    "approvalSettings": "Approval settings",
+    "employees": "Employees",
+    "inviteEmployees": "Invite employees",
+    "resetFrequency": "Spending limit reset frequency",
+    "frequency": {
+      "never": "Never",
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "updated": "Company updated",
+    "updateError": "Error updating the company",
+    "requiresAdmin": "Requires admin approval",
+    "requiresAdminHint": "Determines whether orders require admin approval before being processed. If enabled, orders are held until an admin approves them.",
+    "requiresSalesManager": "Requires sales manager approval",
+    "requiresSalesManagerHint": "Determines whether orders require sales manager approval before being processed. If enabled, orders are held until a sales manager approves them.",
+    "approvalUpdateError": "Error updating approval settings"
+  },
+  "employees": {
+    "you": "(You)",
+    "admin": "Admin",
+    "employee": "Employee",
+    "noLimit": "No limit",
+    "spent": "{amount} / {limit} spent",
+    "spendingLimit": "Spending limit",
+    "permissions": "Permissions",
+    "removeTitle": "Remove employee",
+    "removeConfirm": "Are you sure you want to remove <strong>{email}</strong> from your team? They will no longer be able to purchase on behalf of your company.",
+    "deleted": "Employee removed",
+    "deleteError": "Error removing the employee",
+    "updated": "Employee updated",
+    "updateError": "Error updating the employee",
+    "enterEmail": "Enter an email",
+    "sendInvite": "Send invite"
+  },
+  "quotes": {
+    "title": "Quotes",
+    "empty": "You don't have any quotes yet",
+    "seeDetails": "See details",
+    "status": {
+      "accepted": "Accepted",
+      "customer_rejected": "Rejected by customer",
+      "merchant_rejected": "Rejected by merchant",
+      "pending_merchant": "Awaiting merchant",
+      "pending_customer": "Awaiting customer"
+    },
+    "acceptedBanner": "Quote accepted by the customer. The order is ready for processing.",
+    "viewOrder": "View order",
+    "currentTotal": "Current total",
+    "newTotal": "New total",
+    "rejectTitle": "Reject quote?",
+    "rejectDescription": "Are you sure you want to reject this quote? This action is irreversible.",
+    "reject": "Reject quote",
+    "acceptTitle": "Accept quote?",
+    "acceptDescription": "Are you sure you want to accept this quote? This action is irreversible.",
+    "accept": "Accept quote",
+    "quoteId": "Quote ID:",
+    "customer": "Customer",
+    "spendLimit": "Spending limit",
+    "company": "Company",
+    "messages": "Messages",
+    "pickItem": "Pick a quote item",
+    "pickItemHint": "Select the quote item your message is about",
+    "selectItem": "Select item",
+    "send": "Send",
+    "badge": {
+      "new": "New",
+      "removed": "Removed",
+      "modified": "Modified"
+    }
+  },
+  "info": {
+    "updated": "{label} updated successfully",
+    "error": "An error occurred, please try again"
+  }
+}

@@ -3,6 +3,7 @@
 import { getSdk } from "@/lib/stores/context"
 import { getAuthHeaders, getCacheOptions } from "@/lib/data/cookies"
 import { getRegion } from "@/lib/data/regions"
+import { getCountryCode } from "@/lib/i18n/server"
 import { sortProducts } from "@/lib/util/sort-products"
 import { SortOptions } from "@/modules/store/components/refinement-list/sort-products"
 import { HttpTypes } from "@medusajs/types"
@@ -29,6 +30,8 @@ export const getProductsById = async ({
       query: {
         id: ids,
         region_id: regionId,
+        // Con il paese Medusa calcola l'IVA del paese (prezzo con e senza IVA).
+        country_code: await getCountryCode(),
         fields:
           "*variants,*variants.calculated_price,*variants.inventory_quantity",
       },
@@ -54,6 +57,7 @@ export const getProductByHandle = async (handle: string, regionId: string) => {
       query: {
         handle,
         region_id: regionId,
+        country_code: await getCountryCode(),
         fields:
           "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,+metadata,+tags",
       },
@@ -108,7 +112,9 @@ export const listProducts = async ({
           limit,
           offset,
           region_id: region.id,
-          fields: "*variants.calculated_price,*variants.options",
+          country_code: countryCode.toLowerCase(),
+          fields:
+            "*variants.calculated_price,*variants.options,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder",
           ...queryParams,
         },
         headers,

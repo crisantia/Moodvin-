@@ -3,6 +3,7 @@ import ApprovalCard from "@/modules/account/components/approval-card"
 import ResourcePagination from "@/modules/account/components/resource-pagination"
 import { ApprovalStatusType } from "@/types/approval"
 import { Text } from "@medusajs/ui"
+import { getTranslations } from "next-intl/server"
 
 export default async function PendingApprovalRequestsAdminList({
   searchParams,
@@ -45,5 +46,7 @@ export default async function PendingApprovalRequestsAdminList({
     )
   }
 
-  return <Text>No requests</Text>
+  const t = await getTranslations("account")
+
+  return <Text>{t("common.noRequests")}</Text>
 }

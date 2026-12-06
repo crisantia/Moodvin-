@@ -1,11 +1,14 @@
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import BrandLogo from "@/modules/common/components/brand-logo"
+import { getTranslations } from "next-intl/server"
 
-export default function CheckoutLayout({
+export default async function CheckoutLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const t = await getTranslations("nav")
+
   return (
     <div className="mb-2 w-full bg-white relative small:min-h-screen">
       <div className="h-16 bg-white">
@@ -13,7 +16,7 @@ export default function CheckoutLayout({
           <LocalizedClientLink
             className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-neutral-300"
             href="/"
-            aria-label="Zampilo – home"
+            aria-label={t("home")}
           >
             <BrandLogo className="h-7" />
           </LocalizedClientLink>

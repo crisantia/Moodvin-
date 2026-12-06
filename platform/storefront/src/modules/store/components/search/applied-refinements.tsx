@@ -1,10 +1,12 @@
 "use client"
 
+import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import { indexedCurrency, priceAttribute } from "@/lib/search-client"
 import { convertToLocale } from "@/lib/util/money"
 import { XMark } from "@medusajs/icons"
 import { Text } from "@medusajs/ui"
 import type { CurrentRefinementsConnectorParamsItem } from "instantsearch.js/es/connectors/current-refinements/connectCurrentRefinements"
+import { useTranslations, useLocale } from "next-intl"
 import { useClearRefinements, useCurrentRefinements } from "react-instantsearch"
 
 const OPTION_VALUES_ATTRIBUTE = "option_values"
@@ -14,7 +16,9 @@ const chipClassName =
 
 const priceLabelFor = (
   item: CurrentRefinementsConnectorParamsItem | undefined,
-  currencyCode: string
+  currencyCode: string,
+  t: (key: "priceRange" | "priceUpTo" | "priceFrom", values: Record<string, string>) => string,
+  locale: string
 ) => {
   if (!item) {
     return undefined
@@ -24,21 +28,22 @@ const priceLabelFor = (
     convertToLocale({
       amount,
       currency_code: indexedCurrency(currencyCode),
+      locale,
     })
 
   const min = item.refinements.find((r) => r.operator === ">=")?.value
   const max = item.refinements.find((r) => r.operator === "<=")?.value
 
   if (typeof min === "number" && typeof max === "number") {
-    return `Price ${format(min)} - ${format(max)}`
+    return t("priceRange", { min: format(min), max: format(max) })
   }
 
   if (typeof max === "number") {
-    return `Price up to ${format(max)}`
+    return t("priceUpTo", { max: format(max) })
   }
 
   if (typeof min === "number") {
-    return `Price from ${format(min)}`
+    return t("priceFrom", { min: format(min) })
   }
 
   return undefined
@@ -77,14 +82,14 @@ const PriceChip = ({
  * Label for one value refinement. Option values arrive as `"Size:S"`, and the
  * on/off facet's own value reads as `"true"`.
  */
-const toLabel = (attribute: string, label: string) => {
+const toLabel = (attribute: string, label: string, onSaleLabel: string) => {
   if (attribute === OPTION_VALUES_ATTRIBUTE) {
     const separatorIndex = label.indexOf(":")
     return separatorIndex > 0 ? label.slice(separatorIndex + 1) : label
   }
 
   if (attribute.startsWith("on_sale_")) {
-    return "On sale"
+    return onSaleLabel
   }
 
   return label
@@ -96,12 +101,14 @@ const toLabel = (attribute: string, label: string) => {
  * to, so removing one here re-runs the search rather than hiding hits.
  */
 const AppliedRefinements = ({ currencyCode }: { currencyCode: string }) => {
+  const moneyLocale = LOCALE_TAGS[useLocale() as Locale]
+  const t = useTranslations("store.filters")
   const { items } = useCurrentRefinements()
   const { canRefine, refine: clearAll } = useClearRefinements()
 
   const priceAttributeName = priceAttribute("min_price", currencyCode)
   const priceItem = items.find((item) => item.attribute === priceAttributeName)
-  const priceLabel = priceLabelFor(priceItem, currencyCode)
+  const priceLabel = priceLabelFor(priceItem, currencyCode, t, moneyLocale)
 
   if (!canRefine) {
     return null
@@ -112,7 +119,7 @@ const AppliedRefinements = ({ currencyCode }: { currencyCode: string }) => {
       className="flex flex-wrap items-center gap-2"
       data-testid="applied-refinements"
     >
-      <Text className="text-xs text-neutral-500">Filters:</Text>
+      <Text className="text-xs text-neutral-500">{t("label")}</Text>
 
       {priceLabel && (
         <PriceChip label={priceLabel} attribute={priceAttributeName} />
@@ -129,7 +136,7 @@ const AppliedRefinements = ({ currencyCode }: { currencyCode: string }) => {
               className={chipClassName}
               data-testid={`remove-refinement-${item.attribute}`}
             >
-              {toLabel(item.attribute, refinement.label)}
+              {toLabel(item.attribute, refinement.label, t("onSale"))}
               <XMark className="w-3 h-3" />
             </button>
           ))
@@ -141,7 +148,7 @@ const AppliedRefinements = ({ currencyCode }: { currencyCode: string }) => {
         className="text-xs text-neutral-600 underline hover:text-neutral-900"
         data-testid="clear-refinements"
       >
-        Clear all
+        {t("clearAll")}
       </button>
     </div>
   )

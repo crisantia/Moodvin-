@@ -1,4 +1,5 @@
 import { clx } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 
 type SearchFormProps = {
   /** Lingua corrente: il form va a /<lingua>/search. */
@@ -12,7 +13,9 @@ const SearchForm = ({
   locale,
   defaultValue,
   className,
-}: SearchFormProps) => (
+}: SearchFormProps) => {
+  const t = useTranslations("search")
+  return (
   <form
     role="search"
     method="get"
@@ -24,23 +27,24 @@ const SearchForm = ({
     }}
   >
     <label htmlFor="search-q" className="sr-only">
-      Search products
+      {t("title")}
     </label>
     <input
       id="search-q"
       type="search"
       name="q"
       defaultValue={defaultValue}
-      placeholder="Search products"
+      placeholder={t("placeholder")}
       className="flex-1 h-10 px-4 border rounded-full border-ui-border-base bg-ui-bg-field txt-compact-medium"
     />
     <button
       type="submit"
       className="h-10 px-4 rounded-full bg-neutral-900 text-white text-sm hover:bg-neutral-800"
     >
-      Search
+      {t("submit")}
     </button>
   </form>
-)
+  )
+}
 
 export default SearchForm

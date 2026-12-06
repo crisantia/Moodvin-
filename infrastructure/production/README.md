@@ -166,12 +166,17 @@ Crea l'utente Admin:
 docker compose -f docker-compose.prod.yml exec medusa medusa user -e TUA-EMAIL -p UNA-PASSWORD-FORTE
 ```
 
-## 7. Chiavi dei negozi
+## 7. Configurazione del negozio e chiavi
 
-1. Apri https://api.staging.zampilo.com/app ed entra con l'utente appena creato.
-2. **Settings** → **Publishable API Keys**: una chiave per il negozio B2C e una per il B2B,
-   ognuna collegata al suo **sales channel**.
-3. Copiale nel `.env` (`STORE_B2C_PUBLISHABLE_KEY`, `STORE_B2B_PUBLISHABLE_KEY`) e riavvia lo storefront:
+Lo script `setup-store` (idempotente, si può rilanciare) imposta IVA per paese, prezzi IVA inclusa,
+i canali **Zampilo B2C** e **Zampilo B2B** e stampa le due publishable key:
+
+```bash
+docker compose -f docker-compose.prod.yml exec medusa medusa exec ./src/scripts/setup-store.js
+```
+
+Copia le due righe `STORE_B2C_PUBLISHABLE_KEY=…` e `STORE_B2B_PUBLISHABLE_KEY=…` stampate alla fine
+nel `.env` (con `nano .env`) e riavvia lo storefront:
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d storefront
@@ -179,13 +184,43 @@ docker compose -f docker-compose.prod.yml up -d storefront
 
 Apri https://staging.zampilo.com: il browser chiede utente e password di staging.
 
+## 8. Immagini su S3 (per caricare foto dall'Admin)
+
+Senza S3 il sito funziona, ma le immagini caricate dall'Admin non si vedono.
+Crea bucket e utente come al passo 3, compila nel `.env` `S3_BUCKET`, `S3_REGION`, `S3_FILE_URL`,
+`S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` e riavvia Medusa:
+
+```bash
+docker compose -f docker-compose.prod.yml up -d medusa
+```
+
+## 9. Pagamenti di prova con Stripe
+
+1. Registrati su https://stripe.com: l'account parte in **modalità test** (nessun soldo vero).
+2. Dashboard → **Developers → API keys**: copia la *Secret key* (`sk_test_…`) in `STRIPE_API_KEY`
+   e la *Publishable key* (`pk_test_…`) in `NEXT_PUBLIC_STRIPE_KEY` nel `.env`.
+3. Dashboard → **Developers → Webhooks → Add endpoint**: URL `https://api.staging.zampilo.com/hooks/payment/stripe_stripe`,
+   eventi `payment_intent.*`. Copia il *Signing secret* (`whsec_…`) in `STRIPE_WEBHOOK_SECRET`.
+4. Ricostruisci (la chiave pubblica entra nel codice del negozio) e abilita Stripe nelle region:
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml exec medusa medusa exec ./src/scripts/setup-store.js
+```
+
+Prova un acquisto con la carta di test `4242 4242 4242 4242`, scadenza futura qualsiasi, CVC `123`.
+
 ## Aggiornare il sito (dopo ogni push su `develop`)
 
 ```bash
 cd ~/zampilo && git pull
 cd infrastructure/production
 docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml exec medusa medusa exec ./src/scripts/setup-store.js
 ```
+
+Se nel server `docker` risponde *permission denied*, metti `sudo` davanti ai comandi `docker`
+(il permesso del gruppo `docker` si applica dopo un riavvio del server: `sudo reboot`).
 
 ## Backup del database
 

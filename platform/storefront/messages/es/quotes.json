@@ -1,0 +1,16 @@
+{
+  "prompt": {
+    "title": "Solicitar un presupuesto",
+    "stepAccount": "<login>Inicia sesión</login> o <register>crea una cuenta</register>",
+    "stepCart": "Añade productos al carrito",
+    "stepRequest": "Abre el carrito y haz clic en \"Solicitar un presupuesto\"",
+    "followUp": "Te responderemos por correo electrónico lo antes posible."
+  },
+  "confirm": {
+    "title": "Enviar solicitud de presupuesto",
+    "body": "Vas a solicitar un presupuesto para tu carrito. Si confirmas, el carrito se convertirá en un presupuesto.",
+    "cancel": "Cancelar",
+    "submit": "Enviar",
+    "error": "No se pudo crear la solicitud de presupuesto"
+  }
+}

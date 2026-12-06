@@ -1,6 +1,7 @@
 "use client"
 
 import { ChevronUpDown } from "@medusajs/icons"
+import { useTranslations } from "next-intl"
 
 export type SortOptions = "price_asc" | "price_desc" | "created_at"
 
@@ -10,44 +11,46 @@ type SortProductsProps = {
   "data-testid"?: string
 }
 
+/** Etichette = chiavi di traduzione in store.sort. */
 const sortOptions = [
   {
     value: "created_at",
-    label: "Latest Arrivals",
+    label: "newest",
   },
   {
     value: "price_asc",
-    label: "Price: Low -> High",
+    label: "priceAsc",
   },
   {
     value: "price_desc",
-    label: "Price: High -> Low",
+    label: "priceDesc",
   },
-]
+] as const
 
 const SortProducts = ({
   "data-testid": dataTestId,
   sortBy,
   setQueryParams,
 }: SortProductsProps) => {
+  const t = useTranslations("store.sort")
   const handleChange = (value: SortOptions) => {
     setQueryParams("sortBy", value)
   }
 
   return (
     <div className="flex items-center gap-2 text-sm p-2 justify-between">
-      <span className="text-neutral-500">Sort by:</span>
+      <span className="text-neutral-500">{t("label")}</span>
       <div className="relative">
         <select
           className="w-full pr-8 overflow-hidden focus:outline-none appearance-none"
-          title="Sort by"
+          title={t("title")}
           value={sortBy}
           onChange={(e) => handleChange(e.target.value as SortOptions)}
           data-testid={dataTestId}
         >
           {sortOptions.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {t(option.label)}
             </option>
           ))}
         </select>

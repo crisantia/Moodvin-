@@ -1,0 +1,238 @@
+{
+  "common": {
+    "edit": "Modifier",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saveChanges": "Enregistrer les modifications",
+    "remove": "Supprimer",
+    "yes": "Oui",
+    "no": "Non",
+    "back": "Retour",
+    "details": "Détails",
+    "continueShopping": "Continuer mes achats",
+    "nothingHere": "Rien à afficher pour le moment",
+    "noRequests": "Aucune demande",
+    "loading": "Chargement…",
+    "notImplemented": "Fonctionnalité pas encore disponible",
+    "items": "{count, plural, one {# article} other {# articles}}",
+    "bannerAlt": "Bannière de l'espace client"
+  },
+  "fields": {
+    "email": "E-mail",
+    "emailTitle": "Saisissez une adresse e-mail valide.",
+    "password": "Mot de passe",
+    "name": "Nom",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "phone": "Téléphone",
+    "company": "Entreprise",
+    "address": "Adresse",
+    "address2": "Appartement, bâtiment, etc.",
+    "postalCode": "Code postal",
+    "city": "Ville",
+    "province": "Région / État",
+    "state": "Région",
+    "zip": "Code postal",
+    "country": "Pays",
+    "currency": "Devise",
+    "companyName": "Nom de l'entreprise"
+  },
+  "nav": {
+    "account": "Compte",
+    "hello": "Bonjour {name}",
+    "overview": "Aperçu",
+    "profile": "Profil",
+    "company": "Entreprise",
+    "addresses": "Adresses",
+    "orders": "Commandes",
+    "approvals": "Approbations",
+    "quotes": "Devis",
+    "logout": "Se déconnecter",
+    "login": "Se connecter"
+  },
+  "meta": {
+    "login": {
+      "title": "Connexion",
+      "description": "Connectez-vous à votre compte Zampilo."
+    },
+    "overview": {
+      "title": "Mon compte",
+      "description": "Aperçu de l'activité de votre compte."
+    },
+    "addresses": {
+      "title": "Adresses",
+      "description": "Consultez et gérez vos adresses."
+    },
+    "profile": {
+      "title": "Profil",
+      "description": "Consultez et modifiez votre profil Zampilo."
+    },
+    "approvals": {
+      "title": "Approbations",
+      "description": "Aperçu de vos approbations en attente."
+    },
+    "orders": {
+      "title": "Commandes",
+      "description": "Aperçu de vos commandes précédentes."
+    },
+    "order": {
+      "title": "Commande n° {id}",
+      "description": "Consultez votre commande"
+    },
+    "quotes": {
+      "title": "Devis",
+      "description": "Vos devis et leurs échanges."
+    },
+    "company": {
+      "title": "Entreprise",
+      "description": "Informations de l'entreprise, approbations et employés."
+    }
+  },
+  "login": {
+    "headingLine1": "Connectez-vous pour un",
+    "headingLine2": "paiement plus rapide.",
+    "rememberMe": "Se souvenir de moi",
+    "submit": "Se connecter",
+    "register": "Créer un compte"
+  },
+  "register": {
+    "headingLine1": "Créez votre",
+    "headingLine2": "compte entreprise.",
+    "companyAddress": "Adresse de l'entreprise",
+    "companyCity": "Ville",
+    "companyState": "Région",
+    "companyZip": "Code postal",
+    "selectCountry": "Sélectionnez un pays",
+    "selectCurrency": "Sélectionnez une devise",
+    "terms": "J'accepte les conditions générales.",
+    "submit": "Créer un compte",
+    "alreadyMember": "Vous avez déjà un compte ?",
+    "login": "Se connecter"
+  },
+  "overview": {
+    "signedInAs": "Connecté en tant que :",
+    "profile": "Profil",
+    "completed": "complété",
+    "addresses": "Adresses",
+    "saved": "enregistrées",
+    "recentOrders": "Commandes récentes",
+    "noRecentOrders": "Aucune commande récente",
+    "previouslyPurchased": "Articles déjà achetés",
+    "noPreviouslyPurchased": "Aucun article acheté précédemment",
+    "buyAgain": "Acheter à nouveau"
+  },
+  "orders": {
+    "title": "Commandes",
+    "pendingApprovals": "Approbations en attente",
+    "completed": "Commandes terminées",
+    "empty": "Vous n'avez pas encore passé de commande. C'est le moment de commencer !"
+  },
+  "approvals": {
+    "title": "Approbations",
+    "pending": "En attente",
+    "approved": "Approuvées",
+    "rejected": "Refusées",
+    "empty": "Vous n'avez encore aucune demande d'approbation.",
+    "orderCompletedAt": "Commande finalisée le {date}",
+    "approvedAt": "Approuvé le {date}",
+    "rejectedAt": "Refusé le {date}",
+    "reject": "Refuser",
+    "approve": "Approuver",
+    "awaitingExternal": "En attente d'une approbation externe",
+    "placeOrder": "Passer la commande",
+    "confirmApproveTitle": "Voulez-vous vraiment approuver ce panier ?",
+    "confirmRejectTitle": "Voulez-vous vraiment refuser ce panier ?",
+    "irreversible": "Cette action est irréversible."
+  },
+  "addresses": {
+    "title": "Adresses de livraison",
+    "description": "Consultez et mettez à jour vos adresses de livraison ; vous pouvez en ajouter autant que vous le souhaitez. Les adresses enregistrées seront disponibles lors du paiement.",
+    "new": "Nouvelle adresse",
+    "addTitle": "Ajouter une adresse",
+    "editTitle": "Modifier l'adresse"
+  },
+  "profile": {
+    "details": "Informations personnelles",
+    "security": "Sécurité",
+    "updated": "Profil mis à jour",
+    "updateError": "Erreur lors de la mise à jour du profil"
+  },
+  "company": {
+    "details": "Informations de l'entreprise",
+    "approvalSettings": "Paramètres d'approbation",
+    "employees": "Employés",
+    "inviteEmployees": "Inviter des employés",
+    "resetFrequency": "Fréquence de réinitialisation du plafond de dépenses",
+    "frequency": {
+      "never": "Jamais",
+      "daily": "Quotidienne",
+      "weekly": "Hebdomadaire",
+      "monthly": "Mensuelle",
+      "yearly": "Annuelle"
+    },
+    "updated": "Entreprise mise à jour",
+    "updateError": "Erreur lors de la mise à jour de l'entreprise",
+    "requiresAdmin": "Approbation d'un administrateur requise",
+    "requiresAdminHint": "Détermine si les commandes doivent être approuvées par un administrateur avant d'être traitées. Si l'option est activée, les commandes restent en attente jusqu'à leur approbation.",
+    "requiresSalesManager": "Approbation du responsable commercial requise",
+    "requiresSalesManagerHint": "Détermine si les commandes doivent être approuvées par le responsable commercial avant d'être traitées. Si l'option est activée, les commandes restent en attente jusqu'à son approbation.",
+    "approvalUpdateError": "Erreur lors de la mise à jour des paramètres d'approbation"
+  },
+  "employees": {
+    "you": "(vous)",
+    "admin": "Administrateur",
+    "employee": "Employé",
+    "noLimit": "Aucune limite",
+    "spent": "{amount} / {limit} dépensés",
+    "spendingLimit": "Plafond de dépenses",
+    "permissions": "Autorisations",
+    "removeTitle": "Retirer l'employé",
+    "removeConfirm": "Voulez-vous vraiment retirer <strong>{email}</strong> de votre équipe ? Cette personne ne pourra plus acheter au nom de votre entreprise.",
+    "deleted": "Employé retiré",
+    "deleteError": "Erreur lors du retrait de l'employé",
+    "updated": "Employé mis à jour",
+    "updateError": "Erreur lors de la mise à jour de l'employé",
+    "enterEmail": "Saisissez une adresse e-mail",
+    "sendInvite": "Envoyer l'invitation"
+  },
+  "quotes": {
+    "title": "Devis",
+    "empty": "Vous n'avez encore aucun devis",
+    "seeDetails": "Voir le détail",
+    "status": {
+      "accepted": "Accepté",
+      "customer_rejected": "Refusé par le client",
+      "merchant_rejected": "Refusé par le vendeur",
+      "pending_merchant": "En attente du vendeur",
+      "pending_customer": "En attente du client"
+    },
+    "acceptedBanner": "Devis accepté par le client. La commande est prête à être traitée.",
+    "viewOrder": "Voir la commande",
+    "currentTotal": "Total actuel",
+    "newTotal": "Nouveau total",
+    "rejectTitle": "Refuser le devis ?",
+    "rejectDescription": "Voulez-vous vraiment refuser ce devis ? Cette action est irréversible.",
+    "reject": "Refuser le devis",
+    "acceptTitle": "Accepter le devis ?",
+    "acceptDescription": "Voulez-vous vraiment accepter ce devis ? Cette action est irréversible.",
+    "accept": "Accepter le devis",
+    "quoteId": "N° de devis :",
+    "customer": "Client",
+    "spendLimit": "Plafond de dépenses",
+    "company": "Entreprise",
+    "messages": "Messages",
+    "pickItem": "Choisir un article du devis",
+    "pickItemHint": "Sélectionnez l'article concerné par votre message",
+    "selectItem": "Sélectionner un article",
+    "send": "Envoyer",
+    "badge": {
+      "new": "Nouveau",
+      "removed": "Supprimé",
+      "modified": "Modifié"
+    }
+  },
+  "info": {
+    "updated": "{label} mis à jour avec succès",
+    "error": "Une erreur est survenue, veuillez réessayer"
+  }
+}

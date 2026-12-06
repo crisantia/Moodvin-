@@ -1,0 +1,86 @@
+{
+  "nextStep": "Weiter",
+  "reviewOrder": "Bestellung prüfen",
+  "edit": "Bearbeiten",
+  "backToCart": "Zurück zum Warenkorb",
+  "meta": {
+    "title": "Kasse"
+  },
+  "address": {
+    "choose": "Adresse auswählen",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "phone": "Telefon",
+    "company": "Firmenname",
+    "address": "Adresse",
+    "postalCode": "Postleitzahl",
+    "city": "Stadt",
+    "province": "Bundesland / Region",
+    "country": "Land",
+    "useSaved": "Hallo {name}, möchtest du eine deiner gespeicherten Adressen verwenden?"
+  },
+  "billing": {
+    "title": "Rechnungsadresse",
+    "sameAsShipping": "Wie Lieferadresse"
+  },
+  "shippingAddress": {
+    "title": "Lieferadresse"
+  },
+  "delivery": {
+    "title": "Versandart"
+  },
+  "company": {
+    "title": "Unternehmen",
+    "onBehalf": "Im Namen von {name} bestellen",
+    "custom": "Individueller Checkout"
+  },
+  "contact": {
+    "title": "Kontaktdaten",
+    "email": "E-Mail",
+    "invoiceRecipient": "Rechnungsempfänger",
+    "costCenter": "Kostenstelle",
+    "requisitionNumber": "Bestellanforderungsnummer",
+    "doorCode": "Türcode / Warenkennzeichnung",
+    "notes": "Anmerkungen",
+    "notesHint": "Die Anmerkung erscheint nur auf der Rechnung und der Bestellbestätigung und wird vom Händler nicht gelesen.",
+    "noteSummary": "Anmerkung: {note}"
+  },
+  "payment": {
+    "title": "Zahlungsart",
+    "enterDetails": "Gib deine Zahlungsdaten ein:",
+    "loadError": "Die Zahlungsarten konnten nicht geladen werden.",
+    "giftCard": "Geschenkkarte",
+    "enterDetailsButton": "Zahlungsdaten eingeben",
+    "method": "Zahlungsart",
+    "select": "Zahlungsart auswählen",
+    "placeOrder": "Bestellung aufgeben",
+    "statusError": "Ein Fehler ist aufgetreten, Status: {status}",
+    "unknownError": "Ein unbekannter Fehler ist aufgetreten, bitte versuche es erneut.",
+    "processError": "Die Zahlung konnte nicht verarbeitet werden. Bitte versuche es erneut.",
+    "testAttention": "Achtung:",
+    "testOnly": "nur zu Testzwecken."
+  },
+  "approval": {
+    "requiresBoth": "Diese Bestellung muss von einem Unternehmensadministrator und einer Vertriebsleitung genehmigt werden.",
+    "requiresAdmin": "Diese Bestellung muss von einem Unternehmensadministrator genehmigt werden.",
+    "requiresSalesManager": "Diese Bestellung muss von einer Vertriebsleitung genehmigt werden.",
+    "requested": "Genehmigung angefordert",
+    "request": "Genehmigung anfordern"
+  },
+  "review": {
+    "agreement": "Mit dem Abschluss dieser Bestellung akzeptiere ich die <terms>Verkaufsbedingungen ↗</terms> und die <privacy>Datenschutzerklärung ↗</privacy> von {brand}.",
+    "placeOrder": "Bestellung aufgeben"
+  },
+  "promotion": {
+    "enter": "Aktionscode eingeben",
+    "inputLabel": "Aktionscode",
+    "apply": "Anwenden",
+    "applied": "{count, plural, one {Angewendete Aktion:} other {Angewendete Aktionen:}}",
+    "remove": "Rabattcode aus der Bestellung entfernen"
+  },
+  "guest": {
+    "title": "Sie haben bereits ein Konto?",
+    "body": "Melden Sie sich an, um gespeicherte Adressen zu nutzen, oder bestellen Sie als Gast – E-Mail und Adresse genügen.",
+    "login": "Anmelden"
+  }
+}

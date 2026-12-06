@@ -1,0 +1,53 @@
+{
+  "notFound": {
+    "title": "Pagina non trovata",
+    "description": "La pagina che cerchi non esiste o è stata spostata.",
+    "cartDescription": "Il carrello che cerchi non esiste. Cancella i cookie del browser e riprova.",
+    "home": "Torna alla home"
+  },
+  "policies": {
+    "unavailable": "Le informazioni per questo paese non sono ancora state pubblicate.",
+    "placeholder": "Testo provvisorio: verrà sostituito con le condizioni definitive prima dell'apertura del negozio.",
+    "shippingRate": "Costo di spedizione",
+    "processingTime": "Tempi di preparazione",
+    "deliveryTime": "Tempi di consegna",
+    "free": "Gratuita",
+    "businessDays": "{range} giorni lavorativi",
+    "afterDispatch": "{range} giorni lavorativi dalla spedizione"
+  },
+  "shipping": {
+    "metaTitle": "Spedizioni",
+    "metaDescription": "Costi e tempi di consegna.",
+    "title": "Spedizioni",
+    "intro": "Gli ordini verso {country} vengono spediti con i costi e i tempi indicati qui sotto.",
+    "note": "I metodi di spedizione disponibili e il costo finale sono indicati al checkout."
+  },
+  "returns": {
+    "metaTitle": "Resi e rimborsi",
+    "metaDescription": "Come restituire un articolo e ottenere il rimborso.",
+    "title": "Resi e rimborsi",
+    "window": "Puoi restituire gli articoli entro {days, plural, one {# giorno} other {# giorni}} dalla consegna. Il reso avviene tramite corriere.",
+    "free": "La spedizione del reso è gratuita.",
+    "paid": "Il costo della spedizione del reso è a carico del cliente."
+  },
+  "privacy": {
+    "metaTitle": "Privacy",
+    "metaDescription": "Come {brand} raccoglie e usa i dati personali.",
+    "title": "Informativa sulla privacy",
+    "collect": "{brand} raccoglie i dati che inserisci al checkout, come nome, indirizzo email e indirizzo di spedizione, per elaborare e consegnare il tuo ordine.",
+    "payments": "I dati di pagamento sono gestiti dal nostro fornitore di pagamenti e non vengono conservati dal negozio. I cookie servono a mantenere il carrello e la sessione di accesso."
+  },
+  "terms": {
+    "metaTitle": "Condizioni di vendita",
+    "metaDescription": "Le condizioni che si applicano agli acquisti su {brand}.",
+    "title": "Condizioni di vendita",
+    "agreement": "Effettuando un ordine su {brand} accetti queste condizioni. Prezzi, disponibilità dei prodotti e opzioni di spedizione sono indicati nelle pagine prodotto e al checkout e possono cambiare senza preavviso.",
+    "confirmation": "Gli ordini vengono confermati via email dopo la ricezione del pagamento. Resi e rimborsi seguono la nostra politica sui resi."
+  },
+  "contact": {
+    "metaTitle": "Contatti",
+    "metaDescription": "Come contattare {brand}.",
+    "title": "Contatti",
+    "body": "Domande su un ordine, una spedizione o un reso? Contatta il servizio clienti di {brand} indicando il numero d'ordine."
+  }
+}

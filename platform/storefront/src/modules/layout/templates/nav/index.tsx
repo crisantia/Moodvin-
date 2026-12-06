@@ -9,6 +9,7 @@ import NavSessionActions from "@/modules/layout/components/nav-session-actions"
 import PreferencesMenu from "@/modules/layout/components/preferences-menu"
 import Search from "@/modules/layout/components/search"
 import SkeletonMegaMenu from "@/modules/skeletons/components/skeleton-mega-menu"
+import { getTranslations } from "next-intl/server"
 import { Suspense } from "react"
 
 export async function NavigationHeader({
@@ -16,7 +17,7 @@ export async function NavigationHeader({
 }: {
   currencyCode?: string
 }) {
-  const [regions, store] = await Promise.all([listRegions(), getStoreContext()])
+  const [regions, store, t] = await Promise.all([listRegions(), getStoreContext(), getTranslations("nav")])
   const countries = buildCountryOptions(regions ?? [])
 
   return (
@@ -27,7 +28,7 @@ export async function NavigationHeader({
             <LocalizedClientLink
               className="flex items-center w-fit rounded-md outline-none focus-visible:ring-2 focus-visible:ring-neutral-300"
               href="/"
-              aria-label="Zampilo – home"
+              aria-label={t("home")}
               data-testid="nav-brand-link"
             >
               <BrandLogo className="small:h-8 h-7" />

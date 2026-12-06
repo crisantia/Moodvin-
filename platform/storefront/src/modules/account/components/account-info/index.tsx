@@ -2,6 +2,7 @@ import useToggleState from "@/lib/hooks/use-toggle-state"
 import Button from "@/modules/common/components/button"
 import { Disclosure } from "@headlessui/react"
 import { Badge, clx } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 import { useEffect } from "react"
 import { useFormStatus } from "react-dom"
 
@@ -22,10 +23,11 @@ const AccountInfo = ({
   isSuccess,
   isError,
   clearState,
-  errorMessage = "An error occurred, please try again",
+  errorMessage,
   children,
   "data-testid": dataTestid,
 }: AccountInfoProps) => {
+  const t = useTranslations("account")
   const { state, close, toggle } = useToggleState()
 
   const { pending } = useFormStatus()
@@ -65,7 +67,7 @@ const AccountInfo = ({
             data-testid="edit-button"
             data-active={state}
           >
-            {state ? "Cancel" : "Edit"}
+            {state ? t("common.cancel") : t("common.edit")}
           </Button>
         </div>
       </div>
@@ -84,7 +86,7 @@ const AccountInfo = ({
           data-testid="success-message"
         >
           <Badge className="p-2 my-4" color="green">
-            <span>{label} updated succesfully</span>
+            <span>{t("info.updated", { label })}</span>
           </Badge>
         </Disclosure.Panel>
       </Disclosure>
@@ -103,7 +105,7 @@ const AccountInfo = ({
           data-testid="error-message"
         >
           <Badge className="p-2 my-4" color="red">
-            <span>{errorMessage}</span>
+            <span>{errorMessage ?? t("info.error")}</span>
           </Badge>
         </Disclosure.Panel>
       </Disclosure>
@@ -128,7 +130,7 @@ const AccountInfo = ({
                 type="submit"
                 data-testid="save-button"
               >
-                Save changes
+                {t("common.saveChanges")}
               </Button>
             </div>
           </div>

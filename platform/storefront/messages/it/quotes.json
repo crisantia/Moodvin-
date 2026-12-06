@@ -1,0 +1,16 @@
+{
+  "prompt": {
+    "title": "Richiedi un preventivo",
+    "stepAccount": "<login>Accedi</login> o <register>crea un account</register>",
+    "stepCart": "Aggiungi i prodotti al carrello",
+    "stepRequest": "Apri il carrello e clicca \"Richiedi un preventivo\"",
+    "followUp": "Ti risponderemo via email il prima possibile."
+  },
+  "confirm": {
+    "title": "Invia la richiesta di preventivo",
+    "body": "Stai per richiedere un preventivo per il carrello. Se confermi, il carrello verrà trasformato in un preventivo.",
+    "cancel": "Annulla",
+    "submit": "Invia",
+    "error": "Impossibile creare la richiesta di preventivo"
+  }
+}

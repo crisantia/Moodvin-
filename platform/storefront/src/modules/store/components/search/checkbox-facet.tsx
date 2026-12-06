@@ -2,6 +2,7 @@
 
 import CheckboxWithLabel from "@/modules/common/components/checkbox"
 import { Text } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 import { useRefinementList } from "react-instantsearch"
 
 import FacetSection from "./facet-section"
@@ -19,6 +20,7 @@ const CheckboxFacet = ({
   limit = 8,
   showMoreLimit = 30,
 }: CheckboxFacetProps) => {
+  const t = useTranslations("store.filters")
   const { items, refine, canToggleShowMore, isShowingMore, toggleShowMore } =
     useRefinementList({
       attribute,
@@ -32,7 +34,7 @@ const CheckboxFacet = ({
     <FacetSection value={attribute} title={title}>
       {items.length === 0 ? (
         <Text className="text-xs text-neutral-500">
-          No values for the current results.
+          {t("noValues")}
         </Text>
       ) : (
         <div className="flex flex-col gap-y-2">
@@ -59,7 +61,7 @@ const CheckboxFacet = ({
               onClick={toggleShowMore}
               className="self-start text-xs text-neutral-600 underline hover:text-neutral-900"
             >
-              {isShowingMore ? "Show less" : "Show more"}
+              {isShowingMore ? t("showLess") : t("showMore")}
             </button>
           )}
         </div>

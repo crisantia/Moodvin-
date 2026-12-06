@@ -1,6 +1,8 @@
 "use client"
 
 import { useCart } from "@/lib/context/cart-context"
+import { checkoutEntry } from "@/lib/checkout/access"
+import { usePublicStore } from "@/lib/stores/public-store"
 import { getCheckoutStep } from "@/lib/util/get-checkout-step"
 import CartToCsvButton from "@/modules/cart/components/cart-to-csv-button"
 import CartTotals from "@/modules/cart/components/cart-totals"
@@ -14,6 +16,7 @@ import { B2BCustomer } from "@/types"
 import { ApprovalStatusType } from "@/types/approval"
 import { ExclamationCircle } from "@medusajs/icons"
 import { Container } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 
 type SummaryProps = {
   customer: B2BCustomer | null
@@ -21,7 +24,9 @@ type SummaryProps = {
 }
 
 const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
+  const t = useTranslations("cart")
   const { handleEmptyCart, cart } = useCart()
+  const store = usePublicStore()
 
   if (!cart) return null
 
@@ -30,7 +35,9 @@ const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
     ? `/checkout?step=${checkoutStep}`
     : "/checkout"
 
-  const checkoutButtonLink = customer ? checkoutPath : "/account"
+  // Privati anche come ospiti, aziende solo con login (lib/checkout/access.ts).
+  const entry = checkoutEntry({ storeId: store.id, loggedIn: !!customer, checkoutPath })
+  const checkoutButtonLink = entry.href
 
   const isPendingApproval = cart?.approvals?.some(
     (approval) => approval?.status === ApprovalStatusType.PENDING
@@ -46,9 +53,7 @@ const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
         <div className="flex items-center gap-x-2 bg-neutral-100 p-3 rounded-md shadow-borders-base">
           <ExclamationCircle className="text-orange-500 w-fit overflow-visible" />
           <p className="text-neutral-950 text-xs">
-            This order exceeds your spending limit.
-            <br />
-            Please contact your manager for approval.
+            {t("spendingLimit.note")}
           </p>
         </div>
       )}
@@ -60,11 +65,11 @@ const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
           className="w-full h-10 rounded-full shadow-none"
           disabled={spendLimitExceeded}
         >
-          {customer
-            ? spendLimitExceeded
-              ? "Spending Limit Exceeded"
-              : "Checkout"
-            : "Log in to Checkout"}
+          {entry.needsLogin
+            ? t("loginToCheckout")
+            : spendLimitExceeded
+              ? t("spendingLimit.exceeded")
+              : t("summary.checkout")}
         </Button>
       </LocalizedClientLink>
       {!!customer && (
@@ -74,7 +79,7 @@ const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
             variant="secondary"
             disabled={isPendingApproval}
           >
-            Request Quote
+            {t("summary.requestQuote")}
           </Button>
         </RequestQuoteConfirmation>
       )}
@@ -85,7 +90,7 @@ const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
             variant="secondary"
             disabled={isPendingApproval}
           >
-            Request Quote
+            {t("summary.requestQuote")}
           </Button>
         </RequestQuotePrompt>
       )}
@@ -96,7 +101,7 @@ const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
         variant="secondary"
         disabled={isPendingApproval}
       >
-        Empty Cart
+        {t("summary.emptyCart")}
       </Button>
     </Container>
   )

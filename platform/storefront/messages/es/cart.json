@@ -1,0 +1,67 @@
+{
+  "button": "Carrito",
+  "items": "{count, plural, one {Tienes # artículo en el carrito} other {Tienes # artículos en el carrito}}",
+  "empty": "Tu carrito está vacío",
+  "subtotal": "Subtotal",
+  "view": "Ver carrito",
+  "checkout": "Pago seguro",
+  "loginToCheckout": "Inicia sesión para pagar",
+  "promotionsApplied": "Promociones aplicadas:",
+  "totalItems": "Total: {count, plural, one {# artículo} other {# artículos}}",
+  "meta": {
+    "title": "Carrito",
+    "description": "Consulta tu carrito"
+  },
+  "note": {
+    "add": "Añadir nota",
+    "label": "Nota:",
+    "remove": "Eliminar nota"
+  },
+  "approval": {
+    "locked": "Este carrito está bloqueado a la espera de aprobación.",
+    "rejected": "Este carrito ha sido rechazado. Puedes volver a solicitar la aprobación desde la <link>página de pago</link>.",
+    "approved": "Este carrito ha sido aprobado y ya se puede completar."
+  },
+  "spendingLimit": {
+    "exceeded": "Límite de gasto superado",
+    "note": "Este pedido supera tu límite de gasto. Contacta con tu responsable para obtener la aprobación."
+  },
+  "csv": {
+    "export": "Exportar carrito (.csv)",
+    "fileType": "Archivo CSV"
+  },
+  "totals": {
+    "subtotalExcl": "Subtotal (sin envío ni impuestos)",
+    "discount": "Descuento",
+    "shipping": "Envío",
+    "taxes": "Impuestos",
+    "giftCard": "Tarjeta regalo",
+    "total": "Total",
+    "subtotal": "Subtotal",
+    "subtotalNet": "Subtotal (sin IVA)",
+    "vat": "IVA",
+    "vatIncluded": "IVA incluido"
+  },
+  "emptyPage": {
+    "title": "Carrito",
+    "text": "Tu carrito está vacío. Vamos a remediarlo: usa el enlace de abajo para descubrir nuestros productos.",
+    "explore": "Descubrir productos"
+  },
+  "item": {
+    "brand": "MARCA",
+    "decrease": "Reducir cantidad",
+    "increase": "Aumentar cantidad",
+    "quantity": "Cantidad"
+  },
+  "signIn": {
+    "title": "Inicia sesión para<br></br>pagar más rápido.",
+    "register": "Registrarse",
+    "login": "Iniciar sesión",
+    "bannerAlt": "Fondo del banner de inicio de sesión"
+  },
+  "summary": {
+    "checkout": "Ir al pago",
+    "requestQuote": "Solicitar presupuesto",
+    "emptyCart": "Vaciar carrito"
+  }
+}

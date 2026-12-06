@@ -1,6 +1,7 @@
 import { XMark } from "@medusajs/icons"
 import { Button } from "@medusajs/ui"
 import * as Dialog from "@radix-ui/react-dialog"
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 
 export const PromptModal = ({
@@ -17,6 +18,7 @@ export const PromptModal = ({
   isLoading: boolean
 }) => {
   const [open, setOpen] = useState(false)
+  const t = useTranslations("common.actions")
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -36,7 +38,7 @@ export const PromptModal = ({
           <div className="flex gap-x-2 items-end justify-end self-end">
             <Dialog.Close asChild>
               <Button variant="secondary" size="small">
-                Cancel
+                {t("cancel")}
               </Button>
             </Dialog.Close>
             <Button
@@ -48,11 +50,11 @@ export const PromptModal = ({
                 setOpen(false)
               }}
             >
-              Continue
+              {t("continue")}
             </Button>
           </div>
 
-          <Dialog.Close asChild>
+          <Dialog.Close asChild aria-label={t("close")}>
             <XMark className="text-violet11 hover:bg-violet4 focus:shadow-violet7 absolute top-[12px] right-[10px] inline-flex h-[17px] w-[17px] appearance-none items-center justify-center rounded-full focus:shadow-[0_0_0_2px] outline-none cursor-pointer" />
           </Dialog.Close>
         </Dialog.Content>

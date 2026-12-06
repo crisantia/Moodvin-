@@ -4,13 +4,14 @@ import { listRegions } from "@/lib/data/regions"
 import { buildCountryOptions } from "@/lib/regions/country-options"
 import CountrySelect from "@/modules/layout/components/country-select"
 import { Text, clx } from "@medusajs/ui"
+import { getTranslations } from "next-intl/server"
 
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { BRAND } from "@/lib/brand"
 import BrandLogo from "@/modules/common/components/brand-logo"
 
 export default async function Footer() {
-  const [{ collections }, product_categories, regions] = await Promise.all([
+  const [{ collections }, product_categories, regions, t, tNav] = await Promise.all([
     listCollections({
       offset: "0",
       limit: "6",
@@ -23,6 +24,8 @@ export default async function Footer() {
         "id,name,handle,parent_category_id,category_children.id,category_children.name,category_children.handle",
     }),
     listRegions(),
+    getTranslations("footer"),
+    getTranslations("nav"),
   ])
   const countryOptions = buildCountryOptions(regions ?? [])
 
@@ -33,20 +36,20 @@ export default async function Footer() {
           <div>
             <LocalizedClientLink
               href="/"
-              aria-label={`${BRAND.name} – home`}
+              aria-label={tNav("home")}
               className="inline-flex rounded-md outline-none focus-visible:ring-2 focus-visible:ring-neutral-300"
             >
               <BrandLogo className="h-9" />
             </LocalizedClientLink>
             <Text className="mt-3 max-w-xs txt-compact-small text-ui-fg-subtle">
-              {BRAND.tagline}
+              {t("tagline")}
             </Text>
           </div>
           <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
             {product_categories && product_categories?.length > 0 && (
               <div className="flex flex-col gap-y-2">
                 <span className="txt-small-plus txt-ui-fg-base">
-                  Categories
+                  {t("categories")}
                 </span>
                 <ul
                   className="grid grid-cols-1 gap-2"
@@ -104,7 +107,7 @@ export default async function Footer() {
             {collections && collections.length > 0 && (
               <div className="flex flex-col gap-y-2">
                 <span className="txt-small-plus txt-ui-fg-base">
-                  Collections
+                  {t("collections")}
                 </span>
                 <ul
                   className={clx(
@@ -129,7 +132,7 @@ export default async function Footer() {
             )}
             <div className="flex flex-col gap-y-2">
               <span className="txt-small-plus txt-ui-fg-base">
-                Customer service
+                {t("customerService")}
               </span>
               <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
                 <li>
@@ -137,7 +140,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/shipping"
                   >
-                    Shipping information
+                    {t("shipping")}
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -145,7 +148,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/returns"
                   >
-                    Return policy
+                    {t("returns")}
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -153,7 +156,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/terms"
                   >
-                    Terms of service
+                    {t("terms")}
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -161,7 +164,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/privacy"
                   >
-                    Privacy policy
+                    {t("privacy")}
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -169,7 +172,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/contact"
                   >
-                    Contact
+                    {t("contact")}
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -177,7 +180,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/search"
                   >
-                    Search
+                    {t("search")}
                   </LocalizedClientLink>
                 </li>
               </ul>
@@ -186,7 +189,7 @@ export default async function Footer() {
         </div>
         <div className="flex w-full mb-16 flex-col-reverse gap-4 small:flex-row small:items-center justify-between text-ui-fg-muted">
           <Text className="txt-compact-small">
-            © {new Date().getFullYear()} {BRAND.name}. All rights reserved.
+            {t("rights", { year: new Date().getFullYear(), brand: BRAND.name })}
           </Text>
           <CountrySelect options={countryOptions} />
         </div>

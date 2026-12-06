@@ -1,3 +1,5 @@
+import { useLocale } from "next-intl"
+import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import { clx } from "@medusajs/ui"
 
 import { getPercentageDiff } from "@/lib/util/get-precentage-diff"
@@ -10,6 +12,7 @@ type ItemTotalPriceProps = {
 }
 
 const ItemTotalPrice = ({ item, currencyCode }: ItemTotalPriceProps) => {
+  const moneyLocale = LOCALE_TAGS[useLocale() as Locale]
   const originalPrice = item.original_total || item.total || 0
   const currentPrice = item.total || 0
   const hasReducedPrice = currentPrice < originalPrice
@@ -21,7 +24,7 @@ const ItemTotalPrice = ({ item, currencyCode }: ItemTotalPriceProps) => {
           <div>
             <p>
               <span className="line-through">
-                {convertToLocale({
+                {convertToLocale({ locale: moneyLocale,
                   amount: originalPrice,
                   currency_code: currencyCode,
                 })}
@@ -38,7 +41,7 @@ const ItemTotalPrice = ({ item, currencyCode }: ItemTotalPriceProps) => {
             "text-ui-fg-interactive": hasReducedPrice,
           })}
         >
-          {convertToLocale({
+          {convertToLocale({ locale: moneyLocale,
             amount: currentPrice,
             currency_code: currencyCode,
           })}

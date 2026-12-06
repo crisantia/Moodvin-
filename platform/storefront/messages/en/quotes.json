@@ -1,0 +1,16 @@
+{
+  "prompt": {
+    "title": "Request a quote",
+    "stepAccount": "<login>Log in</login> or <register>create an account</register>",
+    "stepCart": "Add products to your cart",
+    "stepRequest": "Open your cart and click \"Request a quote\"",
+    "followUp": "We'll get back to you by email as soon as possible."
+  },
+  "confirm": {
+    "title": "Submit quote request",
+    "body": "You're about to request a quote for your cart. If you confirm, the cart will be converted into a quote.",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "error": "Couldn't create the quote request"
+  }
+}

@@ -13,6 +13,7 @@ import { RadioGroup } from "@headlessui/react"
 import { CheckCircleSolid, CreditCard } from "@medusajs/icons"
 import { Container, Heading, Text, clx } from "@medusajs/ui"
 import { PaymentElement } from "@stripe/react-stripe-js"
+import { useTranslations } from "next-intl"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useContext, useEffect, useState } from "react"
 
@@ -23,6 +24,7 @@ const Payment = ({
   cart: any
   availablePaymentMethods: any[]
 }) => {
+  const t = useTranslations("checkout")
   const activeSession = cart.payment_collection?.payment_sessions?.find(
     (paymentSession: any) => paymentSession.status === "pending"
   )
@@ -112,7 +114,7 @@ const Payment = ({
                 !isOpen && !paymentReady,
             })}
           >
-            Payment Method
+            {t("payment.title")}
             {!isOpen && paymentReady && <CheckCircleSolid />}
           </Heading>
           {!isOpen &&
@@ -124,7 +126,7 @@ const Payment = ({
                   className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
                   data-testid="edit-payment-button"
                 >
-                  Edit
+                  {t("edit")}
                 </button>
               </Text>
             )}
@@ -156,7 +158,7 @@ const Payment = ({
               {stripeReady && isCardPayment(selectedPaymentMethod) && (
                 <div className="mt-5 transition-all duration-150 ease-in-out">
                   <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                    Enter your payment details:
+                    {t("payment.enterDetails")}
                   </Text>
 
                   {/* Shows the payment methods the Stripe account has turned on, such as cards, wallets and bank redirects. */}
@@ -171,7 +173,7 @@ const Payment = ({
                       setCardComplete(false)
                       setError(
                         getPaymentErrorMessage(e.error) ??
-                          "Could not load the payment methods."
+                          t("payment.loadError")
                       )
                     }}
                   />
@@ -186,7 +188,7 @@ const Payment = ({
                 className="txt-medium text-ui-fg-subtle"
                 data-testid="payment-method-summary"
               >
-                Gift card
+                {t("payment.giftCard")}
               </Text>
             </div>
           )}
@@ -209,8 +211,8 @@ const Payment = ({
               data-testid="submit-payment-button"
             >
               {!activeSession && isStripeLike(selectedPaymentMethod)
-                ? "Enter payment details"
-                : "Next step"}
+                ? t("payment.enterDetailsButton")
+                : t("nextStep")}
             </Button>
           </div>
         </div>
@@ -248,13 +250,13 @@ const Payment = ({
           ) : paidByGiftcard ? (
             <div className="flex flex-col w-1/3">
               <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                Payment method
+                {t("payment.method")}
               </Text>
               <Text
                 className="txt-medium text-ui-fg-subtle"
                 data-testid="payment-method-summary"
               >
-                Gift card
+                {t("payment.giftCard")}
               </Text>
             </div>
           ) : null}

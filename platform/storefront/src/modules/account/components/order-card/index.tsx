@@ -1,9 +1,11 @@
+import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import { convertToLocale } from "@/lib/util/money"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import CalendarIcon from "@/modules/common/icons/calendar"
 import DocumentIcon from "@/modules/common/icons/document"
 import { HttpTypes } from "@medusajs/types"
 import { Button, clx, Container } from "@medusajs/ui"
+import { useFormatter, useTranslations, useLocale } from "next-intl"
 import Image from "next/image"
 import { useMemo } from "react"
 
@@ -12,6 +14,9 @@ type OrderCardProps = {
 }
 
 const OrderCard = ({ order }: OrderCardProps) => {
+  const moneyLocale = LOCALE_TAGS[useLocale() as Locale]
+  const t = useTranslations("account")
+  const format = useFormatter()
   const createdAt = new Date(order.created_at)
   const numberOfLines = useMemo(() => {
     return (
@@ -68,7 +73,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
             data-testid="order-created-at"
           >
             <CalendarIcon className="inline-block mr-1" />
-            {createdAt.toLocaleDateString("en-GB", {
+            {format.dateTime(createdAt, {
               year: "numeric",
               month: "numeric",
               day: "numeric",
@@ -84,15 +89,15 @@ const OrderCard = ({ order }: OrderCardProps) => {
         <div className="flex gap-x-4 small:divide-x divide-gray-200 small:justify-normal justify-between w-full small:w-auto">
           <div className="flex items-center text-small-regular text-ui-fg-base">
             <span className="px-2" data-testid="order-amount">
-              {convertToLocale({
+              {convertToLocale({ locale: moneyLocale,
                 amount: order.total,
                 currency_code: order.currency_code,
               })}
             </span>
             {"·"}
-            <span className="px-2">{`${numberOfLines} ${
-              numberOfLines > 1 ? "items" : "item"
-            }`}</span>
+            <span className="px-2">
+              {t("common.items", { count: numberOfLines })}
+            </span>
           </div>
 
           <div className="flex items-center gap-x-2 pl-4">
@@ -109,7 +114,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
                 variant="secondary"
                 className="rounded-full text-xs"
               >
-                Details
+                {t("common.details")}
               </Button>
             </LocalizedClientLink>
           </div>

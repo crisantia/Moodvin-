@@ -1,0 +1,23 @@
+{
+  "cartTotals": {
+    "subtotal": "Subtotal (excl. shipping and taxes)",
+    "discount": "Discount",
+    "shipping": "Shipping",
+    "taxes": "Taxes",
+    "giftCard": "Gift card",
+    "total": "Total"
+  },
+  "actions": {
+    "remove": "Remove",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "close": "Close"
+  },
+  "freeShipping": {
+    "unlocked": "Free shipping unlocked!",
+    "unlock": "Unlock free shipping",
+    "remaining": "Only <b>{amount}</b> away",
+    "viewCart": "View cart",
+    "viewProducts": "View products"
+  }
+}

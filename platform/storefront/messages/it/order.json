@@ -1,0 +1,45 @@
+{
+  "billingAddress": "Indirizzo di fatturazione",
+  "deliveryAddress": "Indirizzo di consegna",
+  "original": "Prezzo originale:",
+  "back": "Indietro",
+  "meta": {
+    "title": "Ordine confermato",
+    "description": "Il tuo acquisto è andato a buon fine"
+  },
+  "help": {
+    "title": "Serve aiuto?",
+    "contact": "Contatti",
+    "returns": "Resi e cambi"
+  },
+  "details": {
+    "title": "Dettagli",
+    "number": "Numero ordine",
+    "date": "Data dell'ordine",
+    "emailSent": "Abbiamo inviato i dettagli della conferma d'ordine a <b>{email}</b>."
+  },
+  "summary": {
+    "title": "Riepilogo ordine",
+    "subtotal": "Subtotale",
+    "discount": "Sconto",
+    "shipping": "Spedizione",
+    "taxes": "Tasse",
+    "total": "Totale"
+  },
+  "payment": {
+    "title": "Pagamento",
+    "method": "Metodo di pagamento",
+    "details": "Dettagli del pagamento",
+    "paidAt": "{amount} pagati il {date}"
+  },
+  "completed": {
+    "thanks": "Grazie!",
+    "placed": "Il tuo ordine è stato effettuato con successo.",
+    "summary": "Riepilogo",
+    "createAccount": {
+      "title": "Vuoi ordinare più velocemente la prossima volta?",
+      "body": "Crea un account per salvare indirizzi e seguire i tuoi ordini.",
+      "cta": "Crea un account"
+    }
+  }
+}

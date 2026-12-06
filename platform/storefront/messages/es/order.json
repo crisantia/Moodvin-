@@ -1,0 +1,45 @@
+{
+  "billingAddress": "Dirección de facturación",
+  "deliveryAddress": "Dirección de entrega",
+  "original": "Precio original:",
+  "back": "Volver",
+  "meta": {
+    "title": "Pedido confirmado",
+    "description": "Tu compra se ha realizado correctamente"
+  },
+  "help": {
+    "title": "¿Necesitas ayuda?",
+    "contact": "Contacto",
+    "returns": "Devoluciones y cambios"
+  },
+  "details": {
+    "title": "Detalles",
+    "number": "Número de pedido",
+    "date": "Fecha del pedido",
+    "emailSent": "Hemos enviado los detalles de la confirmación del pedido a <b>{email}</b>."
+  },
+  "summary": {
+    "title": "Resumen del pedido",
+    "subtotal": "Subtotal",
+    "discount": "Descuento",
+    "shipping": "Envío",
+    "taxes": "Impuestos",
+    "total": "Total"
+  },
+  "payment": {
+    "title": "Pago",
+    "method": "Método de pago",
+    "details": "Detalles del pago",
+    "paidAt": "{amount} pagado el {date}"
+  },
+  "completed": {
+    "thanks": "¡Gracias!",
+    "placed": "Tu pedido se ha realizado correctamente.",
+    "summary": "Resumen",
+    "createAccount": {
+      "title": "¿Quieres comprar más rápido la próxima vez?",
+      "body": "Crea una cuenta para guardar tus direcciones y seguir tus pedidos.",
+      "cta": "Crear una cuenta"
+    }
+  }
+}

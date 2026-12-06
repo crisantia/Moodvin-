@@ -1,0 +1,10 @@
+{
+  "open": "Search products",
+  "title": "Search products",
+  "placeholder": "Search products",
+  "idle": "Start typing to search.",
+  "error": "Search failed",
+  "noResults": "No products found for \"{query}\".",
+  "categories": "Categories",
+  "submit": "Search"
+}

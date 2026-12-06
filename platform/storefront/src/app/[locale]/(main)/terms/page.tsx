@@ -1,28 +1,29 @@
 import { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 
 import { STORE_NAME } from "@/lib/util/site"
 import { PlaceholderNotice, PolicyPage } from "@/modules/policies/templates"
 
 // Dinamica: dipende da negozio (host), lingua e paese della richiesta.
+// Testo legale in bozza: da far rivedere a un avvocato prima dell'apertura.
 
-export const metadata: Metadata = {
-  title: "Terms of service",
-  description: `Terms that apply to purchases from ${STORE_NAME}.`,
+type Props = { params: Promise<{ locale: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "pages.terms" })
+  return { title: t("metaTitle"), description: t("metaDescription", { brand: STORE_NAME }) }
 }
 
-export default function TermsPage() {
+export default async function TermsPage({ params }: Props) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "pages.terms" })
+
   return (
-    <PolicyPage title="Terms of service">
+    <PolicyPage title={t("title")}>
       <PlaceholderNotice />
-      <p>
-        By placing an order with {STORE_NAME} you agree to these terms. Prices,
-        product availability and shipping options are shown on the product pages
-        and at checkout, and may change without notice.
-      </p>
-      <p>
-        Orders are confirmed by email once payment is received. Returns and
-        refunds are handled according to our return policy.
-      </p>
+      <p>{t("agreement", { brand: STORE_NAME })}</p>
+      <p>{t("confirmation")}</p>
     </PolicyPage>
   )
 }

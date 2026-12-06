@@ -1,0 +1,53 @@
+{
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for doesn't exist or has been moved.",
+    "cartDescription": "The cart you are looking for doesn't exist. Clear your browser cookies and try again.",
+    "home": "Back to home"
+  },
+  "policies": {
+    "unavailable": "Information for this country hasn't been published yet.",
+    "placeholder": "Draft text: it will be replaced with the final terms before the store opens.",
+    "shippingRate": "Shipping cost",
+    "processingTime": "Processing time",
+    "deliveryTime": "Delivery time",
+    "free": "Free",
+    "businessDays": "{range} business days",
+    "afterDispatch": "{range} business days after dispatch"
+  },
+  "shipping": {
+    "metaTitle": "Shipping",
+    "metaDescription": "Shipping costs and delivery times.",
+    "title": "Shipping",
+    "intro": "Orders to {country} ship with the costs and delivery times shown below.",
+    "note": "Available shipping methods and the final cost are shown at checkout."
+  },
+  "returns": {
+    "metaTitle": "Returns and refunds",
+    "metaDescription": "How to return an item and get a refund.",
+    "title": "Returns and refunds",
+    "window": "You can return items within {days, plural, one {# day} other {# days}} of delivery. Returns are sent by courier.",
+    "free": "Return shipping is free.",
+    "paid": "Return shipping costs are paid by the customer."
+  },
+  "privacy": {
+    "metaTitle": "Privacy",
+    "metaDescription": "How {brand} collects and uses personal data.",
+    "title": "Privacy policy",
+    "collect": "{brand} collects the information you enter at checkout, such as your name, email address and shipping address, to process and deliver your order.",
+    "payments": "Payment details are handled by our payment provider and are not stored by the store. Cookies are used to keep your cart and sign-in session."
+  },
+  "terms": {
+    "metaTitle": "Terms of sale",
+    "metaDescription": "The terms that apply to purchases from {brand}.",
+    "title": "Terms of sale",
+    "agreement": "By placing an order with {brand} you agree to these terms. Prices, product availability and shipping options are shown on the product pages and at checkout and may change without notice.",
+    "confirmation": "Orders are confirmed by email once payment is received. Returns and refunds follow our return policy."
+  },
+  "contact": {
+    "metaTitle": "Contact",
+    "metaDescription": "How to contact {brand}.",
+    "title": "Contact",
+    "body": "Questions about an order, shipping or a return? Contact {brand} customer service and include your order number."
+  }
+}

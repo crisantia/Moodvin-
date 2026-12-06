@@ -1,0 +1,23 @@
+{
+  "cartTotals": {
+    "subtotal": "Sous-total (hors livraison et taxes)",
+    "discount": "Remise",
+    "shipping": "Livraison",
+    "taxes": "Taxes",
+    "giftCard": "Carte cadeau",
+    "total": "Total"
+  },
+  "actions": {
+    "remove": "Supprimer",
+    "cancel": "Annuler",
+    "continue": "Continuer",
+    "close": "Fermer"
+  },
+  "freeShipping": {
+    "unlocked": "Livraison gratuite débloquée !",
+    "unlock": "Débloquez la livraison gratuite",
+    "remaining": "Plus que <b>{amount}</b>",
+    "viewCart": "Voir le panier",
+    "viewProducts": "Voir les produits"
+  }
+}

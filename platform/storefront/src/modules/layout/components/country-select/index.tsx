@@ -9,7 +9,7 @@ import Spinner from "@/modules/common/icons/spinner"
 import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from "@headlessui/react"
 import { ChevronUpDown } from "@medusajs/icons"
 import { clx } from "@medusajs/ui"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { usePathname } from "next/navigation"
 import { useTransition } from "react"
 
@@ -19,6 +19,7 @@ import { useTransition } from "react"
  * Non cambia la lingua: è una scelta separata (docs/12-multistore-multilingua.md).
  */
 export default function CountrySelect({ options }: { options: CountryOption[] }) {
+  const t = useTranslations("preferences")
   const countryCode = useCountryCode()
   const locale = useLocale()
   const pathname = usePathname()
@@ -44,7 +45,7 @@ export default function CountrySelect({ options }: { options: CountryOption[] })
     <Listbox value={current} onChange={handleChange} by="countryCode" disabled={isPending}>
       <div className="relative flex items-center gap-2 text-sm">
         <span className="text-ui-fg-muted" id="country-select-label">
-          Ship to:
+          {t("shipToLabel")}
         </span>
         <ListboxButton
           aria-labelledby="country-select-label country-select-button"

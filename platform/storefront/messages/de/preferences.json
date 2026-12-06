@@ -1,0 +1,12 @@
+{
+  "button": "Land, Sprache und Währung",
+  "title": "Land und Sprache",
+  "shipTo": "Liefern nach",
+  "language": "Sprache",
+  "currency": "Währung",
+  "currencyHint": "Die Währung richtet sich nach dem Lieferland.",
+  "save": "Speichern",
+  "saving": "Wird aktualisiert…",
+  "close": "Schließen",
+  "shipToLabel": "Lieferung nach:"
+}

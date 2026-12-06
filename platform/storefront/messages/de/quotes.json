@@ -1,0 +1,16 @@
+{
+  "prompt": {
+    "title": "Angebot anfordern",
+    "stepAccount": "<login>Melde dich an</login> oder <register>erstelle ein Konto</register>",
+    "stepCart": "Lege Produkte in den Warenkorb",
+    "stepRequest": "Öffne den Warenkorb und klicke auf „Angebot anfordern“",
+    "followUp": "Wir melden uns so schnell wie möglich per E-Mail bei dir."
+  },
+  "confirm": {
+    "title": "Angebotsanfrage senden",
+    "body": "Du forderst ein Angebot für deinen Warenkorb an. Wenn du bestätigst, wird der Warenkorb in ein Angebot umgewandelt.",
+    "cancel": "Abbrechen",
+    "submit": "Senden",
+    "error": "Die Angebotsanfrage konnte nicht erstellt werden"
+  }
+}

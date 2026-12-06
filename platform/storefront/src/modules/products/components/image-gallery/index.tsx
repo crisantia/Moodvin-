@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { ArrowLeftMini, ArrowRightMini } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import { clx, IconButton } from "@medusajs/ui"
@@ -11,6 +12,7 @@ type ImageGalleryProps = {
 }
 
 const ImageGallery = ({ product }: ImageGalleryProps) => {
+  const t = useTranslations("product.gallery")
   const thumbnail = product?.thumbnail
   const images = useMemo(() => product?.images || [], [product])
 
@@ -94,7 +96,7 @@ const ImageGallery = ({ product }: ImageGalleryProps) => {
         {images.length > 1 && (
           <div className="flex flex-row gap-x-2 self-end small:self-auto">
             <IconButton
-              aria-label="Previous image"
+              aria-label={t("previous")}
               disabled={selectedImageIndex === 0}
               className="rounded-full items-center justify-center"
               onClick={() => handleArrowClick("left")}
@@ -102,7 +104,7 @@ const ImageGallery = ({ product }: ImageGalleryProps) => {
               <ArrowLeftMini />
             </IconButton>
             <IconButton
-              aria-label="Next image"
+              aria-label={t("next")}
               disabled={selectedImageIndex === images.length - 1}
               className="rounded-full items-center justify-center"
               onClick={() => handleArrowClick("right")}
@@ -118,7 +120,7 @@ const ImageGallery = ({ product }: ImageGalleryProps) => {
               className="flex aspect-[1/1] w-8 h-8 rounded-rounded"
               onClick={() => handleImageClick(image)}
               role="button"
-              aria-label={`Show image ${index + 1}`}
+              aria-label={t("show", { index: index + 1 })}
             >
               <Image
                 src={image.url}

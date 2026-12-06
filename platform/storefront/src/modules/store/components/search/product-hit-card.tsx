@@ -1,5 +1,6 @@
 "use client"
 
+import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import { convertToLocale } from "@/lib/util/money"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import {
@@ -8,6 +9,7 @@ import {
 } from "@/modules/layout/components/search/hit"
 import Thumbnail from "@/modules/products/components/thumbnail"
 import { Text, clx } from "@medusajs/ui"
+import { useTranslations, useLocale } from "next-intl"
 
 const ProductHitCard = ({
   hit,
@@ -16,6 +18,8 @@ const ProductHitCard = ({
   hit: ProductHit
   currencyCode: string
 }) => {
+  const t = useTranslations("product")
+  const moneyLocale = LOCALE_TAGS[useLocale() as Locale]
   // Without a handle there's no product page to link to.
   if (!hit.handle) {
     return null
@@ -23,7 +27,7 @@ const ProductHitCard = ({
 
   const pricing = hitPricing(hit, currencyCode)
   const format = (value: number) =>
-    convertToLocale({ amount: value, currency_code: pricing.currency_code })
+    convertToLocale({ locale: moneyLocale, amount: value, currency_code: pricing.currency_code })
 
   const max = pricing.max_price ?? pricing.min_price
   const isRange = pricing.min_price !== null && (max ?? 0) > pricing.min_price
@@ -69,7 +73,8 @@ const ProductHitCard = ({
                 </Text>
               )}
             </div>
-            <Text className="text-neutral-600 text-[0.6rem]">Excl. VAT</Text>
+            {/* L'indice di ricerca contiene i prezzi di listino, IVA inclusa (setup-store). */}
+            <Text className="text-neutral-600 text-[0.6rem]">{t("taxIncluded")}</Text>
           </div>
         )}
       </div>

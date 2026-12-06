@@ -1,9 +1,9 @@
 import { listCartShippingMethods } from "@/lib/data/fulfillment"
 import { listCartPaymentMethods } from "@/lib/data/payment"
 import ApprovalStatusBanner from "@/modules/cart/components/approval-status-banner"
-import SignInPrompt from "@/modules/cart/components/sign-in-prompt"
 import BillingAddress from "@/modules/checkout/components/billing-address"
 import Company from "@/modules/checkout/components/company"
+import GuestNotice from "@/modules/checkout/components/guest-notice"
 import ContactDetails from "@/modules/checkout/components/contact-details"
 import Payment from "@/modules/checkout/components/payment"
 import Shipping from "@/modules/checkout/components/shipping"
@@ -12,6 +12,7 @@ import Button from "@/modules/common/components/button"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import UTurnArrowRight from "@/modules/common/icons/u-turn-arrow-right"
 import { ApprovalStatusType, B2BCart, B2BCustomer } from "@/types"
+import { getTranslations } from "next-intl/server"
 
 export default async function CheckoutForm({
   cart,
@@ -24,6 +25,7 @@ export default async function CheckoutForm({
     return null
   }
 
+  const t = await getTranslations("checkout")
   const shippingMethods = await listCartShippingMethods(cart.id)
   const paymentMethods = await listCartPaymentMethods(cart.region?.id ?? "")
   const requiresApproval =
@@ -43,11 +45,12 @@ export default async function CheckoutForm({
         >
           <Button variant="secondary">
             <UTurnArrowRight />
-            Back to shopping cart
+            {t("backToCart")}
           </Button>
         </LocalizedClientLink>
 
-        {!customer ? <SignInPrompt /> : null}
+        {/* Ospite: solo nel negozio privati (il B2B senza login non arriva qui). */}
+        {!customer ? <GuestNotice /> : null}
 
         {cart.approval_status &&
           cart.approval_status.status !== ApprovalStatusType.APPROVED && (

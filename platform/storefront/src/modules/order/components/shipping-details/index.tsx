@@ -1,11 +1,13 @@
 import { HttpTypes } from "@medusajs/types"
 import { Heading, Text } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 
 type ShippingDetailsProps = {
   order: HttpTypes.StoreOrder
 }
 
 const ShippingDetails = ({ order }: ShippingDetailsProps) => {
+  const t = useTranslations("order")
   // order.shipping_address = {
   //   first_name: "Riqwan",
   //   last_name: "Thamir",
@@ -35,7 +37,7 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
     !!order.shipping_address && (
       <>
         <Heading level="h3" className="mb-2">
-          Delivery Address
+          {t("deliveryAddress")}
         </Heading>
 
         {!!order.shipping_address && (

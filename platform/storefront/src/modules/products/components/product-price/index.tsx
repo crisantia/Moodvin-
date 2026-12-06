@@ -1,6 +1,8 @@
 "use client"
 
 import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
+import { displayPrice, taxModeForStore } from "@/lib/products/tax-display"
+import { usePublicStore } from "@/lib/stores/public-store"
 import { convertToLocale } from "@/lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import { clx } from "@medusajs/ui"
@@ -16,32 +18,31 @@ type Props = {
 
 /**
  * Prezzo della pagina prodotto, formattato nella lingua del cliente (1.259,00 €
- * in italiano, €1,259.00 in inglese). L'etichetta IVA viene dal dato di Medusa
- * (is_calculated_price_tax_inclusive), non è scritta a mano.
+ * in italiano, €1,259.00 in inglese). Privati: IVA inclusa; aziende (B2B): IVA
+ * esclusa (lib/products/tax-display.ts). L'etichetta dice cosa mostra davvero.
  */
 export default function ProductPrice({ product, variant, compact }: Props) {
   const t = useTranslations("product")
   const locale = useLocale() as Locale
+  const mode = taxModeForStore(usePublicStore().id)
 
-  const priced = (product.variants ?? []).filter((v) => v.calculated_price?.calculated_amount != null)
-  const cheapest = [...priced].sort(
-    (a, b) => (a.calculated_price?.calculated_amount ?? 0) - (b.calculated_price?.calculated_amount ?? 0)
-  )[0]
-  const shown = variant ?? cheapest
-  const price = shown?.calculated_price
+  const priced = (product.variants ?? [])
+    .map((v) => ({ variant: v, price: displayPrice(v.calculated_price, mode) }))
+    .filter((p): p is { variant: HttpTypes.StoreProductVariant; price: NonNullable<typeof p.price> } => !!p.price)
+  const cheapest = [...priced].sort((a, b) => a.price.amount - b.price.amount)[0]
+  const shown = variant ? priced.find((p) => p.variant.id === variant.id) : cheapest
 
-  if (!price || price.calculated_amount == null) {
+  if (!shown) {
     return <div className="h-9 w-32 animate-pulse rounded bg-neutral-200" />
   }
 
+  const price = shown.price
   const format = (amount: number) =>
-    convertToLocale({ amount, currency_code: price.currency_code ?? "", locale: LOCALE_TAGS[locale] })
+    convertToLocale({ amount, currency_code: price.currencyCode, locale: LOCALE_TAGS[locale] })
 
-  const amounts = new Set(priced.map((v) => v.calculated_price?.calculated_amount))
-  const isRange = !variant && amounts.size > 1
-  const isSale = price.calculated_price?.price_list_type === "sale"
-  const hasDiscount = price.original_amount != null && price.original_amount > price.calculated_amount
-  const amount = format(price.calculated_amount)
+  const isRange = !variant && new Set(priced.map((p) => p.price.amount)).size > 1
+  const isSale = shown.variant.calculated_price?.calculated_price?.price_list_type === "sale"
+  const amount = format(price.amount)
 
   return (
     <div className="flex flex-col gap-0.5" aria-live={compact ? undefined : "polite"}>
@@ -49,22 +50,22 @@ export default function ProductPrice({ product, variant, compact }: Props) {
         <span
           className={clx(compact ? "text-lg" : "text-2xl", "font-semibold tabular-nums text-ui-fg-base", isSale && "text-ui-fg-error")}
           data-testid={compact ? undefined : "product-price"}
-          data-value={price.calculated_amount}
+          data-value={price.amount}
         >
           {isRange ? t("from", { price: amount }) : amount}
         </span>
-        {hasDiscount && (
+        {price.original != null && (
           <span
             className="text-sm text-ui-fg-muted line-through tabular-nums"
             data-testid="original-product-price"
-            data-value={price.original_amount}
+            data-value={price.original}
           >
-            {format(price.original_amount as number)}
+            {format(price.original)}
           </span>
         )}
       </div>
       <span className="text-xs text-ui-fg-muted">
-        {price.is_calculated_price_tax_inclusive ? t("taxIncluded") : t("taxExcluded")}
+        {price.taxIncluded ? t("taxIncluded") : t("taxExcluded")}
       </span>
     </div>
   )
