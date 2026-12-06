@@ -1,0 +1,16 @@
+{
+  "prompt": {
+    "title": "Demander un devis",
+    "stepAccount": "<login>Connectez-vous</login> ou <register>créez un compte</register>",
+    "stepCart": "Ajoutez des produits à votre panier",
+    "stepRequest": "Ouvrez le panier et cliquez sur « Demander un devis »",
+    "followUp": "Nous vous répondrons par e-mail dans les meilleurs délais."
+  },
+  "confirm": {
+    "title": "Envoyer la demande de devis",
+    "body": "Vous allez demander un devis pour votre panier. Si vous confirmez, le panier sera transformé en devis.",
+    "cancel": "Annuler",
+    "submit": "Envoyer",
+    "error": "Impossible de créer la demande de devis"
+  }
+}

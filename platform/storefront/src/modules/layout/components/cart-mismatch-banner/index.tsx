@@ -3,13 +3,15 @@
 import { transferCart } from "@/lib/data/customer"
 import { ExclamationCircleSolid } from "@medusajs/icons"
 import { Button } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { B2BCart, B2BCustomer } from "@/types/global"
 
 function CartMismatchBanner(props: { customer: B2BCustomer; cart: B2BCart }) {
   const { customer, cart } = props
   const [isPending, setIsPending] = useState(false)
-  const [actionText, setActionText] = useState("Connect cart")
+  const t = useTranslations("nav")
+  const [actionText, setActionText] = useState<"connectCart" | "connecting">("connectCart")
 
   if (!customer || !!cart.customer_id) {
     return
@@ -18,11 +20,11 @@ function CartMismatchBanner(props: { customer: B2BCustomer; cart: B2BCart }) {
   const handleSubmit = async () => {
     try {
       setIsPending(true)
-      setActionText("Connecting..")
+      setActionText("connecting")
 
       await transferCart()
     } catch {
-      setActionText("Connect cart")
+      setActionText("connectCart")
       setIsPending(false)
     }
   }
@@ -32,7 +34,7 @@ function CartMismatchBanner(props: { customer: B2BCustomer; cart: B2BCart }) {
       <div className="flex flex-col small:flex-row small:gap-2 gap-1 items-center">
         <span className="flex items-center gap-1">
           <ExclamationCircleSolid className="inline" />
-          Cart is not connected to your account
+          {t("cartNotConnected")}
         </span>
 
         <span>·</span>
@@ -44,7 +46,7 @@ function CartMismatchBanner(props: { customer: B2BCustomer; cart: B2BCart }) {
           disabled={isPending}
           onClick={handleSubmit}
         >
-          {actionText}
+          {t(actionText)}
         </Button>
       </div>
     </div>

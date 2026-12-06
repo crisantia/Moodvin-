@@ -4,26 +4,29 @@ import Button from "@/modules/common/components/button"
 import Input from "@/modules/common/components/input"
 import { QueryCompany } from "@/types"
 import { Container, Text, toast } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 
 const InviteEmployeeCard = ({ company }: { company: QueryCompany }) => {
+  const t = useTranslations("account")
+
   return (
     <Container className="p-0 overflow-hidden">
       <div className="grid small:grid-cols-4 grid-cols-2 gap-4 p-4 border-b border-neutral-200">
         <div className="flex flex-col gap-y-2">
-          <Text className="font-medium text-neutral-950">Name</Text>
-          <Input name="first_name" label="First name" />
+          <Text className="font-medium text-neutral-950">{t("fields.name")}</Text>
+          <Input name="first_name" label={t("fields.firstName")} />
         </div>
         <div className="flex flex-col gap-y-2 justify-end">
-          <Input name="last_name" label="Last name" />
+          <Input name="last_name" label={t("fields.lastName")} />
         </div>
         <div className="flex flex-col col-span-2 gap-y-2">
-          <Text className="font-medium text-neutral-950">Email</Text>
-          <Input name="email" label="Enter an email" />
+          <Text className="font-medium text-neutral-950">{t("fields.email")}</Text>
+          <Input name="email" label={t("employees.enterEmail")} />
         </div>
       </div>
       <div className="flex items-center justify-end gap-2 bg-neutral-50 p-4">
-        <Button variant="primary" onClick={() => toast.info("Not implemented")}>
-          Send Invite
+        <Button variant="primary" onClick={() => toast.info(t("common.notImplemented"))}>
+          {t("employees.sendInvite")}
         </Button>
       </div>
     </Container>

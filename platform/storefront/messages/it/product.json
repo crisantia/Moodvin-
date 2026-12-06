@@ -1,0 +1,35 @@
+{
+  "from": "Da {price}",
+  "taxIncluded": "IVA inclusa",
+  "taxExcluded": "IVA esclusa",
+  "choose": "Scegli {option}",
+  "selected": "{option}: {value}",
+  "inStock": "Disponibile",
+  "lowStock": "{count, plural, one {Ultimo pezzo disponibile} other {Ultimi # pezzi disponibili}}",
+  "outOfStock": "Esaurito",
+  "unavailable": "Non disponibile in questa combinazione",
+  "quantity": "Quantità",
+  "decrease": "Diminuisci quantità",
+  "increase": "Aumenta quantità",
+  "quantityFor": "Quantità per {variant}",
+  "addToCart": "Aggiungi al carrello",
+  "adding": "Aggiunta in corso…",
+  "added": "Aggiunto al carrello",
+  "variants": "Varianti",
+  "bulkEmpty": "Imposta le quantità",
+  "bulkAdd": "{count, plural, one {Aggiungi # articolo} other {Aggiungi # articoli}} · {total}",
+  "gallery": {
+    "previous": "Immagine precedente",
+    "next": "Immagine successiva",
+    "show": "Mostra immagine {index}"
+  },
+  "tabs": {
+    "description": "Descrizione",
+    "specifications": "Specifiche",
+    "weight": "Peso",
+    "grams": "{value} g",
+    "dimensions": "Dimensioni (AxLxP)"
+  },
+  "relatedTitle": "Altri clienti hanno visto anche",
+  "left": "{count, plural, one {# disponibile} other {# disponibili}}"
+}

@@ -1,5 +1,7 @@
 "use client"
 
+import { useLocale } from "next-intl"
+import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import { indexedCurrency, priceAttribute } from "@/lib/search-client"
 import { convertToLocale } from "@/lib/util/money"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
@@ -52,6 +54,7 @@ type SearchHitProps = {
 }
 
 const SearchHit = ({ hit, currencyCode, onNavigate }: SearchHitProps) => {
+  const moneyLocale = LOCALE_TAGS[useLocale() as Locale]
   // Without a handle there's no product page to link to.
   if (!hit.handle) {
     return null
@@ -61,7 +64,7 @@ const SearchHit = ({ hit, currencyCode, onNavigate }: SearchHitProps) => {
   const onSale = pricing.on_sale
 
   const format = (value: number) =>
-    convertToLocale({ amount: value, currency_code: pricing.currency_code })
+    convertToLocale({ locale: moneyLocale, amount: value, currency_code: pricing.currency_code })
 
   return (
     <li>

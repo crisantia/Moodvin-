@@ -12,7 +12,7 @@ import { Container, Text, toast } from "@medusajs/ui"
 import { OnApproveActions, OnApproveData } from "@paypal/paypal-js"
 import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import React, { useState } from "react"
 import AdyenPaymentButton from "./adyen-payment-button"
 
@@ -37,6 +37,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
   cart,
   "data-testid": dataTestId,
 }) => {
+  const t = useTranslations("checkout.payment")
   const notReady =
     !cart ||
     !cart.shipping_address ||
@@ -100,7 +101,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         />
       )
     default:
-      return <Button disabled>Select a payment method</Button>
+      return <Button disabled>{t("select")}</Button>
   }
 }
 
@@ -111,6 +112,7 @@ const RequestApprovalButton = ({
   cart: B2BCart
   notReady: boolean
 }) => {
+  const t = useTranslations("checkout.approval")
   const [submitting, setSubmitting] = useState(false)
 
   const { requires_admin_approval, requires_sales_manager_approval } =
@@ -136,10 +138,10 @@ const RequestApprovalButton = ({
       <Container className="flex flex-col gap-y-2">
         <Text className="text-neutral-700-950 text-xs text-center">
           {requires_admin_approval && requires_sales_manager_approval
-            ? "This order requires approval by both a company admin and a sales manager."
+            ? t("requiresBoth")
             : requires_admin_approval
-            ? "This order requires approval by a company admin."
-            : "This order requires approval by a sales manager."}
+            ? t("requiresAdmin")
+            : t("requiresSalesManager")}
         </Text>
         <Button
           className="w-full h-10 rounded-full shadow-none"
@@ -147,7 +149,7 @@ const RequestApprovalButton = ({
           onClick={createApproval}
           isLoading={submitting}
         >
-          {isPendingAdminApproval ? "Approval Requested" : "Request Approval"}
+          {isPendingAdminApproval ? t("requested") : t("request")}
         </Button>
       </Container>
     </>
@@ -155,6 +157,7 @@ const RequestApprovalButton = ({
 }
 
 const GiftCardPaymentButton = ({ cart }: { cart: B2BCart }) => {
+  const t = useTranslations("checkout.payment")
   const [submitting, setSubmitting] = useState(false)
 
   const handleOrder = async () => {
@@ -168,7 +171,7 @@ const GiftCardPaymentButton = ({ cart }: { cart: B2BCart }) => {
       isLoading={submitting}
       data-testid="submit-order-button"
     >
-      Place order
+      {t("placeOrder")}
     </Button>
   )
 }
@@ -198,6 +201,7 @@ const StripePaymentButton = ({
   const stripe = useStripe()
   const elements = useElements()
   const locale = useLocale()
+  const t = useTranslations("checkout.payment")
 
   const disabled = !stripe || !elements ? true : false
 
@@ -278,7 +282,7 @@ const StripePaymentButton = ({
         isLoading={submitting}
         data-testid={dataTestId}
       >
-        Place order
+        {t("placeOrder")}
       </Button>
       <ErrorMessage
         error={errorMessage}
@@ -297,6 +301,7 @@ const PayPalPaymentButton = ({
   notReady: boolean
   "data-testid"?: string
 }) => {
+  const t = useTranslations("checkout.payment")
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -322,13 +327,13 @@ const PayPalPaymentButton = ({
       ?.authorize()
       .then((authorization) => {
         if (authorization.status !== "COMPLETED") {
-          setErrorMessage(`An error occurred, status: ${authorization.status}`)
+          setErrorMessage(t("statusError", { status: authorization.status }))
           return
         }
         onPaymentCompleted()
       })
       .catch(() => {
-        setErrorMessage(`An unknown error occurred, please try again.`)
+        setErrorMessage(t("unknownError"))
         setSubmitting(false)
       })
   }
@@ -365,6 +370,7 @@ const ManualTestPaymentButton = ({
   notReady: boolean
   cart: B2BCart
 }) => {
+  const t = useTranslations("checkout.payment")
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -394,7 +400,7 @@ const ManualTestPaymentButton = ({
         size="large"
         data-testid="submit-order-button"
       >
-        Place order
+        {t("placeOrder")}
       </Button>
       <ErrorMessage
         error={errorMessage}

@@ -1,5 +1,6 @@
 "use client"
 
+import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import { useCart } from "@/lib/context/cart-context"
 import { checkSpendingLimit } from "@/lib/util/check-spending-limit"
 import { getCheckoutStep } from "@/lib/util/get-checkout-step"
@@ -14,8 +15,11 @@ import FreeShippingPriceNudge from "@/modules/shipping/components/free-shipping-
 import { B2BCustomer } from "@/types"
 import { StoreFreeShippingPrice } from "@/types/shipping-option/http"
 import { ExclamationCircle, LockClosedSolidMini } from "@medusajs/icons"
+import { checkoutEntry } from "@/lib/checkout/access"
+import { usePublicStore } from "@/lib/stores/public-store"
 import { StoreCart } from "@medusajs/types"
 import { Drawer, Text } from "@medusajs/ui"
+import { useTranslations, useLocale } from "next-intl"
 import { usePathname } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
 
@@ -29,9 +33,11 @@ const CartDrawer = ({
   freeShippingPrices,
   ...props
 }: CartDrawerProps) => {
+  const moneyLocale = LOCALE_TAGS[useLocale() as Locale]
   const [activeTimer, setActiveTimer] = useState<NodeJS.Timeout | undefined>(
     undefined
   )
+  const t = useTranslations("cart")
   const [isOpen, setIsOpen] = useState(false)
 
   const open = () => setIsOpen(true)
@@ -105,11 +111,14 @@ const CartDrawer = ({
   }, [pathname])
 
   const checkoutStep = cart ? getCheckoutStep(cart) : undefined
-  const checkoutPath = customer
-    ? checkoutStep
-      ? `/checkout?step=${checkoutStep}`
-      : "/checkout"
-    : "/account"
+  // Privati anche come ospiti, aziende solo con login (lib/checkout/access.ts).
+  const store = usePublicStore()
+  const entry = checkoutEntry({
+    storeId: store.id,
+    loggedIn: !!customer,
+    checkoutPath: checkoutStep ? `/checkout?step=${checkoutStep}` : "/checkout",
+  })
+  const checkoutPath = entry.href
 
   return (
     <>
@@ -128,11 +137,11 @@ const CartDrawer = ({
             <ShoppingBag />
             <span className="text-sm font-normal hidden small:inline-block">
               {cart && items && items.length > 0
-                ? convertToLocale({
+                ? convertToLocale({ locale: moneyLocale,
                     amount: subtotal,
                     currency_code: cart.currency_code,
                   })
-                : "Cart"}
+                : t("button")}
             </span>
             <div className="bg-blue-500 text-white text-xs px-1.5 py-px rounded-full">
               {totalItems}
@@ -146,8 +155,8 @@ const CartDrawer = ({
           <Drawer.Header className="flex self-center">
             <Drawer.Title>
               {totalItems > 0
-                ? `You have ${totalItems} items in your cart`
-                : "Your cart is empty"}
+                ? t("items", { count: totalItems })
+                : t("empty")}
             </Drawer.Title>
           </Drawer.Header>
           {cart?.approvals && cart.approvals.length > 0 && (
@@ -177,9 +186,9 @@ const CartDrawer = ({
                     />
                   )}
                   <div className="flex justify-between">
-                    <Text>Subtotal</Text>
+                    <Text>{t("subtotal")}</Text>
                     <Text>
-                      {convertToLocale({
+                      {convertToLocale({ locale: moneyLocale,
                         amount: subtotal,
                         currency_code: cart?.currency_code,
                       })}
@@ -192,7 +201,7 @@ const CartDrawer = ({
                         className="w-full"
                         size="large"
                       >
-                        View Cart
+                        {t("view")}
                       </Button>
                     </LocalizedClientLink>
                     <LocalizedClientLink href={checkoutPath}>
@@ -202,19 +211,18 @@ const CartDrawer = ({
                         disabled={totalItems === 0 || spendLimitExceeded}
                       >
                         <LockClosedSolidMini />
-                        {customer
-                          ? spendLimitExceeded
-                            ? "Spending Limit Exceeded"
-                            : "Secure Checkout"
-                          : "Log in to checkout"}
+                        {entry.needsLogin
+                          ? t("loginToCheckout")
+                          : spendLimitExceeded
+                            ? t("spendingLimit.exceeded")
+                            : t("checkout")}
                       </Button>
                     </LocalizedClientLink>
                     {spendLimitExceeded && (
                       <div className="flex items-center gap-x-2 bg-neutral-100 p-3 rounded-md shadow-borders-base">
                         <ExclamationCircle className="text-orange-500 w-fit overflow-visible" />
                         <p className="text-neutral-950 text-xs">
-                          This order exceeds your spending limit. Please contact
-                          your manager for approval.
+                          {t("spendingLimit.note")}
                         </p>
                       </div>
                     )}

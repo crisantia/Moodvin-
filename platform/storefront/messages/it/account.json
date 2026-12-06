@@ -1,0 +1,238 @@
+{
+  "common": {
+    "edit": "Modifica",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "saveChanges": "Salva modifiche",
+    "remove": "Rimuovi",
+    "yes": "Sì",
+    "no": "No",
+    "back": "Indietro",
+    "details": "Dettagli",
+    "continueShopping": "Continua lo shopping",
+    "nothingHere": "Ancora niente qui",
+    "noRequests": "Nessuna richiesta",
+    "loading": "Caricamento…",
+    "notImplemented": "Funzione non ancora disponibile",
+    "items": "{count, plural, one {# articolo} other {# articoli}}",
+    "bannerAlt": "Immagine decorativa dell'area cliente"
+  },
+  "fields": {
+    "email": "Email",
+    "emailTitle": "Inserisci un indirizzo email valido.",
+    "password": "Password",
+    "name": "Nome",
+    "firstName": "Nome",
+    "lastName": "Cognome",
+    "phone": "Telefono",
+    "company": "Azienda",
+    "address": "Indirizzo",
+    "address2": "Interno, scala, ecc.",
+    "postalCode": "CAP",
+    "city": "Città",
+    "province": "Provincia / Stato",
+    "state": "Provincia",
+    "zip": "CAP",
+    "country": "Paese",
+    "currency": "Valuta",
+    "companyName": "Nome azienda"
+  },
+  "nav": {
+    "account": "Account",
+    "hello": "Ciao {name}",
+    "overview": "Panoramica",
+    "profile": "Profilo",
+    "company": "Azienda",
+    "addresses": "Indirizzi",
+    "orders": "Ordini",
+    "approvals": "Approvazioni",
+    "quotes": "Preventivi",
+    "logout": "Esci",
+    "login": "Accedi"
+  },
+  "meta": {
+    "login": {
+      "title": "Accedi",
+      "description": "Accedi al tuo account Zampilo."
+    },
+    "overview": {
+      "title": "Il mio account",
+      "description": "Panoramica delle attività del tuo account."
+    },
+    "addresses": {
+      "title": "Indirizzi",
+      "description": "Visualizza e gestisci i tuoi indirizzi."
+    },
+    "profile": {
+      "title": "Profilo",
+      "description": "Visualizza e modifica il tuo profilo Zampilo."
+    },
+    "approvals": {
+      "title": "Approvazioni",
+      "description": "Panoramica delle approvazioni in attesa."
+    },
+    "orders": {
+      "title": "Ordini",
+      "description": "Panoramica dei tuoi ordini precedenti."
+    },
+    "order": {
+      "title": "Ordine #{id}",
+      "description": "Visualizza il tuo ordine"
+    },
+    "quotes": {
+      "title": "Preventivi",
+      "description": "I tuoi preventivi e le relative trattative."
+    },
+    "company": {
+      "title": "Azienda",
+      "description": "Dati aziendali, approvazioni e dipendenti."
+    }
+  },
+  "login": {
+    "headingLine1": "Accedi per un checkout",
+    "headingLine2": "più veloce.",
+    "rememberMe": "Ricordami",
+    "submit": "Accedi",
+    "register": "Registrati"
+  },
+  "register": {
+    "headingLine1": "Crea il tuo",
+    "headingLine2": "account aziendale.",
+    "companyAddress": "Indirizzo aziendale",
+    "companyCity": "Città",
+    "companyState": "Provincia",
+    "companyZip": "CAP",
+    "selectCountry": "Seleziona un paese",
+    "selectCurrency": "Seleziona una valuta",
+    "terms": "Accetto i termini e le condizioni.",
+    "submit": "Registrati",
+    "alreadyMember": "Hai già un account?",
+    "login": "Accedi"
+  },
+  "overview": {
+    "signedInAs": "Accesso effettuato come:",
+    "profile": "Profilo",
+    "completed": "completato",
+    "addresses": "Indirizzi",
+    "saved": "salvati",
+    "recentOrders": "Ordini recenti",
+    "noRecentOrders": "Nessun ordine recente",
+    "previouslyPurchased": "Articoli acquistati in precedenza",
+    "noPreviouslyPurchased": "Nessun articolo acquistato in precedenza",
+    "buyAgain": "Acquista di nuovo"
+  },
+  "orders": {
+    "title": "Ordini",
+    "pendingApprovals": "Approvazioni in attesa",
+    "completed": "Ordini completati",
+    "empty": "Non hai ancora effettuato ordini: è il momento giusto per iniziare!"
+  },
+  "approvals": {
+    "title": "Approvazioni",
+    "pending": "In attesa",
+    "approved": "Approvate",
+    "rejected": "Rifiutate",
+    "empty": "Non hai ancora richieste di approvazione.",
+    "orderCompletedAt": "Ordine completato il {date}",
+    "approvedAt": "Approvato il {date}",
+    "rejectedAt": "Rifiutato il {date}",
+    "reject": "Rifiuta",
+    "approve": "Approva",
+    "awaitingExternal": "In attesa di approvazione esterna",
+    "placeOrder": "Completa l'ordine",
+    "confirmApproveTitle": "Vuoi davvero approvare questo carrello?",
+    "confirmRejectTitle": "Vuoi davvero rifiutare questo carrello?",
+    "irreversible": "L'operazione non può essere annullata."
+  },
+  "addresses": {
+    "title": "Indirizzi di spedizione",
+    "description": "Visualizza e aggiorna i tuoi indirizzi di spedizione: puoi aggiungerne quanti vuoi. Gli indirizzi salvati saranno disponibili al checkout.",
+    "new": "Nuovo indirizzo",
+    "addTitle": "Aggiungi indirizzo",
+    "editTitle": "Modifica indirizzo"
+  },
+  "profile": {
+    "details": "Dati personali",
+    "security": "Sicurezza",
+    "updated": "Profilo aggiornato",
+    "updateError": "Errore durante l'aggiornamento del profilo"
+  },
+  "company": {
+    "details": "Dati aziendali",
+    "approvalSettings": "Impostazioni di approvazione",
+    "employees": "Dipendenti",
+    "inviteEmployees": "Invita dipendenti",
+    "resetFrequency": "Frequenza di azzeramento del limite di spesa",
+    "frequency": {
+      "never": "Mai",
+      "daily": "Giornaliera",
+      "weekly": "Settimanale",
+      "monthly": "Mensile",
+      "yearly": "Annuale"
+    },
+    "updated": "Azienda aggiornata",
+    "updateError": "Errore durante l'aggiornamento dell'azienda",
+    "requiresAdmin": "Richiede l'approvazione di un amministratore",
+    "requiresAdminHint": "Stabilisce se gli ordini devono essere approvati da un amministratore prima dell'elaborazione. Se attiva, gli ordini restano in sospeso finché un amministratore non li approva.",
+    "requiresSalesManager": "Richiede l'approvazione del responsabile commerciale",
+    "requiresSalesManagerHint": "Stabilisce se gli ordini devono essere approvati dal responsabile commerciale prima dell'elaborazione. Se attiva, gli ordini restano in sospeso finché il responsabile non li approva.",
+    "approvalUpdateError": "Errore durante l'aggiornamento delle impostazioni di approvazione"
+  },
+  "employees": {
+    "you": "(tu)",
+    "admin": "Amministratore",
+    "employee": "Dipendente",
+    "noLimit": "Nessun limite",
+    "spent": "{amount} / {limit} spesi",
+    "spendingLimit": "Limite di spesa",
+    "permissions": "Permessi",
+    "removeTitle": "Rimuovi dipendente",
+    "removeConfirm": "Vuoi davvero rimuovere <strong>{email}</strong> dal tuo team? Non potrà più acquistare per conto della tua azienda.",
+    "deleted": "Dipendente rimosso",
+    "deleteError": "Errore durante la rimozione del dipendente",
+    "updated": "Dipendente aggiornato",
+    "updateError": "Errore durante l'aggiornamento del dipendente",
+    "enterEmail": "Inserisci un'email",
+    "sendInvite": "Invia invito"
+  },
+  "quotes": {
+    "title": "Preventivi",
+    "empty": "Non hai ancora preventivi",
+    "seeDetails": "Vedi dettagli",
+    "status": {
+      "accepted": "Accettato",
+      "customer_rejected": "Rifiutato dal cliente",
+      "merchant_rejected": "Rifiutato dal venditore",
+      "pending_merchant": "In attesa del venditore",
+      "pending_customer": "In attesa del cliente"
+    },
+    "acceptedBanner": "Preventivo accettato dal cliente. L'ordine è pronto per l'elaborazione.",
+    "viewOrder": "Vedi ordine",
+    "currentTotal": "Totale attuale",
+    "newTotal": "Nuovo totale",
+    "rejectTitle": "Rifiutare il preventivo?",
+    "rejectDescription": "Vuoi davvero rifiutare il preventivo? L'operazione è irreversibile.",
+    "reject": "Rifiuta preventivo",
+    "acceptTitle": "Accettare il preventivo?",
+    "acceptDescription": "Vuoi davvero accettare il preventivo? L'operazione è irreversibile.",
+    "accept": "Accetta preventivo",
+    "quoteId": "ID preventivo:",
+    "customer": "Cliente",
+    "spendLimit": "Limite di spesa",
+    "company": "Azienda",
+    "messages": "Messaggi",
+    "pickItem": "Scegli un articolo del preventivo",
+    "pickItemHint": "Seleziona l'articolo a cui si riferisce il messaggio",
+    "selectItem": "Seleziona articolo",
+    "send": "Invia",
+    "badge": {
+      "new": "Nuovo",
+      "removed": "Rimosso",
+      "modified": "Modificato"
+    }
+  },
+  "info": {
+    "updated": "{label} aggiornato correttamente",
+    "error": "Si è verificato un errore, riprova"
+  }
+}

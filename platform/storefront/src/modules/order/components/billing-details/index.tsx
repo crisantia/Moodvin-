@@ -1,16 +1,18 @@
 import { HttpTypes } from "@medusajs/types"
 import { Heading, Text } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 
 type BillingDetailsProps = {
   order: HttpTypes.StoreOrder
 }
 
 const BillingDetails = ({ order }: BillingDetailsProps) => {
+  const t = useTranslations("order")
   return (
     !!order.billing_address && (
       <>
         <Heading level="h3" className="mb-2">
-          Billing Address
+          {t("billingAddress")}
         </Heading>
 
         {!!order.billing_address && (

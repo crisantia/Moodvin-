@@ -1,6 +1,7 @@
 import { updateLineItem } from "@/lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
 import { Input, clx } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 import { useState, useRef, useEffect } from "react"
 
 const AddNoteButton = ({
@@ -10,6 +11,7 @@ const AddNoteButton = ({
   item: HttpTypes.StoreCartLineItem
   disabled?: boolean
 }) => {
+  const t = useTranslations("cart.note")
   const [isOpen, setIsOpen] = useState(false)
   const [note, setNote] = useState((item.metadata?.note as string) || "")
   const inputRef = useRef<HTMLInputElement>(null)
@@ -57,7 +59,7 @@ const AddNoteButton = ({
           onClick={() => setIsOpen(true)}
           disabled={disabled}
         >
-          Add note
+          {t("add")}
         </button>
       )}
       {note?.length > 0 && (
@@ -67,7 +69,7 @@ const AddNoteButton = ({
             isOpen ? "opacity-0 pointer-events-none" : "opacity-100"
           )}
         >
-          <span className="text-neutral-950">Note:&nbsp;</span>
+          <span className="text-neutral-950">{t("label")}&nbsp;</span>
           <span
             className="text-neutral-600 italic cursor-pointer hover:text-neutral-950 hover:underline"
             onClick={() => setIsOpen(true)}
@@ -77,6 +79,7 @@ const AddNoteButton = ({
           <button
             className="text-neutral-600 text-xs ml-2 hover:text-ui-fg-interactive-hover"
             onClick={deleteNote}
+            aria-label={t("remove")}
           >
             x
           </button>
@@ -89,7 +92,7 @@ const AddNoteButton = ({
             : "opacity-0 pointer-events-none"
         }`}
       >
-        <span className="text-neutral-950">Note:&nbsp;</span>
+        <span className="text-neutral-950">{t("label")}&nbsp;</span>
 
         <Input
           ref={inputRef}

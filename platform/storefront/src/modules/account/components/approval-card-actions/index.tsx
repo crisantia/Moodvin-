@@ -12,7 +12,7 @@ import {
   XMarkMini,
 } from "@medusajs/icons"
 import { usePrompt } from "@medusajs/ui"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
@@ -25,6 +25,7 @@ const ApprovalCardActions = ({
   const [rejecting, setRejecting] = useState(false)
   const [isRedirecting, setIsRedirecting] = useState(false)
   const locale = useLocale()
+  const t = useTranslations("account")
   const router = useRouter()
 
   const dialog = usePrompt()
@@ -43,8 +44,8 @@ const ApprovalCardActions = ({
     if (!pendingAdminApproval) return
 
     const confirmed = await dialog({
-      title: "Are you sure you want to approve this cart?",
-      description: "This action cannot be undone.",
+      title: t("approvals.confirmApproveTitle"),
+      description: t("approvals.irreversible"),
     })
 
     if (!confirmed) return
@@ -58,8 +59,8 @@ const ApprovalCardActions = ({
     if (!pendingAdminApproval) return
 
     const confirmed = await dialog({
-      title: "Are you sure you want to reject this cart?",
-      description: "This action cannot be undone.",
+      title: t("approvals.confirmRejectTitle"),
+      description: t("approvals.irreversible"),
     })
 
     if (!confirmed) return
@@ -90,7 +91,7 @@ const ApprovalCardActions = ({
             isLoading={rejecting}
           >
             <XMarkMini className="inline-block" />
-            Reject
+            {t("approvals.reject")}
           </Button>
           <Button
             size="small"
@@ -101,7 +102,7 @@ const ApprovalCardActions = ({
             isLoading={approving}
           >
             <CheckMini className="inline-block" />
-            Approve
+            {t("approvals.approve")}
           </Button>
         </>
       ) : cartWithApprovals.approval_status?.status ===
@@ -110,7 +111,7 @@ const ApprovalCardActions = ({
           {"·"}
           <Button variant="primary" disabled>
             <LockClosedSolidMini className="inline-block" />
-            Awaiting External Approval
+            {t("approvals.awaitingExternal")}
           </Button>
         </>
       ) : cartWithApprovals.approval_status?.status ===
@@ -128,7 +129,7 @@ const ApprovalCardActions = ({
               <LocalizedClientLink
                 href={`/checkout?cart_id=${cartWithApprovals.id}&step=payment`}
               >
-                Place Order
+                {t("approvals.placeOrder")}
                 <ArrowRightMini className="inline-block" />
               </LocalizedClientLink>
             </Button>

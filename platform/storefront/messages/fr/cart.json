@@ -1,0 +1,67 @@
+{
+  "button": "Panier",
+  "items": "{count, plural, one {Vous avez # article dans votre panier} other {Vous avez # articles dans votre panier}}",
+  "empty": "Votre panier est vide",
+  "subtotal": "Sous-total",
+  "view": "Voir le panier",
+  "checkout": "Paiement sécurisé",
+  "loginToCheckout": "Connectez-vous pour payer",
+  "promotionsApplied": "Promotions appliquées :",
+  "totalItems": "Total : {count, plural, one {# article} other {# articles}}",
+  "meta": {
+    "title": "Panier",
+    "description": "Consultez votre panier"
+  },
+  "note": {
+    "add": "Ajouter une note",
+    "label": "Note :",
+    "remove": "Supprimer la note"
+  },
+  "approval": {
+    "locked": "Ce panier est bloqué en attente d'approbation.",
+    "rejected": "Ce panier a été refusé. Vous pouvez redemander une approbation depuis la <link>page de paiement</link>.",
+    "approved": "Ce panier a été approuvé et peut maintenant être finalisé."
+  },
+  "spendingLimit": {
+    "exceeded": "Plafond de dépenses dépassé",
+    "note": "Cette commande dépasse votre plafond de dépenses. Contactez votre responsable pour obtenir son approbation."
+  },
+  "csv": {
+    "export": "Exporter le panier (.csv)",
+    "fileType": "Fichier CSV"
+  },
+  "totals": {
+    "subtotalExcl": "Sous-total (hors livraison et taxes)",
+    "discount": "Remise",
+    "shipping": "Livraison",
+    "taxes": "Taxes",
+    "giftCard": "Carte cadeau",
+    "total": "Total",
+    "subtotal": "Sous-total",
+    "subtotalNet": "Sous-total (HT)",
+    "vat": "TVA",
+    "vatIncluded": "dont TVA"
+  },
+  "emptyPage": {
+    "title": "Panier",
+    "text": "Votre panier est vide. Remédions-y : utilisez le lien ci-dessous pour découvrir nos produits.",
+    "explore": "Découvrir les produits"
+  },
+  "item": {
+    "brand": "MARQUE",
+    "decrease": "Diminuer la quantité",
+    "increase": "Augmenter la quantité",
+    "quantity": "Quantité"
+  },
+  "signIn": {
+    "title": "Connectez-vous pour<br></br>payer plus vite.",
+    "register": "S'inscrire",
+    "login": "Se connecter",
+    "bannerAlt": "Arrière-plan de la bannière de connexion"
+  },
+  "summary": {
+    "checkout": "Passer au paiement",
+    "requestQuote": "Demander un devis",
+    "emptyCart": "Vider le panier"
+  }
+}

@@ -6,13 +6,17 @@ import CartButton from "@/modules/cart/components/cart-button"
 import FilePlus from "@/modules/common/icons/file-plus"
 import { RequestQuoteConfirmation } from "@/modules/quotes/components/request-quote-confirmation"
 import { RequestQuotePrompt } from "@/modules/quotes/components/request-quote-prompt"
+import { useTranslations } from "next-intl"
 
-const QuoteButton = () => (
+const QuoteButton = () => {
+  const t = useTranslations("nav")
+  return (
   <button className="flex gap-1.5 items-center rounded-2xl bg-none shadow-none border-none hover:bg-neutral-100 px-2 py-1">
     <FilePlus />
-    <span className="hidden small:inline-block">Quote</span>
+    <span className="hidden small:inline-block">{t("quote")}</span>
   </button>
-)
+  )
+}
 
 export default function NavSessionActions() {
   const { customer, cart } = useSession()

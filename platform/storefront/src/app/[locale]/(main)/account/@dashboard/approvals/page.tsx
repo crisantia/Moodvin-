@@ -3,11 +3,15 @@ import PendingApprovalRequestsAdminList from "@/modules/account/components/appro
 import RejectedApprovalRequestsAdminList from "@/modules/account/components/approval-requests-admin-list/rejected-list"
 import { Heading } from "@medusajs/ui"
 import { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { Suspense } from "react"
 
-export const metadata: Metadata = {
-  title: "Approvals",
-  description: "Overview of your pending approvals.",
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account")
+  return {
+    title: t("meta.approvals.title"),
+    description: t("meta.approvals.description"),
+  }
 }
 
 export default async function Approvals({
@@ -16,29 +20,31 @@ export default async function Approvals({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
   const urlSearchParams = await searchParams
+  const t = await getTranslations("account")
+  const loading = <div>{t("common.loading")}</div>
 
   return (
     <div className="w-full flex flex-col gap-y-4">
-      <Heading>Approvals</Heading>
+      <Heading>{t("approvals.title")}</Heading>
 
       <Heading level="h2" className="text-neutral-700">
-        Pending
+        {t("approvals.pending")}
       </Heading>
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={loading}>
         <PendingApprovalRequestsAdminList searchParams={urlSearchParams} />
       </Suspense>
 
       <Heading level="h2" className="text-neutral-700">
-        Approved
+        {t("approvals.approved")}
       </Heading>
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={loading}>
         <ApprovedApprovalRequestsAdminList searchParams={urlSearchParams} />
       </Suspense>
 
       <Heading level="h2" className="text-neutral-700">
-        Rejected
+        {t("approvals.rejected")}
       </Heading>
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={loading}>
         <RejectedApprovalRequestsAdminList searchParams={urlSearchParams} />
       </Suspense>
     </div>

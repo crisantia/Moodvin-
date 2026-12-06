@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "title": "Tienda",
+    "description": "Descubre todos nuestros productos.",
+    "categoryDescription": "Productos de la categoría {name}.",
+    "collectionDescription": "Colección {name}."
+  },
+  "search": {
+    "title": "Buscar",
+    "resultsFor": "Resultados para \"{query}\"",
+    "count": "{count, plural, =0 {No se encontraron productos} one {# producto encontrado} other {# productos encontrados}}",
+    "noResults": "Ningún producto coincide con tu búsqueda. Prueba con otra palabra."
+  },
+  "breadcrumb": {
+    "products": "Productos",
+    "all": "Todos los productos"
+  },
+  "filters": {
+    "label": "Filtros:",
+    "clearAll": "Borrar todo",
+    "clear": "Borrar",
+    "options": "Opciones",
+    "noOptions": "No hay opciones para los resultados actuales.",
+    "categories": "Categorías",
+    "labels": "Etiquetas",
+    "offers": "Ofertas",
+    "onSale": "En oferta",
+    "price": "Precio",
+    "reset": "Restablecer",
+    "noPriceRange": "No hay rango de precios para los resultados actuales.",
+    "minPrice": "Precio mínimo",
+    "maxPrice": "Precio máximo",
+    "priceRange": "Precio {min} - {max}",
+    "priceUpTo": "Precio hasta {max}",
+    "priceFrom": "Precio desde {min}",
+    "noValues": "No hay valores para los resultados actuales.",
+    "showMore": "Mostrar más",
+    "showLess": "Mostrar menos",
+    "noResults": "Ningún producto coincide con estos filtros.",
+    "loadError": "No se pudieron cargar los productos",
+    "productCount": "{count, plural, one {# producto} other {# productos}}"
+  },
+  "sort": {
+    "label": "Ordenar por:",
+    "title": "Ordenar por",
+    "relevance": "Relevancia",
+    "newest": "Novedades",
+    "priceAsc": "Precio: de menor a mayor",
+    "priceDesc": "Precio: de mayor a menor"
+  },
+  "searchIn": {
+    "list": "Buscar en {name}",
+    "products": "Buscar productos",
+    "disabled": "Instala un proveedor de búsqueda para activar la búsqueda de productos"
+  },
+  "noProducts": "No se encontraron productos en esta categoría.",
+  "backToAll": "Volver a todos los productos"
+}

@@ -1,0 +1,67 @@
+{
+  "button": "Carrello",
+  "items": "{count, plural, one {Hai # articolo nel carrello} other {Hai # articoli nel carrello}}",
+  "empty": "Il carrello è vuoto",
+  "subtotal": "Subtotale",
+  "view": "Vai al carrello",
+  "checkout": "Pagamento sicuro",
+  "loginToCheckout": "Accedi per il pagamento",
+  "promotionsApplied": "Promozioni applicate:",
+  "totalItems": "Totale: {count, plural, one {# articolo} other {# articoli}}",
+  "meta": {
+    "title": "Carrello",
+    "description": "Visualizza il tuo carrello"
+  },
+  "note": {
+    "add": "Aggiungi nota",
+    "label": "Nota:",
+    "remove": "Rimuovi nota"
+  },
+  "approval": {
+    "locked": "Questo carrello è bloccato in attesa di approvazione.",
+    "rejected": "Questo carrello è stato rifiutato. Puoi richiedere di nuovo l'approvazione dalla <link>pagina di pagamento</link>.",
+    "approved": "Questo carrello è stato approvato e ora può essere completato."
+  },
+  "spendingLimit": {
+    "exceeded": "Limite di spesa superato",
+    "note": "Questo ordine supera il tuo limite di spesa. Contatta il tuo responsabile per l'approvazione."
+  },
+  "csv": {
+    "export": "Esporta carrello (.csv)",
+    "fileType": "File CSV"
+  },
+  "totals": {
+    "subtotalExcl": "Subtotale (spedizione e tasse escluse)",
+    "discount": "Sconto",
+    "shipping": "Spedizione",
+    "taxes": "Tasse",
+    "giftCard": "Carta regalo",
+    "total": "Totale",
+    "subtotal": "Subtotale",
+    "subtotalNet": "Subtotale (IVA esclusa)",
+    "vat": "IVA",
+    "vatIncluded": "di cui IVA"
+  },
+  "emptyPage": {
+    "title": "Carrello",
+    "text": "Il tuo carrello è vuoto. Rimediamo: usa il link qui sotto per iniziare a scoprire i nostri prodotti.",
+    "explore": "Scopri i prodotti"
+  },
+  "item": {
+    "brand": "MARCA",
+    "decrease": "Diminuisci quantità",
+    "increase": "Aumenta quantità",
+    "quantity": "Quantità"
+  },
+  "signIn": {
+    "title": "Accedi per un<br></br>pagamento più rapido.",
+    "register": "Registrati",
+    "login": "Accedi",
+    "bannerAlt": "Sfondo del banner di accesso"
+  },
+  "summary": {
+    "checkout": "Procedi al pagamento",
+    "requestQuote": "Richiedi preventivo",
+    "emptyCart": "Svuota carrello"
+  }
+}

@@ -8,6 +8,8 @@ import {
   stockStatus,
   variantValue,
 } from "@/lib/products/variant-selection"
+import { displayPrice, taxModeForStore } from "@/lib/products/tax-display"
+import { usePublicStore } from "@/lib/stores/public-store"
 import { MAX_QUANTITY } from "@/lib/ucp/ucp"
 import { convertToLocale } from "@/lib/util/money"
 import ShoppingBag from "@/modules/common/icons/shopping-bag"
@@ -47,10 +49,13 @@ export default function ProductVariantsTable({ product, region }: Props) {
 
   const chosen = variants.filter((v) => (quantities[v.id] ?? 0) > 0)
   const totalQuantity = chosen.reduce((sum, v) => sum + quantities[v.id], 0)
+  // B2B: importi IVA esclusa (lib/products/tax-display.ts), come il prezzo in alto.
+  const mode = taxModeForStore(usePublicStore().id)
+  const unitPrice = (v: HttpTypes.StoreProductVariant) => displayPrice(v.calculated_price, mode)?.amount
   const currency = variants.find((v) => v.calculated_price?.currency_code)?.calculated_price?.currency_code ?? ""
   const format = (amount: number) => convertToLocale({ amount, currency_code: currency, locale: LOCALE_TAGS[locale] })
   const totalAmount = chosen.reduce(
-    (sum, v) => sum + (v.calculated_price?.calculated_amount ?? 0) * quantities[v.id],
+    (sum, v) => sum + (unitPrice(v) ?? 0) * quantities[v.id],
     0
   )
 
@@ -101,7 +106,7 @@ export default function ProductVariantsTable({ product, region }: Props) {
           const status = stockStatus(variant)
           const max = maxQuantity(variant, MAX_QUANTITY)
           const quantity = quantities[variant.id] ?? 0
-          const price = variant.calculated_price?.calculated_amount
+          const price = unitPrice(variant)
           const label = describe(variant)
           return (
             <li

@@ -1,0 +1,67 @@
+{
+  "button": "Warenkorb",
+  "items": "{count, plural, one {# Artikel im Warenkorb} other {# Artikel im Warenkorb}}",
+  "empty": "Ihr Warenkorb ist leer",
+  "subtotal": "Zwischensumme",
+  "view": "Zum Warenkorb",
+  "checkout": "Sicher bezahlen",
+  "loginToCheckout": "Zum Bezahlen anmelden",
+  "promotionsApplied": "Angewendete Aktionen:",
+  "totalItems": "Gesamt: {count, plural, one {# Artikel} other {# Artikel}}",
+  "meta": {
+    "title": "Warenkorb",
+    "description": "Deinen Warenkorb ansehen"
+  },
+  "note": {
+    "add": "Notiz hinzufügen",
+    "label": "Notiz:",
+    "remove": "Notiz entfernen"
+  },
+  "approval": {
+    "locked": "Dieser Warenkorb ist bis zur Genehmigung gesperrt.",
+    "rejected": "Dieser Warenkorb wurde abgelehnt. Du kannst die Genehmigung auf der <link>Kassenseite</link> erneut anfordern.",
+    "approved": "Dieser Warenkorb wurde genehmigt und kann jetzt abgeschlossen werden."
+  },
+  "spendingLimit": {
+    "exceeded": "Ausgabelimit überschritten",
+    "note": "Diese Bestellung überschreitet dein Ausgabelimit. Bitte wende dich zur Genehmigung an deine Führungskraft."
+  },
+  "csv": {
+    "export": "Warenkorb exportieren (.csv)",
+    "fileType": "CSV-Datei"
+  },
+  "totals": {
+    "subtotalExcl": "Zwischensumme (ohne Versand und Steuern)",
+    "discount": "Rabatt",
+    "shipping": "Versand",
+    "taxes": "Steuern",
+    "giftCard": "Geschenkkarte",
+    "total": "Gesamt",
+    "subtotal": "Zwischensumme",
+    "subtotalNet": "Zwischensumme (netto)",
+    "vat": "MwSt.",
+    "vatIncluded": "inkl. MwSt."
+  },
+  "emptyPage": {
+    "title": "Warenkorb",
+    "text": "Dein Warenkorb ist leer. Das ändern wir: Über den Link unten entdeckst du unsere Produkte.",
+    "explore": "Produkte entdecken"
+  },
+  "item": {
+    "brand": "MARKE",
+    "decrease": "Menge verringern",
+    "increase": "Menge erhöhen",
+    "quantity": "Menge"
+  },
+  "signIn": {
+    "title": "Melde dich an für<br></br>einen schnelleren Checkout.",
+    "register": "Registrieren",
+    "login": "Anmelden",
+    "bannerAlt": "Hintergrund des Anmeldebanners"
+  },
+  "summary": {
+    "checkout": "Zur Kasse",
+    "requestQuote": "Angebot anfordern",
+    "emptyCart": "Warenkorb leeren"
+  }
+}

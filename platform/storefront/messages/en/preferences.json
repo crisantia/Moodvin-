@@ -1,0 +1,12 @@
+{
+  "button": "Country, language and currency",
+  "title": "Country and language",
+  "shipTo": "Ship to",
+  "language": "Language",
+  "currency": "Currency",
+  "currencyHint": "The currency depends on the shipping country.",
+  "save": "Save",
+  "saving": "Updating…",
+  "close": "Close",
+  "shipToLabel": "Ship to:"
+}

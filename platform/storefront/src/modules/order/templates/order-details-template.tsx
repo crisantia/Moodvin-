@@ -1,4 +1,5 @@
 import { ArrowUturnLeft } from "@medusajs/icons"
+import { useTranslations } from "next-intl"
 import React from "react"
 
 import { HttpTypes } from "@medusajs/types"
@@ -18,6 +19,8 @@ type OrderDetailsTemplateProps = {
 const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
   order,
 }) => {
+  const t = useTranslations("order")
+
   return (
     <div className="flex flex-col justify-center gap-y-2">
       <div className="flex gap-2 justify-between items-center mb-2">
@@ -27,7 +30,7 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
           data-testid="back-to-overview-button"
         >
           <Button variant="secondary">
-            <ArrowUturnLeft /> Back
+            <ArrowUturnLeft /> {t("back")}
           </Button>
         </LocalizedClientLink>
       </div>

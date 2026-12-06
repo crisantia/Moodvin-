@@ -1,0 +1,238 @@
+{
+  "common": {
+    "edit": "Bearbeiten",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saveChanges": "Änderungen speichern",
+    "remove": "Entfernen",
+    "yes": "Ja",
+    "no": "Nein",
+    "back": "Zurück",
+    "details": "Details",
+    "continueShopping": "Weiter einkaufen",
+    "nothingHere": "Hier gibt es noch nichts",
+    "noRequests": "Keine Anfragen",
+    "loading": "Wird geladen…",
+    "notImplemented": "Noch nicht verfügbar",
+    "items": "{count, plural, one {# Artikel} other {# Artikel}}",
+    "bannerAlt": "Banner des Kundenbereichs"
+  },
+  "fields": {
+    "email": "E-Mail",
+    "emailTitle": "Gib eine gültige E-Mail-Adresse ein.",
+    "password": "Passwort",
+    "name": "Name",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "phone": "Telefon",
+    "company": "Firma",
+    "address": "Adresse",
+    "address2": "Wohnung, Stockwerk usw.",
+    "postalCode": "Postleitzahl",
+    "city": "Stadt",
+    "province": "Bundesland / Region",
+    "state": "Bundesland",
+    "zip": "PLZ",
+    "country": "Land",
+    "currency": "Währung",
+    "companyName": "Firmenname"
+  },
+  "nav": {
+    "account": "Konto",
+    "hello": "Hallo {name}",
+    "overview": "Übersicht",
+    "profile": "Profil",
+    "company": "Firma",
+    "addresses": "Adressen",
+    "orders": "Bestellungen",
+    "approvals": "Freigaben",
+    "quotes": "Angebote",
+    "logout": "Abmelden",
+    "login": "Anmelden"
+  },
+  "meta": {
+    "login": {
+      "title": "Anmelden",
+      "description": "Melde dich bei deinem Zampilo-Konto an."
+    },
+    "overview": {
+      "title": "Mein Konto",
+      "description": "Übersicht über die Aktivitäten in deinem Konto."
+    },
+    "addresses": {
+      "title": "Adressen",
+      "description": "Deine Adressen ansehen und verwalten."
+    },
+    "profile": {
+      "title": "Profil",
+      "description": "Dein Zampilo-Profil ansehen und bearbeiten."
+    },
+    "approvals": {
+      "title": "Freigaben",
+      "description": "Übersicht über ausstehende Freigaben."
+    },
+    "orders": {
+      "title": "Bestellungen",
+      "description": "Übersicht über deine bisherigen Bestellungen."
+    },
+    "order": {
+      "title": "Bestellung #{id}",
+      "description": "Deine Bestellung ansehen"
+    },
+    "quotes": {
+      "title": "Angebote",
+      "description": "Deine Angebote und Verhandlungen."
+    },
+    "company": {
+      "title": "Firma",
+      "description": "Firmendaten, Freigaben und Mitarbeitende."
+    }
+  },
+  "login": {
+    "headingLine1": "Melde dich an für einen",
+    "headingLine2": "schnelleren Checkout.",
+    "rememberMe": "Angemeldet bleiben",
+    "submit": "Anmelden",
+    "register": "Registrieren"
+  },
+  "register": {
+    "headingLine1": "Erstelle dein",
+    "headingLine2": "Firmenkonto.",
+    "companyAddress": "Firmenadresse",
+    "companyCity": "Stadt",
+    "companyState": "Bundesland",
+    "companyZip": "PLZ",
+    "selectCountry": "Land auswählen",
+    "selectCurrency": "Währung auswählen",
+    "terms": "Ich akzeptiere die Allgemeinen Geschäftsbedingungen.",
+    "submit": "Registrieren",
+    "alreadyMember": "Schon registriert?",
+    "login": "Anmelden"
+  },
+  "overview": {
+    "signedInAs": "Angemeldet als:",
+    "profile": "Profil",
+    "completed": "vollständig",
+    "addresses": "Adressen",
+    "saved": "gespeichert",
+    "recentOrders": "Letzte Bestellungen",
+    "noRecentOrders": "Keine aktuellen Bestellungen",
+    "previouslyPurchased": "Bereits gekaufte Artikel",
+    "noPreviouslyPurchased": "Noch keine gekauften Artikel",
+    "buyAgain": "Erneut kaufen"
+  },
+  "orders": {
+    "title": "Bestellungen",
+    "pendingApprovals": "Ausstehende Freigaben",
+    "completed": "Abgeschlossene Bestellungen",
+    "empty": "Du hast noch keine Bestellungen. Zeit, das zu ändern!"
+  },
+  "approvals": {
+    "title": "Freigaben",
+    "pending": "Ausstehend",
+    "approved": "Freigegeben",
+    "rejected": "Abgelehnt",
+    "empty": "Du hast noch keine Freigabeanfragen.",
+    "orderCompletedAt": "Bestellung abgeschlossen am {date}",
+    "approvedAt": "Freigegeben am {date}",
+    "rejectedAt": "Abgelehnt am {date}",
+    "reject": "Ablehnen",
+    "approve": "Freigeben",
+    "awaitingExternal": "Wartet auf externe Freigabe",
+    "placeOrder": "Bestellung aufgeben",
+    "confirmApproveTitle": "Möchtest du diesen Warenkorb wirklich freigeben?",
+    "confirmRejectTitle": "Möchtest du diesen Warenkorb wirklich ablehnen?",
+    "irreversible": "Diese Aktion kann nicht rückgängig gemacht werden."
+  },
+  "addresses": {
+    "title": "Lieferadressen",
+    "description": "Sieh dir deine Lieferadressen an und aktualisiere sie – du kannst beliebig viele hinzufügen. Gespeicherte Adressen stehen dir beim Checkout zur Verfügung.",
+    "new": "Neue Adresse",
+    "addTitle": "Adresse hinzufügen",
+    "editTitle": "Adresse bearbeiten"
+  },
+  "profile": {
+    "details": "Persönliche Daten",
+    "security": "Sicherheit",
+    "updated": "Profil aktualisiert",
+    "updateError": "Fehler beim Aktualisieren des Profils"
+  },
+  "company": {
+    "details": "Firmendaten",
+    "approvalSettings": "Freigabe-Einstellungen",
+    "employees": "Mitarbeitende",
+    "inviteEmployees": "Mitarbeitende einladen",
+    "resetFrequency": "Zurücksetzung des Ausgabenlimits",
+    "frequency": {
+      "never": "Nie",
+      "daily": "Täglich",
+      "weekly": "Wöchentlich",
+      "monthly": "Monatlich",
+      "yearly": "Jährlich"
+    },
+    "updated": "Firma aktualisiert",
+    "updateError": "Fehler beim Aktualisieren der Firma",
+    "requiresAdmin": "Freigabe durch Admin erforderlich",
+    "requiresAdminHint": "Legt fest, ob Bestellungen vor der Bearbeitung von einem Admin freigegeben werden müssen. Wenn aktiviert, bleiben Bestellungen bis zur Freigabe zurückgehalten.",
+    "requiresSalesManager": "Freigabe durch Vertriebsleitung erforderlich",
+    "requiresSalesManagerHint": "Legt fest, ob Bestellungen vor der Bearbeitung von der Vertriebsleitung freigegeben werden müssen. Wenn aktiviert, bleiben Bestellungen bis zur Freigabe zurückgehalten.",
+    "approvalUpdateError": "Fehler beim Aktualisieren der Freigabe-Einstellungen"
+  },
+  "employees": {
+    "you": "(du)",
+    "admin": "Admin",
+    "employee": "Mitarbeiter/in",
+    "noLimit": "Kein Limit",
+    "spent": "{amount} / {limit} ausgegeben",
+    "spendingLimit": "Ausgabenlimit",
+    "permissions": "Berechtigungen",
+    "removeTitle": "Mitarbeiter/in entfernen",
+    "removeConfirm": "Möchtest du <strong>{email}</strong> wirklich aus deinem Team entfernen? Diese Person kann dann nicht mehr im Namen deiner Firma einkaufen.",
+    "deleted": "Mitarbeiter/in entfernt",
+    "deleteError": "Fehler beim Entfernen",
+    "updated": "Mitarbeiter/in aktualisiert",
+    "updateError": "Fehler beim Aktualisieren",
+    "enterEmail": "E-Mail-Adresse eingeben",
+    "sendInvite": "Einladung senden"
+  },
+  "quotes": {
+    "title": "Angebote",
+    "empty": "Du hast noch keine Angebote",
+    "seeDetails": "Details ansehen",
+    "status": {
+      "accepted": "Angenommen",
+      "customer_rejected": "Vom Kunden abgelehnt",
+      "merchant_rejected": "Vom Händler abgelehnt",
+      "pending_merchant": "Wartet auf Händler",
+      "pending_customer": "Wartet auf Kunden"
+    },
+    "acceptedBanner": "Angebot vom Kunden angenommen. Die Bestellung ist bereit zur Bearbeitung.",
+    "viewOrder": "Bestellung ansehen",
+    "currentTotal": "Aktuelle Summe",
+    "newTotal": "Neue Summe",
+    "rejectTitle": "Angebot ablehnen?",
+    "rejectDescription": "Möchtest du das Angebot wirklich ablehnen? Diese Aktion ist endgültig.",
+    "reject": "Angebot ablehnen",
+    "acceptTitle": "Angebot annehmen?",
+    "acceptDescription": "Möchtest du das Angebot wirklich annehmen? Diese Aktion ist endgültig.",
+    "accept": "Angebot annehmen",
+    "quoteId": "Angebots-ID:",
+    "customer": "Kunde",
+    "spendLimit": "Ausgabenlimit",
+    "company": "Firma",
+    "messages": "Nachrichten",
+    "pickItem": "Angebotsposition auswählen",
+    "pickItemHint": "Wähle die Position aus, auf die sich deine Nachricht bezieht",
+    "selectItem": "Position auswählen",
+    "send": "Senden",
+    "badge": {
+      "new": "Neu",
+      "removed": "Entfernt",
+      "modified": "Geändert"
+    }
+  },
+  "info": {
+    "updated": "{label} erfolgreich aktualisiert",
+    "error": "Ein Fehler ist aufgetreten, bitte versuche es erneut"
+  }
+}

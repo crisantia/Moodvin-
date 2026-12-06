@@ -3,6 +3,7 @@
 import { HttpTypes } from "@medusajs/types"
 import { clx } from "@medusajs/ui"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
+import { useTranslations } from "next-intl"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 
@@ -11,6 +12,7 @@ const MegaMenu = ({
 }: {
   categories: HttpTypes.StoreProductCategory[]
 }) => {
+  const t = useTranslations("nav")
   const [isHovered, setIsHovered] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<
     HttpTypes.StoreProductCategory["id"] | null
@@ -84,7 +86,7 @@ const MegaMenu = ({
           className="hover:text-ui-fg-base hover:bg-neutral-100 rounded-full px-3 py-2"
           href="/store"
         >
-          Products
+          {t("products")}
         </LocalizedClientLink>
         {isHovered && (
           <div className="fixed left-0 right-0 top-[60px] flex gap-32 py-10 px-20 bg-white border-b border-neutral-200 ">

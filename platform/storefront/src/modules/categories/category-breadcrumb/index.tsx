@@ -1,5 +1,6 @@
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
+import { useTranslations } from "next-intl"
 import type { JSX } from "react"
 
 const CategoryBreadcrumbItem = ({
@@ -28,6 +29,7 @@ const CategoryBreadcrumb = ({
   categories: HttpTypes.StoreProductCategory[]
   category: HttpTypes.StoreProductCategory
 }) => {
+  const t = useTranslations("store.breadcrumb")
   const generateBreadcrumbs = (
     category: HttpTypes.StoreProductCategory
   ): JSX.Element[] => {
@@ -76,7 +78,7 @@ const CategoryBreadcrumb = ({
     )
 
     breadcrumbs.unshift(
-      <CategoryBreadcrumbItem title="Products" key={`base`} />
+      <CategoryBreadcrumbItem title={t("products")} key={`base`} />
     )
 
     return breadcrumbs

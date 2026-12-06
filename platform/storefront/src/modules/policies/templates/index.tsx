@@ -1,10 +1,18 @@
+import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import { convertToLocale } from "@/lib/util/money"
 import { formatDayRange, StorePolicies } from "@/lib/util/store-policies"
+import { useTranslations, useLocale } from "next-intl"
 
-export const formatShippingRate = (rate: number, currencyCode: string) =>
+/**
+ * Pagine informative (spedizioni, resi, privacy, condizioni, contatti).
+ * Testi in messages/<lingua>/pages.json. I testi legali sono BOZZE: vanno
+ * rivisti da un avvocato prima dell'apertura del negozio.
+ */
+
+export const formatShippingRate = (rate: number, currencyCode: string, freeLabel: string, locale?: string) =>
   rate === 0
-    ? "Free"
-    : convertToLocale({ amount: rate, currency_code: currencyCode })
+    ? freeLabel
+    : convertToLocale({ amount: rate, currency_code: currencyCode, locale })
 
 export const PolicyPage = ({
   title,
@@ -21,11 +29,10 @@ export const PolicyPage = ({
   </div>
 )
 
-export const PoliciesUnavailable = () => (
-  <p className="text-ui-fg-subtle">
-    Policy details for this region haven&apos;t been published yet.
-  </p>
-)
+export const PoliciesUnavailable = () => {
+  const t = useTranslations("pages.policies")
+  return <p className="text-ui-fg-subtle">{t("unavailable")}</p>
+}
 
 export const ShippingSummary = ({
   policies,
@@ -33,20 +40,26 @@ export const ShippingSummary = ({
 }: {
   policies: StorePolicies
   currencyCode: string
-}) => (
-  <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-    <dt className="text-ui-fg-subtle">Shipping rate</dt>
-    <dd>{formatShippingRate(policies.shippingRate, currencyCode)}</dd>
-    <dt className="text-ui-fg-subtle">Processing time</dt>
-    <dd>{formatDayRange(policies.handlingDays)} business days</dd>
-    <dt className="text-ui-fg-subtle">Delivery time</dt>
-    <dd>{formatDayRange(policies.transitDays)} business days after dispatch</dd>
-  </dl>
-)
+}) => {
+  const t = useTranslations("pages.policies")
+  const moneyLocale = LOCALE_TAGS[useLocale() as Locale]
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+      <dt className="text-ui-fg-subtle">{t("shippingRate")}</dt>
+      <dd>{formatShippingRate(policies.shippingRate, currencyCode, t("free"), moneyLocale)}</dd>
+      <dt className="text-ui-fg-subtle">{t("processingTime")}</dt>
+      <dd>{t("businessDays", { range: formatDayRange(policies.handlingDays) })}</dd>
+      <dt className="text-ui-fg-subtle">{t("deliveryTime")}</dt>
+      <dd>{t("afterDispatch", { range: formatDayRange(policies.transitDays) })}</dd>
+    </dl>
+  )
+}
 
-export const PlaceholderNotice = () => (
-  <p className="text-ui-fg-subtle" data-testid="policy-placeholder">
-    This is placeholder content from the Medusa starter. Replace it with your
-    store&apos;s own text before launch.
-  </p>
-)
+export const PlaceholderNotice = () => {
+  const t = useTranslations("pages.policies")
+  return (
+    <p className="text-ui-fg-subtle" data-testid="policy-placeholder">
+      {t("placeholder")}
+    </p>
+  )
+}

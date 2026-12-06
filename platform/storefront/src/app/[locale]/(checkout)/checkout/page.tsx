@@ -1,14 +1,18 @@
 import { retrieveCart } from "@/lib/data/cart"
 import { retrieveCustomer } from "@/lib/data/customer"
+import { requiresLoginToCheckout } from "@/lib/checkout/access"
+import { getStoreContext } from "@/lib/stores/context"
 import Wrapper from "@/modules/checkout/components/payment-wrapper"
 import CheckoutForm from "@/modules/checkout/templates/checkout-form"
 import CheckoutSummary from "@/modules/checkout/templates/checkout-summary"
 import { B2BCart } from "@/types/global"
 import { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { getLocale, getTranslations } from "next-intl/server"
+import { notFound, redirect } from "next/navigation"
 
-export const metadata: Metadata = {
-  title: "Checkout",
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("checkout.meta")
+  return { title: t("title") }
 }
 
 export default async function Checkout(props: {
@@ -23,6 +27,11 @@ export default async function Checkout(props: {
   }
 
   const customer = await retrieveCustomer()
+
+  // Negozio aziende: alla cassa solo con login (anche aprendo l'URL a mano).
+  if (!customer && requiresLoginToCheckout((await getStoreContext()).id)) {
+    redirect(`/${await getLocale()}/account`)
+  }
 
   return (
     <Wrapper cart={cart}>

@@ -1,0 +1,12 @@
+{
+  "button": "País, idioma y moneda",
+  "title": "País e idioma",
+  "shipTo": "Enviar a",
+  "language": "Idioma",
+  "currency": "Moneda",
+  "currencyHint": "La moneda depende del país de envío.",
+  "save": "Guardar",
+  "saving": "Actualizando…",
+  "close": "Cerrar",
+  "shipToLabel": "Enviar a:"
+}

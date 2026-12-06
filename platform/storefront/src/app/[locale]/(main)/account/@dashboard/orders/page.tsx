@@ -7,15 +7,20 @@ import PendingCustomerApprovals from "@/modules/account/components/pending-custo
 import { ApprovalStatusType } from "@/types/approval"
 import { Heading } from "@medusajs/ui"
 import { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 
-export const metadata: Metadata = {
-  title: "Orders",
-  description: "Overview of your previous orders.",
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account")
+  return {
+    title: t("meta.orders.title"),
+    description: t("meta.orders.description"),
+  }
 }
 
 export default async function Orders() {
   const customer = await retrieveCustomer()
   const orders = await listOrders()
+  const t = await getTranslations("account")
 
   const { approval_settings } =
     (await retrieveCompany(customer?.employee?.company_id!)) || {}
@@ -34,12 +39,12 @@ export default async function Orders() {
       data-testid="orders-page-wrapper"
     >
       <div className="mb-4">
-        <Heading>Orders</Heading>
+        <Heading>{t("orders.title")}</Heading>
       </div>
       {approval_required && (
         <div>
           <Heading level="h2" className="text-neutral-700 mb-4">
-            Pending Approvals
+            {t("orders.pendingApprovals")}
           </Heading>
 
           <PendingCustomerApprovals cartsWithApprovals={carts_with_approvals} />
@@ -47,7 +52,7 @@ export default async function Orders() {
       )}
       <div>
         <Heading level="h2" className="text-neutral-700 mb-4">
-          Completed Orders
+          {t("orders.completed")}
         </Heading>
 
         <OrderOverview orders={orders} />

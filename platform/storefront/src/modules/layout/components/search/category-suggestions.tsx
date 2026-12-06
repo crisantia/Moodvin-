@@ -7,6 +7,7 @@ import {
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { Text } from "@medusajs/ui"
 import type { Hit } from "instantsearch.js"
+import { useTranslations } from "next-intl"
 import { Configure, Index, useHits } from "react-instantsearch"
 
 import type { ProductHit } from "./hit"
@@ -21,6 +22,7 @@ type Props = {
 }
 
 function CategoryList({ productHits, onNavigate }: Props) {
+  const t = useTranslations("search")
   const { items } = useHits<Hit<CategoryHitDocument>>()
   const suggestions = buildCategorySuggestions(
     items,
@@ -38,7 +40,7 @@ function CategoryList({ productHits, onNavigate }: Props) {
         id="search-categories-title"
         className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-neutral-500"
       >
-        Categories
+        {t("categories")}
       </Text>
       <ul className="flex flex-col">
         {suggestions.map((suggestion) => (

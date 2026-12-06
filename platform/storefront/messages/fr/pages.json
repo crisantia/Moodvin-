@@ -1,0 +1,53 @@
+{
+  "notFound": {
+    "title": "Page introuvable",
+    "description": "La page que vous cherchez n'existe pas ou a été déplacée.",
+    "cartDescription": "Le panier que vous cherchez n'existe pas. Effacez les cookies de votre navigateur et réessayez.",
+    "home": "Retour à l'accueil"
+  },
+  "policies": {
+    "unavailable": "Les informations pour ce pays n'ont pas encore été publiées.",
+    "placeholder": "Texte provisoire : il sera remplacé par les conditions définitives avant l'ouverture de la boutique.",
+    "shippingRate": "Frais de livraison",
+    "processingTime": "Délai de préparation",
+    "deliveryTime": "Délai de livraison",
+    "free": "Gratuite",
+    "businessDays": "{range} jours ouvrés",
+    "afterDispatch": "{range} jours ouvrés après l'expédition"
+  },
+  "shipping": {
+    "metaTitle": "Livraison",
+    "metaDescription": "Frais et délais de livraison.",
+    "title": "Livraison",
+    "intro": "Les commandes à destination de {country} sont expédiées avec les frais et délais indiqués ci-dessous.",
+    "note": "Les modes de livraison disponibles et le coût final sont indiqués lors du paiement."
+  },
+  "returns": {
+    "metaTitle": "Retours et remboursements",
+    "metaDescription": "Comment retourner un article et être remboursé.",
+    "title": "Retours et remboursements",
+    "window": "Vous pouvez retourner les articles dans un délai de {days, plural, one {# jour} other {# jours}} après la livraison. Les retours sont envoyés par transporteur.",
+    "free": "Les frais de retour sont gratuits.",
+    "paid": "Les frais de retour sont à la charge du client."
+  },
+  "privacy": {
+    "metaTitle": "Confidentialité",
+    "metaDescription": "Comment {brand} collecte et utilise les données personnelles.",
+    "title": "Politique de confidentialité",
+    "collect": "{brand} collecte les informations que vous saisissez lors du paiement, comme votre nom, votre adresse e-mail et votre adresse de livraison, pour traiter et livrer votre commande.",
+    "payments": "Les données de paiement sont gérées par notre prestataire de paiement et ne sont pas conservées par la boutique. Les cookies servent à conserver votre panier et votre session de connexion."
+  },
+  "terms": {
+    "metaTitle": "Conditions de vente",
+    "metaDescription": "Les conditions applicables aux achats sur {brand}.",
+    "title": "Conditions générales de vente",
+    "agreement": "En passant commande sur {brand}, vous acceptez ces conditions. Les prix, la disponibilité des produits et les options de livraison sont indiqués sur les fiches produits et lors du paiement, et peuvent changer sans préavis.",
+    "confirmation": "Les commandes sont confirmées par e-mail après réception du paiement. Les retours et remboursements suivent notre politique de retour."
+  },
+  "contact": {
+    "metaTitle": "Contact",
+    "metaDescription": "Comment contacter {brand}.",
+    "title": "Contact",
+    "body": "Une question sur une commande, une livraison ou un retour ? Contactez le service client de {brand} en indiquant votre numéro de commande."
+  }
+}

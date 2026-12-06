@@ -13,7 +13,7 @@ import { isAdyen } from "@/lib/constants"
 import { AdyenPaymentResult, submitAdyenPayment } from "@/lib/data/adyen"
 import { B2BCart } from "@/types"
 import Button from "@/modules/common/components/button"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 import ErrorMessage from "@/modules/checkout/components/error-message"
 
@@ -37,6 +37,7 @@ const AdyenPaymentButton = ({
   const containerRef = useRef<HTMLDivElement>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const locale = useLocale()
+  const t = useTranslations("checkout.payment")
 
   const session = cart.payment_collection?.payment_sessions?.find((s) =>
     isAdyen(s.provider_id)
@@ -105,7 +106,7 @@ const AdyenPaymentButton = ({
         onError: (error) => {
           // Closing a wallet's payment sheet isn't an error worth showing.
           if (error.name !== "CANCEL") {
-            setErrorMessage("Could not process the payment. Please try again.")
+            setErrorMessage(t("processError"))
           }
         },
       })
@@ -130,7 +131,7 @@ const AdyenPaymentButton = ({
     }
 
     mount().catch(() => {
-      setErrorMessage("Could not load the payment methods.")
+      setErrorMessage(t("loadError"))
     })
 
     return () => {
@@ -144,7 +145,7 @@ const AdyenPaymentButton = ({
   if (notReady) {
     return (
       <Button className="w-full" disabled size="large" data-testid={dataTestId}>
-        Place order
+        {t("placeOrder")}
       </Button>
     )
   }

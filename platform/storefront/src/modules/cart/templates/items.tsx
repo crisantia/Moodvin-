@@ -1,9 +1,11 @@
+import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import { getCartApprovalStatus } from "@/lib/util/get-cart-approval-status"
 import { convertToLocale } from "@/lib/util/money"
 import ItemFull from "@/modules/cart/components/item-full"
 import { B2BCart } from "@/types/global"
 import { StoreCartLineItem } from "@medusajs/types"
 import { Container, Text } from "@medusajs/ui"
+import { useTranslations, useLocale } from "next-intl"
 import { useMemo } from "react"
 
 type ItemsTemplateProps = {
@@ -17,6 +19,8 @@ const ItemsTemplate = ({
   showBorders = true,
   showTotal = true,
 }: ItemsTemplateProps) => {
+  const moneyLocale = LOCALE_TAGS[useLocale() as Locale]
+  const t = useTranslations("cart")
   const items = cart?.items
   const totalQuantity = useMemo(
     () => cart?.items?.reduce((acc, item) => acc + item.quantity, 0),
@@ -52,9 +56,9 @@ const ItemsTemplate = ({
       {showTotal && (
         <Container>
           <div className="flex items-start justify-between h-full self-stretch">
-            <Text>Total: {totalQuantity} items</Text>
+            <Text>{t("totalItems", { count: totalQuantity ?? 0 })}</Text>
             <Text>
-              {convertToLocale({
+              {convertToLocale({ locale: moneyLocale,
                 amount: cart?.item_total,
                 currency_code: cart?.currency_code,
               })}

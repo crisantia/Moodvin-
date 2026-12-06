@@ -1,9 +1,11 @@
+import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import QuoteStatusBadge from "@/app/[locale]/(main)/account/@dashboard/quotes/components/quote-status-badge"
 import { convertToLocale } from "@/lib/util/money"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { StoreQuoteResponse } from "@/types"
 import { CalendarMini, DocumentText } from "@medusajs/icons"
 import { Button, clx, Container } from "@medusajs/ui"
+import { useFormatter, useTranslations, useLocale } from "next-intl"
 import Image from "next/image"
 import { useMemo } from "react"
 
@@ -12,6 +14,9 @@ type QuoteCardProps = {
 }
 
 const QuoteCard = ({ quote }: QuoteCardProps) => {
+  const moneyLocale = LOCALE_TAGS[useLocale() as Locale]
+  const t = useTranslations("account")
+  const format = useFormatter()
   const { draft_order: order } = quote
   const createdAt = new Date(order.created_at)
 
@@ -66,7 +71,11 @@ const QuoteCard = ({ quote }: QuoteCardProps) => {
 
         <div className="flex pr-2 text-small-regular items-center">
           <CalendarMini className="inline-block mr-1" />
-          {createdAt.getDate()}-{createdAt.getMonth()}-{createdAt.getFullYear()}
+          {format.dateTime(createdAt, {
+            year: "numeric",
+            month: "numeric",
+            day: "numeric",
+          })}
         </div>
 
         <div className="flex text-small-regular items-center">
@@ -82,21 +91,21 @@ const QuoteCard = ({ quote }: QuoteCardProps) => {
       <div className="flex gap-x-4 small:divide-x divide-gray-200 small:justify-normal justify-between w-full small:w-auto">
         <div className="flex items-center text-small-regular text-ui-fg-base">
           <span className="px-2">
-            {convertToLocale({
+            {convertToLocale({ locale: moneyLocale,
               amount: order.total,
               currency_code: order.currency_code,
             })}
           </span>
           {"·"}
-          <span className="pl-2">{`${numberOfLines} ${
-            numberOfLines > 1 ? "items" : "item"
-          }`}</span>
+          <span className="pl-2">
+            {t("common.items", { count: numberOfLines })}
+          </span>
         </div>
 
         <div className="pl-4">
           <LocalizedClientLink href={`/account/quotes/details/${quote.id}`}>
             <Button variant="secondary" className="rounded-full text-xs">
-              See details
+              {t("quotes.seeDetails")}
             </Button>
           </LocalizedClientLink>
         </div>

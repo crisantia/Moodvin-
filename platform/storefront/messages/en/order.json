@@ -1,0 +1,45 @@
+{
+  "billingAddress": "Billing address",
+  "deliveryAddress": "Delivery address",
+  "original": "Original:",
+  "back": "Back",
+  "meta": {
+    "title": "Order confirmed",
+    "description": "Your purchase was successful"
+  },
+  "help": {
+    "title": "Need help?",
+    "contact": "Contact",
+    "returns": "Returns & exchanges"
+  },
+  "details": {
+    "title": "Details",
+    "number": "Order number",
+    "date": "Order date",
+    "emailSent": "We have sent the order confirmation details to <b>{email}</b>."
+  },
+  "summary": {
+    "title": "Order summary",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "shipping": "Shipping",
+    "taxes": "Taxes",
+    "total": "Total"
+  },
+  "payment": {
+    "title": "Payment",
+    "method": "Payment method",
+    "details": "Payment details",
+    "paidAt": "{amount} paid on {date}"
+  },
+  "completed": {
+    "thanks": "Thank you!",
+    "placed": "Your order was placed successfully.",
+    "summary": "Summary",
+    "createAccount": {
+      "title": "Want to check out faster next time?",
+      "body": "Create an account to save your addresses and track your orders.",
+      "cta": "Create an account"
+    }
+  }
+}

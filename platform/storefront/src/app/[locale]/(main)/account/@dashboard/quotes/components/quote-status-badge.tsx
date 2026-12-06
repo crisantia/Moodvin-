@@ -1,14 +1,20 @@
 "use client"
 
 import { StatusBadge } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 
-const StatusTitles: Record<string, string> = {
-  accepted: "Accepted",
-  customer_rejected: "Customer Rejected",
-  merchant_rejected: "Merchant Rejected",
-  pending_merchant: "Pending Merchant",
-  pending_customer: "Pending Customer",
-}
+const STATUSES = [
+  "accepted",
+  "customer_rejected",
+  "merchant_rejected",
+  "pending_merchant",
+  "pending_customer",
+] as const
+
+type QuoteStatus = (typeof STATUSES)[number]
+
+const isQuoteStatus = (status: string): status is QuoteStatus =>
+  (STATUSES as readonly string[]).includes(status)
 
 const StatusColors: Record<string, "green" | "orange" | "red" | "blue"> = {
   accepted: "green",
@@ -19,9 +25,11 @@ const StatusColors: Record<string, "green" | "orange" | "red" | "blue"> = {
 }
 
 export default function QuoteStatusBadge({ status }: { status: string }) {
+  const t = useTranslations("account")
+
   return (
     <StatusBadge color={StatusColors[status]}>
-      {StatusTitles[status]}
+      {isQuoteStatus(status) ? t(`quotes.status.${status}`) : status}
     </StatusBadge>
   )
 }

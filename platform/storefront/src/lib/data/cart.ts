@@ -450,7 +450,7 @@ export async function setContactDetails(
   formData: FormData
 ) {
   try {
-    const cartId = getCartId()
+    const cartId = await getCartId()
     if (!cartId) {
       throw new Error("No existing cart found when setting contact details")
     }

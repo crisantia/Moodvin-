@@ -17,44 +17,47 @@ import {
 } from "@/types"
 import { HttpTypes } from "@medusajs/types"
 import { CurrencyInput, Prompt, Text, clx, toast } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 
 const RemoveEmployeePrompt = ({ employee }: { employee: QueryEmployee }) => {
+  const t = useTranslations("account")
   const [isRemoving, setIsRemoving] = useState(false)
 
   const handleRemove = async () => {
     setIsRemoving(true)
     await deleteEmployee(employee.company_id, employee.id).catch(() => {
-      toast.error("Error deleting employee")
+      toast.error(t("employees.deleteError"))
     })
     setIsRemoving(false)
 
-    toast.success("Employee deleted")
+    toast.success(t("employees.deleted"))
   }
 
   return (
     <Prompt variant="danger">
       <Prompt.Trigger asChild>
-        <Button variant="transparent">Remove</Button>
+        <Button variant="transparent">{t("common.remove")}</Button>
       </Prompt.Trigger>
       <Prompt.Content>
         <Prompt.Header>
-          <Prompt.Title>Remove Employee</Prompt.Title>
+          <Prompt.Title>{t("employees.removeTitle")}</Prompt.Title>
           <Prompt.Description>
-            Are you sure you want to remove{" "}
-            <strong>{employee.customer.email}</strong> from your team? They will
-            no longer be able to purchase on behalf of your company.
+            {t.rich("employees.removeConfirm", {
+              email: employee.customer.email,
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
           </Prompt.Description>
         </Prompt.Header>
         <Prompt.Footer>
           <Prompt.Cancel className="h-10 rounded-full shadow-borders-base">
-            Cancel
+            {t("common.cancel")}
           </Prompt.Cancel>
           <Prompt.Action
             className="h-10 px-4 rounded-full shadow-none"
             onClick={handleRemove}
           >
-            Remove
+            {t("common.remove")}
           </Prompt.Action>
         </Prompt.Footer>
       </Prompt.Content>
@@ -73,6 +76,7 @@ const Employee = ({
   orders: HttpTypes.StoreOrder[]
   customer: B2BCustomer | null
 }) => {
+  const t = useTranslations("account")
   const [isEditing, setIsEditing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [employeeData, setEmployeeData] = useState({
@@ -92,13 +96,13 @@ const Employee = ({
 
     setIsSaving(true)
     await updateEmployee(updateData as StoreUpdateEmployee).catch(() => {
-      toast.error("Error updating employee")
+      toast.error(t("employees.updateError"))
     })
 
     setIsSaving(false)
     setIsEditing(false)
 
-    toast.success("Employee updated")
+    toast.success(t("employees.updated"))
   }
 
   const spent = getOrderTotalInSpendWindow(orders, getSpendWindow(company)) || 0
@@ -110,11 +114,11 @@ const Employee = ({
         <div className="flex flex-col">
           <Text className=" text-neutral-950 font-medium">
             {employee.customer.first_name} {employee.customer.last_name}{" "}
-            {isCurrentUser && "(You)"}{" "}
+            {isCurrentUser && t("employees.you")}{" "}
             {employee.is_admin && (
               <>
                 {" • "}
-                <span className="text-blue-500">Admin</span>
+                <span className="text-blue-500">{t("employees.admin")}</span>
               </>
             )}
           </Text>
@@ -128,11 +132,13 @@ const Employee = ({
               {" • "}
             </Text>
             <Text className=" text-neutral-500">
-              {amountSpent} /{" "}
-              {employee.spending_limit > 0
-                ? formatAmount(employee.spending_limit, company.currency_code!)
-                : "No limit"}{" "}
-              spent
+              {t("employees.spent", {
+                amount: amountSpent,
+                limit:
+                  employee.spending_limit > 0
+                    ? formatAmount(employee.spending_limit, company.currency_code!)
+                    : t("employees.noLimit"),
+              })}
             </Text>
           </div>
         </div>
@@ -144,14 +150,14 @@ const Employee = ({
                 onClick={() => setIsEditing(false)}
                 disabled={isSaving}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button
                 variant="primary"
                 onClick={handleSubmit}
                 isLoading={isSaving}
               >
-                Save
+                {t("common.save")}
               </Button>
             </>
           ) : (
@@ -161,7 +167,7 @@ const Employee = ({
                 variant="secondary"
                 onClick={() => setIsEditing((prev) => !prev)}
               >
-                Edit
+                {t("common.edit")}
               </Button>
             </>
           )}
@@ -183,7 +189,9 @@ const Employee = ({
         }}
       >
         <div className="flex flex-col gap-y-2">
-          <Text className=" text-neutral-950 font-medium">Spending Limit</Text>
+          <Text className=" text-neutral-950 font-medium">
+            {t("employees.spendingLimit")}
+          </Text>
           <CurrencyInput
             symbol={currencySymbolMap[company.currency_code!]}
             code={company.currency_code!}
@@ -199,7 +207,9 @@ const Employee = ({
           />
         </div>
         <div className="flex flex-col gap-y-2">
-          <Text className=" text-neutral-950 font-medium">Permissions</Text>
+          <Text className=" text-neutral-950 font-medium">
+            {t("employees.permissions")}
+          </Text>
           <NativeSelect
             className="bg-white"
             name="permissions"
@@ -212,8 +222,8 @@ const Employee = ({
               })
             }}
           >
-            <option value="true">Admin</option>
-            <option value="false">Employee</option>
+            <option value="true">{t("employees.admin")}</option>
+            <option value="false">{t("employees.employee")}</option>
           </NativeSelect>
         </div>
       </form>

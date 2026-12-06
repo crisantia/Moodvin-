@@ -12,12 +12,14 @@ import {
 } from "@/types"
 import { AdminRegionCountry, HttpTypes } from "@medusajs/types"
 import { Container, Text, clx, toast } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 
 const CompanyCard = ({
   company,
   regions,
 }: StoreCompanyResponse & { regions: HttpTypes.StoreRegion[] }) => {
+  const t = useTranslations("account")
   const [isEditing, setIsEditing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
 
@@ -30,12 +32,12 @@ const CompanyCard = ({
   const handleSave = async () => {
     setIsSaving(true)
     await updateCompany(companyData).catch(() => {
-      toast.error("Error updating company")
+      toast.error(t("company.updateError"))
     })
     setIsSaving(false)
     setIsEditing(false)
 
-    toast.success("Company updated")
+    toast.success(t("company.updated"))
   }
 
   const currenciesInRegions = Array.from(
@@ -67,9 +69,11 @@ const CompanyCard = ({
           }}
         >
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Company Name</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.companyName")}
+            </Text>
             <Input
-              label="Company Name"
+              label={t("fields.companyName")}
               name="name"
               value={companyData.name || ""}
               onChange={(e) =>
@@ -78,9 +82,9 @@ const CompanyCard = ({
             />
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Email</Text>
+            <Text className="font-medium text-neutral-950">{t("fields.email")}</Text>
             <Input
-              label="Email"
+              label={t("fields.email")}
               name="email"
               value={companyData.email || ""}
               onChange={(e) =>
@@ -89,9 +93,9 @@ const CompanyCard = ({
             />
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Phone</Text>
+            <Text className="font-medium text-neutral-950">{t("fields.phone")}</Text>
             <Input
-              label="Phone"
+              label={t("fields.phone")}
               name="phone"
               value={companyData.phone || ""}
               onChange={(e) =>
@@ -100,9 +104,11 @@ const CompanyCard = ({
             />
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Address</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.address")}
+            </Text>
             <Input
-              label="Address"
+              label={t("fields.address")}
               name="address"
               value={companyData.address || ""}
               onChange={(e) =>
@@ -111,9 +117,9 @@ const CompanyCard = ({
             />
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">City</Text>
+            <Text className="font-medium text-neutral-950">{t("fields.city")}</Text>
             <Input
-              label="City"
+              label={t("fields.city")}
               name="city"
               value={companyData.city || ""}
               onChange={(e) =>
@@ -122,9 +128,9 @@ const CompanyCard = ({
             />
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">State</Text>
+            <Text className="font-medium text-neutral-950">{t("fields.state")}</Text>
             <Input
-              label="State"
+              label={t("fields.state")}
               name="state"
               value={companyData.state || ""}
               onChange={(e) =>
@@ -133,9 +139,9 @@ const CompanyCard = ({
             />
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Zip</Text>
+            <Text className="font-medium text-neutral-950">{t("fields.zip")}</Text>
             <Input
-              label="Zip"
+              label={t("fields.zip")}
               name="zip"
               value={companyData.zip || ""}
               onChange={(e) =>
@@ -144,7 +150,9 @@ const CompanyCard = ({
             />
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Country</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.country")}
+            </Text>
             <Select
               name="country"
               value={companyData.country || ""}
@@ -160,7 +168,9 @@ const CompanyCard = ({
             </Select>
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Currency</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.currency")}
+            </Text>
             <Select
               name="currency_code"
               value={companyData.currency_code || ""}
@@ -180,7 +190,7 @@ const CompanyCard = ({
           </div>
           <div className="flex flex-col gap-y-2">
             <Text className="font-medium text-neutral-950">
-              Spending Limit Reset Frequency
+              {t("company.resetFrequency")}
             </Text>
             <Select
               name="spending_limit_reset_frequency"
@@ -196,7 +206,7 @@ const CompanyCard = ({
               {Object.values(ModuleCompanySpendingLimitResetFrequency).map(
                 (value) => (
                   <option key={value} value={value}>
-                    {value.charAt(0).toUpperCase() + value.slice(1)}
+                    {t(`company.frequency.${value}`)}
                   </option>
                 )
               )}
@@ -213,26 +223,32 @@ const CompanyCard = ({
           )}
         >
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Company Name</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.companyName")}
+            </Text>
             <Text className=" text-neutral-500">{company.name}</Text>
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Email</Text>
+            <Text className="font-medium text-neutral-950">{t("fields.email")}</Text>
             <Text className=" text-neutral-500">{company.email}</Text>
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Phone</Text>
+            <Text className="font-medium text-neutral-950">{t("fields.phone")}</Text>
             <Text className=" text-neutral-500">{company.phone}</Text>
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Address</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.address")}
+            </Text>
             <Text className=" text-neutral-500">
               {company.address}, {company.city}, {company.state}, {company.zip},{" "}
               {company.country?.toUpperCase()}
             </Text>
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Currency</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.currency")}
+            </Text>
             <Text className=" text-neutral-500">
               {company.currency_code?.toUpperCase()} (
               {currencySymbolMap[company.currency_code!]})
@@ -240,11 +256,11 @@ const CompanyCard = ({
           </div>
           <div className="flex flex-col gap-y-2">
             <Text className="font-medium text-neutral-950">
-              Spending Limit Reset Frequency
+              {t("company.resetFrequency")}
             </Text>
             <Text className=" text-neutral-500">
-              {company.spending_limit_reset_frequency?.charAt(0).toUpperCase() +
-                company.spending_limit_reset_frequency?.slice(1)}
+              {company.spending_limit_reset_frequency &&
+                t(`company.frequency.${company.spending_limit_reset_frequency}`)}
             </Text>
           </div>
         </div>
@@ -257,19 +273,19 @@ const CompanyCard = ({
                 onClick={() => setIsEditing(false)}
                 disabled={isSaving}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button
                 variant="primary"
                 onClick={handleSave}
                 isLoading={isSaving}
               >
-                Save
+                {t("common.save")}
               </Button>
             </>
           ) : (
             <Button variant="secondary" onClick={() => setIsEditing(true)}>
-              Edit
+              {t("common.edit")}
             </Button>
           )}
         </div>

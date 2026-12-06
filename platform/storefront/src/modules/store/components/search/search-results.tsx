@@ -4,12 +4,14 @@ import useSearchSettled from "@/lib/hooks/use-search-settled"
 import type { ProductHit } from "@/modules/layout/components/search/hit"
 import SkeletonProductGrid from "@/modules/skeletons/templates/skeleton-product-grid"
 import { Container, Text } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 import { useHits, useInstantSearch, useStats } from "react-instantsearch"
 
 import ProductHitCard from "./product-hit-card"
 import SearchPagination from "./search-pagination"
 
 const SearchResults = ({ currencyCode }: { currencyCode: string }) => {
+  const t = useTranslations("store.filters")
   const { items } = useHits<ProductHit>()
   const { nbHits } = useStats()
   const { status, error } = useInstantSearch()
@@ -22,7 +24,7 @@ const SearchResults = ({ currencyCode }: { currencyCode: string }) => {
     return (
       <Container className="flex flex-col gap-2 text-center text-sm">
         <Text className="text-ui-fg-error font-medium">
-          Couldn&apos;t load products{errorStatus ? ` (${errorStatus})` : ""}
+          {t("loadError")}{errorStatus ? ` (${errorStatus})` : ""}
         </Text>
         {error?.message && (
           <Text className="text-ui-fg-error text-xs break-words">
@@ -40,12 +42,12 @@ const SearchResults = ({ currencyCode }: { currencyCode: string }) => {
   return (
     <div className="flex flex-col gap-4">
       <Text className="text-sm text-neutral-500" data-testid="product-count">
-        {nbHits} {nbHits === 1 ? "product" : "products"}
+        {t("productCount", { count: nbHits })}
       </Text>
 
       {items.length === 0 ? (
         <Container className="text-center text-sm text-neutral-500">
-          No products match these filters.
+          {t("noResults")}
         </Container>
       ) : (
         <ul

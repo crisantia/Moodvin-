@@ -1,0 +1,23 @@
+{
+  "cartTotals": {
+    "subtotal": "Zwischensumme (ohne Versand und Steuern)",
+    "discount": "Rabatt",
+    "shipping": "Versand",
+    "taxes": "Steuern",
+    "giftCard": "Geschenkkarte",
+    "total": "Gesamt"
+  },
+  "actions": {
+    "remove": "Entfernen",
+    "cancel": "Abbrechen",
+    "continue": "Weiter",
+    "close": "Schließen"
+  },
+  "freeShipping": {
+    "unlocked": "Kostenloser Versand freigeschaltet!",
+    "unlock": "Kostenlosen Versand freischalten",
+    "remaining": "Nur noch <b>{amount}</b>",
+    "viewCart": "Zum Warenkorb",
+    "viewProducts": "Produkte ansehen"
+  }
+}

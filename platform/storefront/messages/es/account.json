@@ -1,0 +1,238 @@
+{
+  "common": {
+    "edit": "Editar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saveChanges": "Guardar cambios",
+    "remove": "Eliminar",
+    "yes": "Sí",
+    "no": "No",
+    "back": "Volver",
+    "details": "Detalles",
+    "continueShopping": "Seguir comprando",
+    "nothingHere": "Todavía no hay nada aquí",
+    "noRequests": "No hay solicitudes",
+    "loading": "Cargando…",
+    "notImplemented": "Función aún no disponible",
+    "items": "{count, plural, one {# artículo} other {# artículos}}",
+    "bannerAlt": "Banner del área de cliente"
+  },
+  "fields": {
+    "email": "Correo electrónico",
+    "emailTitle": "Introduce una dirección de correo válida.",
+    "password": "Contraseña",
+    "name": "Nombre",
+    "firstName": "Nombre",
+    "lastName": "Apellidos",
+    "phone": "Teléfono",
+    "company": "Empresa",
+    "address": "Dirección",
+    "address2": "Piso, puerta, etc.",
+    "postalCode": "Código postal",
+    "city": "Ciudad",
+    "province": "Provincia / Estado",
+    "state": "Provincia",
+    "zip": "Código postal",
+    "country": "País",
+    "currency": "Moneda",
+    "companyName": "Nombre de la empresa"
+  },
+  "nav": {
+    "account": "Cuenta",
+    "hello": "Hola, {name}",
+    "overview": "Resumen",
+    "profile": "Perfil",
+    "company": "Empresa",
+    "addresses": "Direcciones",
+    "orders": "Pedidos",
+    "approvals": "Aprobaciones",
+    "quotes": "Presupuestos",
+    "logout": "Cerrar sesión",
+    "login": "Iniciar sesión"
+  },
+  "meta": {
+    "login": {
+      "title": "Iniciar sesión",
+      "description": "Inicia sesión en tu cuenta de Zampilo."
+    },
+    "overview": {
+      "title": "Mi cuenta",
+      "description": "Resumen de la actividad de tu cuenta."
+    },
+    "addresses": {
+      "title": "Direcciones",
+      "description": "Consulta y gestiona tus direcciones."
+    },
+    "profile": {
+      "title": "Perfil",
+      "description": "Consulta y edita tu perfil de Zampilo."
+    },
+    "approvals": {
+      "title": "Aprobaciones",
+      "description": "Resumen de tus aprobaciones pendientes."
+    },
+    "orders": {
+      "title": "Pedidos",
+      "description": "Resumen de tus pedidos anteriores."
+    },
+    "order": {
+      "title": "Pedido n.º {id}",
+      "description": "Consulta tu pedido"
+    },
+    "quotes": {
+      "title": "Presupuestos",
+      "description": "Tus presupuestos y sus negociaciones."
+    },
+    "company": {
+      "title": "Empresa",
+      "description": "Datos de la empresa, aprobaciones y empleados."
+    }
+  },
+  "login": {
+    "headingLine1": "Inicia sesión para un",
+    "headingLine2": "pago más rápido.",
+    "rememberMe": "Recordarme",
+    "submit": "Iniciar sesión",
+    "register": "Registrarse"
+  },
+  "register": {
+    "headingLine1": "Crea tu",
+    "headingLine2": "cuenta de empresa.",
+    "companyAddress": "Dirección de la empresa",
+    "companyCity": "Ciudad",
+    "companyState": "Provincia",
+    "companyZip": "Código postal",
+    "selectCountry": "Selecciona un país",
+    "selectCurrency": "Selecciona una moneda",
+    "terms": "Acepto los términos y condiciones.",
+    "submit": "Registrarse",
+    "alreadyMember": "¿Ya tienes una cuenta?",
+    "login": "Inicia sesión"
+  },
+  "overview": {
+    "signedInAs": "Sesión iniciada como:",
+    "profile": "Perfil",
+    "completed": "completado",
+    "addresses": "Direcciones",
+    "saved": "guardadas",
+    "recentOrders": "Pedidos recientes",
+    "noRecentOrders": "No hay pedidos recientes",
+    "previouslyPurchased": "Artículos comprados anteriormente",
+    "noPreviouslyPurchased": "No hay artículos comprados anteriormente",
+    "buyAgain": "Volver a comprar"
+  },
+  "orders": {
+    "title": "Pedidos",
+    "pendingApprovals": "Aprobaciones pendientes",
+    "completed": "Pedidos completados",
+    "empty": "Todavía no tienes pedidos. ¡Es el momento de empezar!"
+  },
+  "approvals": {
+    "title": "Aprobaciones",
+    "pending": "Pendientes",
+    "approved": "Aprobadas",
+    "rejected": "Rechazadas",
+    "empty": "Todavía no tienes solicitudes de aprobación.",
+    "orderCompletedAt": "Pedido completado el {date}",
+    "approvedAt": "Aprobado el {date}",
+    "rejectedAt": "Rechazado el {date}",
+    "reject": "Rechazar",
+    "approve": "Aprobar",
+    "awaitingExternal": "Pendiente de aprobación externa",
+    "placeOrder": "Realizar pedido",
+    "confirmApproveTitle": "¿Seguro que quieres aprobar este carrito?",
+    "confirmRejectTitle": "¿Seguro que quieres rechazar este carrito?",
+    "irreversible": "Esta acción no se puede deshacer."
+  },
+  "addresses": {
+    "title": "Direcciones de envío",
+    "description": "Consulta y actualiza tus direcciones de envío; puedes añadir tantas como quieras. Las direcciones guardadas estarán disponibles al finalizar la compra.",
+    "new": "Nueva dirección",
+    "addTitle": "Añadir dirección",
+    "editTitle": "Editar dirección"
+  },
+  "profile": {
+    "details": "Datos personales",
+    "security": "Seguridad",
+    "updated": "Perfil actualizado",
+    "updateError": "Error al actualizar el perfil"
+  },
+  "company": {
+    "details": "Datos de la empresa",
+    "approvalSettings": "Ajustes de aprobación",
+    "employees": "Empleados",
+    "inviteEmployees": "Invitar empleados",
+    "resetFrequency": "Frecuencia de reinicio del límite de gasto",
+    "frequency": {
+      "never": "Nunca",
+      "daily": "Diaria",
+      "weekly": "Semanal",
+      "monthly": "Mensual",
+      "yearly": "Anual"
+    },
+    "updated": "Empresa actualizada",
+    "updateError": "Error al actualizar la empresa",
+    "requiresAdmin": "Requiere aprobación de un administrador",
+    "requiresAdminHint": "Determina si los pedidos deben ser aprobados por un administrador antes de procesarse. Si está activado, los pedidos quedan retenidos hasta su aprobación.",
+    "requiresSalesManager": "Requiere aprobación del responsable comercial",
+    "requiresSalesManagerHint": "Determina si los pedidos deben ser aprobados por el responsable comercial antes de procesarse. Si está activado, los pedidos quedan retenidos hasta su aprobación.",
+    "approvalUpdateError": "Error al actualizar los ajustes de aprobación"
+  },
+  "employees": {
+    "you": "(tú)",
+    "admin": "Administrador",
+    "employee": "Empleado",
+    "noLimit": "Sin límite",
+    "spent": "{amount} / {limit} gastados",
+    "spendingLimit": "Límite de gasto",
+    "permissions": "Permisos",
+    "removeTitle": "Eliminar empleado",
+    "removeConfirm": "¿Seguro que quieres eliminar a <strong>{email}</strong> de tu equipo? Ya no podrá comprar en nombre de tu empresa.",
+    "deleted": "Empleado eliminado",
+    "deleteError": "Error al eliminar el empleado",
+    "updated": "Empleado actualizado",
+    "updateError": "Error al actualizar el empleado",
+    "enterEmail": "Introduce un correo electrónico",
+    "sendInvite": "Enviar invitación"
+  },
+  "quotes": {
+    "title": "Presupuestos",
+    "empty": "Todavía no tienes presupuestos",
+    "seeDetails": "Ver detalles",
+    "status": {
+      "accepted": "Aceptado",
+      "customer_rejected": "Rechazado por el cliente",
+      "merchant_rejected": "Rechazado por el vendedor",
+      "pending_merchant": "Pendiente del vendedor",
+      "pending_customer": "Pendiente del cliente"
+    },
+    "acceptedBanner": "Presupuesto aceptado por el cliente. El pedido está listo para procesarse.",
+    "viewOrder": "Ver pedido",
+    "currentTotal": "Total actual",
+    "newTotal": "Nuevo total",
+    "rejectTitle": "¿Rechazar el presupuesto?",
+    "rejectDescription": "¿Seguro que quieres rechazar el presupuesto? Esta acción es irreversible.",
+    "reject": "Rechazar presupuesto",
+    "acceptTitle": "¿Aceptar el presupuesto?",
+    "acceptDescription": "¿Seguro que quieres aceptar el presupuesto? Esta acción es irreversible.",
+    "accept": "Aceptar presupuesto",
+    "quoteId": "ID del presupuesto:",
+    "customer": "Cliente",
+    "spendLimit": "Límite de gasto",
+    "company": "Empresa",
+    "messages": "Mensajes",
+    "pickItem": "Elige un artículo del presupuesto",
+    "pickItemHint": "Selecciona el artículo al que se refiere tu mensaje",
+    "selectItem": "Seleccionar artículo",
+    "send": "Enviar",
+    "badge": {
+      "new": "Nuevo",
+      "removed": "Eliminado",
+      "modified": "Modificado"
+    }
+  },
+  "info": {
+    "updated": "{label} actualizado correctamente",
+    "error": "Se ha producido un error, inténtalo de nuevo"
+  }
+}

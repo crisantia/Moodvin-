@@ -1,5 +1,6 @@
 import { retrieveCustomer } from "@/lib/data/customer"
 import AccountLayout from "@/modules/account/templates/account-layout"
+import { getTranslations } from "next-intl/server"
 import Image from "next/image"
 
 export default async function AccountPageLayout({
@@ -8,12 +9,13 @@ export default async function AccountPageLayout({
   children: React.ReactNode
 }) {
   const customer = await retrieveCustomer().catch(() => null)
+  const t = await getTranslations("account")
 
   return (
     <div className="flex flex-col gap-2 p-2">
       <Image
         src="/account-block.jpg"
-        alt="Login banner background"
+        alt={t("common.bannerAlt")}
         className="object-cover transition-opacity duration-300 w-full h-44"
         width={2000}
         height={200}

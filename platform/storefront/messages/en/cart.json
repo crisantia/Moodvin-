@@ -1,0 +1,67 @@
+{
+  "button": "Cart",
+  "items": "{count, plural, one {You have # item in your cart} other {You have # items in your cart}}",
+  "empty": "Your cart is empty",
+  "subtotal": "Subtotal",
+  "view": "View cart",
+  "checkout": "Secure checkout",
+  "loginToCheckout": "Log in to check out",
+  "promotionsApplied": "Promotions applied:",
+  "totalItems": "Total: {count, plural, one {# item} other {# items}}",
+  "meta": {
+    "title": "Cart",
+    "description": "View your cart"
+  },
+  "note": {
+    "add": "Add note",
+    "label": "Note:",
+    "remove": "Remove note"
+  },
+  "approval": {
+    "locked": "This cart is locked pending approval.",
+    "rejected": "This cart has been rejected. You can request approval again from the <link>checkout page</link>.",
+    "approved": "This cart has been approved and can now be completed."
+  },
+  "spendingLimit": {
+    "exceeded": "Spending limit exceeded",
+    "note": "This order exceeds your spending limit. Please contact your manager for approval."
+  },
+  "csv": {
+    "export": "Export cart (.csv)",
+    "fileType": "CSV file"
+  },
+  "totals": {
+    "subtotalExcl": "Subtotal (excl. shipping and taxes)",
+    "discount": "Discount",
+    "shipping": "Shipping",
+    "taxes": "Taxes",
+    "giftCard": "Gift card",
+    "total": "Total",
+    "subtotal": "Subtotal",
+    "subtotalNet": "Subtotal (excl. VAT)",
+    "vat": "VAT",
+    "vatIncluded": "incl. VAT"
+  },
+  "emptyPage": {
+    "title": "Cart",
+    "text": "You don't have anything in your cart yet. Let's change that: use the link below to start browsing our products.",
+    "explore": "Explore products"
+  },
+  "item": {
+    "brand": "BRAND",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "quantity": "Quantity"
+  },
+  "signIn": {
+    "title": "Log in for<br></br>faster checkout.",
+    "register": "Register",
+    "login": "Log in",
+    "bannerAlt": "Login banner background"
+  },
+  "summary": {
+    "checkout": "Proceed to checkout",
+    "requestQuote": "Request a quote",
+    "emptyCart": "Empty cart"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "title": "Boutique",
+    "description": "Découvrez tous nos produits.",
+    "categoryDescription": "Produits de la catégorie {name}.",
+    "collectionDescription": "Collection {name}."
+  },
+  "search": {
+    "title": "Rechercher",
+    "resultsFor": "Résultats pour « {query} »",
+    "count": "{count, plural, =0 {Aucun produit trouvé} one {# produit trouvé} other {# produits trouvés}}",
+    "noResults": "Aucun produit ne correspond à votre recherche. Essayez un autre mot-clé."
+  },
+  "breadcrumb": {
+    "products": "Produits",
+    "all": "Tous les produits"
+  },
+  "filters": {
+    "label": "Filtres :",
+    "clearAll": "Tout effacer",
+    "clear": "Effacer",
+    "options": "Options",
+    "noOptions": "Aucune option pour les résultats actuels.",
+    "categories": "Catégories",
+    "labels": "Étiquettes",
+    "offers": "Offres",
+    "onSale": "En promotion",
+    "price": "Prix",
+    "reset": "Réinitialiser",
+    "noPriceRange": "Aucune fourchette de prix pour les résultats actuels.",
+    "minPrice": "Prix minimum",
+    "maxPrice": "Prix maximum",
+    "priceRange": "Prix {min} - {max}",
+    "priceUpTo": "Prix jusqu'à {max}",
+    "priceFrom": "Prix à partir de {min}",
+    "noValues": "Aucune valeur pour les résultats actuels.",
+    "showMore": "Afficher plus",
+    "showLess": "Afficher moins",
+    "noResults": "Aucun produit ne correspond à ces filtres.",
+    "loadError": "Impossible de charger les produits",
+    "productCount": "{count, plural, one {# produit} other {# produits}}"
+  },
+  "sort": {
+    "label": "Trier par :",
+    "title": "Trier par",
+    "relevance": "Pertinence",
+    "newest": "Nouveautés",
+    "priceAsc": "Prix croissant",
+    "priceDesc": "Prix décroissant"
+  },
+  "searchIn": {
+    "list": "Rechercher dans {name}",
+    "products": "Rechercher des produits",
+    "disabled": "Installez un moteur de recherche pour activer la recherche de produits"
+  },
+  "noProducts": "Aucun produit trouvé dans cette catégorie.",
+  "backToAll": "Retour à tous les produits"
+}

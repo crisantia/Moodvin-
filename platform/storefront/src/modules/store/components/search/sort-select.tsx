@@ -2,40 +2,43 @@
 
 import { PRODUCT_INDEX_NAME, priceAttribute } from "@/lib/search-client"
 import { ChevronUpDown } from "@medusajs/icons"
+import { useTranslations } from "next-intl"
 import { useSortBy } from "react-instantsearch"
 
+/** Etichette = chiavi di traduzione in store.sort. */
 export const getSortItems = (currencyCode: string) => {
   const minPrice = priceAttribute("min_price", currencyCode)
 
   return [
-    { value: PRODUCT_INDEX_NAME, label: "Relevance" },
+    { value: PRODUCT_INDEX_NAME, label: "relevance" as const },
     {
       value: `${PRODUCT_INDEX_NAME}/sort/created_at:desc`,
-      label: "Latest Arrivals",
+      label: "newest" as const,
     },
     {
       value: `${PRODUCT_INDEX_NAME}/sort/${minPrice}:asc`,
-      label: "Price: Low -> High",
+      label: "priceAsc" as const,
     },
     {
       value: `${PRODUCT_INDEX_NAME}/sort/${minPrice}:desc`,
-      label: "Price: High -> Low",
+      label: "priceDesc" as const,
     },
   ]
 }
 
 const SortSelect = ({ currencyCode }: { currencyCode: string }) => {
+  const t = useTranslations("store.sort")
   const { currentRefinement, options, refine } = useSortBy({
-    items: getSortItems(currencyCode),
+    items: getSortItems(currencyCode).map((item) => ({ ...item, label: t(item.label) })),
   })
 
   return (
     <div className="flex items-center gap-2 text-sm p-2 justify-between">
-      <span className="text-neutral-500">Sort by:</span>
+      <span className="text-neutral-500">{t("label")}</span>
       <div className="relative">
         <select
           className="w-full pr-8 overflow-hidden focus:outline-none appearance-none"
-          title="Sort by"
+          title={t("title")}
           value={currentRefinement}
           onChange={(event) => refine(event.target.value)}
           data-testid="sort-by-container"

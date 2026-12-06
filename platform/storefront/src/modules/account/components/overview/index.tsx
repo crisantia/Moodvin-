@@ -3,6 +3,7 @@ import PreviouslyPurchasedProducts from "@/modules/account/components/previously
 import { B2BCustomer } from "@/types/global"
 import { HttpTypes } from "@medusajs/types"
 import { Heading } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 
 type OverviewProps = {
   customer: B2BCustomer | null
@@ -11,15 +12,17 @@ type OverviewProps = {
 }
 
 const Overview = ({ customer, orders }: OverviewProps) => {
+  const t = useTranslations("account")
+
   return (
     <div data-testid="overview-page-wrapper">
       <div className="hidden small:block">
         <div className="text-xl-semi flex justify-between items-center mb-4">
           <span data-testid="welcome-message" data-value={customer?.first_name}>
-            Hello {customer?.first_name}
+            {t("nav.hello", { name: customer?.first_name ?? "" })}
           </span>
           <span className="text-small-regular text-ui-fg-base">
-            Signed in as:{" "}
+            {t("overview.signedInAs")}{" "}
             <span
               className="font-semibold"
               data-testid="customer-email"
@@ -33,7 +36,7 @@ const Overview = ({ customer, orders }: OverviewProps) => {
           <div className="flex flex-col gap-y-8 h-full col-span-1 row-span-2 flex-1">
             <div className="flex items-start gap-x-16 mb-6">
               <div className="flex flex-col gap-y-4">
-                <h3 className="text-large-semi">Profile</h3>
+                <h3 className="text-large-semi">{t("overview.profile")}</h3>
                 <div className="flex items-end gap-x-2">
                   <span
                     className="text-3xl-semi leading-none"
@@ -43,13 +46,13 @@ const Overview = ({ customer, orders }: OverviewProps) => {
                     {getProfileCompletion(customer)}%
                   </span>
                   <span className="uppercase text-base-regular text-ui-fg-subtle">
-                    Completed
+                    {t("overview.completed")}
                   </span>
                 </div>
               </div>
 
               <div className="flex flex-col gap-y-4">
-                <h3 className="text-large-semi">Addresses</h3>
+                <h3 className="text-large-semi">{t("overview.addresses")}</h3>
                 <div className="flex items-end gap-x-2">
                   <span
                     className="text-3xl-semi leading-none"
@@ -59,7 +62,7 @@ const Overview = ({ customer, orders }: OverviewProps) => {
                     {customer?.addresses?.length || 0}
                   </span>
                   <span className="uppercase text-base-regular text-ui-fg-subtle">
-                    Saved
+                    {t("overview.saved")}
                   </span>
                 </div>
               </div>
@@ -68,7 +71,7 @@ const Overview = ({ customer, orders }: OverviewProps) => {
             <div className="flex flex-col gap-y-4">
               <div className="flex items-center gap-x-2">
                 <Heading level="h3" className="text-xl text-neutral-950">
-                  Recent orders
+                  {t("overview.recentOrders")}
                 </Heading>
               </div>
               <div
@@ -80,7 +83,9 @@ const Overview = ({ customer, orders }: OverviewProps) => {
                     .slice(0, 5)
                     .map((order) => <OrderCard order={order} key={order.id} />)
                 ) : (
-                  <span data-testid="no-orders-message">No recent orders</span>
+                  <span data-testid="no-orders-message">
+                    {t("overview.noRecentOrders")}
+                  </span>
                 )}
               </div>
             </div>
@@ -88,7 +93,7 @@ const Overview = ({ customer, orders }: OverviewProps) => {
             <div className="flex flex-col gap-y-4">
               <div className="flex items-center gap-x-2">
                 <Heading level="h3" className="text-xl text-neutral-950">
-                  Previously purchased items
+                  {t("overview.previouslyPurchased")}
                 </Heading>
               </div>
               <div
@@ -99,7 +104,7 @@ const Overview = ({ customer, orders }: OverviewProps) => {
                   <PreviouslyPurchasedProducts orders={orders} />
                 ) : (
                   <span data-testid="no-previously-purchased-items-message">
-                    No previously purchased items
+                    {t("overview.noPreviouslyPurchased")}
                   </span>
                 )}
               </div>

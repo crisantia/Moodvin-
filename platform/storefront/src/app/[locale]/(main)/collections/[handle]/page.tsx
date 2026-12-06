@@ -4,6 +4,7 @@ import { getCountryCode } from "@/lib/i18n/server"
 import CollectionTemplate from "@/modules/collections/templates"
 import { SortOptions } from "@/modules/store/components/refinement-list/sort-products"
 import { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
 
 // Dinamica: prezzi dal paese scelto (cookie); generazione in anticipo per lingua non utile qui.
@@ -26,9 +27,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     notFound()
   }
 
+  const t = await getTranslations({ locale: params.locale, namespace: "store.meta" })
   const metadata = {
     title: `${collection.title} | ${BRAND.name}`,
-    description: `${collection.title} collection`,
+    description: t("collectionDescription", { name: collection.title }),
   } as Metadata
 
   return metadata

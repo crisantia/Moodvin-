@@ -1,0 +1,53 @@
+{
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+    "cartDescription": "Der gesuchte Warenkorb existiert nicht. Lösche die Cookies deines Browsers und versuche es erneut.",
+    "home": "Zur Startseite"
+  },
+  "policies": {
+    "unavailable": "Die Informationen für dieses Land wurden noch nicht veröffentlicht.",
+    "placeholder": "Vorläufiger Text: Er wird vor der Eröffnung des Shops durch die endgültigen Bedingungen ersetzt.",
+    "shippingRate": "Versandkosten",
+    "processingTime": "Bearbeitungszeit",
+    "deliveryTime": "Lieferzeit",
+    "free": "Kostenlos",
+    "businessDays": "{range} Werktage",
+    "afterDispatch": "{range} Werktage nach Versand"
+  },
+  "shipping": {
+    "metaTitle": "Versand",
+    "metaDescription": "Versandkosten und Lieferzeiten.",
+    "title": "Versand",
+    "intro": "Bestellungen nach {country} werden zu den unten angegebenen Kosten und Lieferzeiten versendet.",
+    "note": "Die verfügbaren Versandarten und die endgültigen Kosten werden an der Kasse angezeigt."
+  },
+  "returns": {
+    "metaTitle": "Rückgabe und Erstattung",
+    "metaDescription": "So gibst du einen Artikel zurück und erhältst eine Erstattung.",
+    "title": "Rückgabe und Erstattung",
+    "window": "Du kannst Artikel innerhalb von {days, plural, one {# Tag} other {# Tagen}} nach der Lieferung zurückgeben. Die Rücksendung erfolgt per Paketdienst.",
+    "free": "Die Rücksendung ist kostenlos.",
+    "paid": "Die Kosten der Rücksendung trägt der Kunde."
+  },
+  "privacy": {
+    "metaTitle": "Datenschutz",
+    "metaDescription": "Wie {brand} personenbezogene Daten erhebt und verwendet.",
+    "title": "Datenschutzerklärung",
+    "collect": "{brand} erhebt die Daten, die du an der Kasse eingibst, wie Name, E-Mail-Adresse und Lieferadresse, um deine Bestellung zu bearbeiten und zu liefern.",
+    "payments": "Zahlungsdaten werden von unserem Zahlungsanbieter verarbeitet und nicht vom Shop gespeichert. Cookies werden verwendet, um deinen Warenkorb und deine Anmeldung zu speichern."
+  },
+  "terms": {
+    "metaTitle": "AGB",
+    "metaDescription": "Die Bedingungen für Einkäufe bei {brand}.",
+    "title": "Allgemeine Geschäftsbedingungen",
+    "agreement": "Mit einer Bestellung bei {brand} akzeptierst du diese Bedingungen. Preise, Verfügbarkeit und Versandoptionen werden auf den Produktseiten und an der Kasse angezeigt und können sich ohne Vorankündigung ändern.",
+    "confirmation": "Bestellungen werden nach Zahlungseingang per E-Mail bestätigt. Rückgaben und Erstattungen richten sich nach unseren Rückgabebedingungen."
+  },
+  "contact": {
+    "metaTitle": "Kontakt",
+    "metaDescription": "So erreichst du {brand}.",
+    "title": "Kontakt",
+    "body": "Fragen zu einer Bestellung, zum Versand oder zu einer Rücksendung? Kontaktiere den Kundenservice von {brand} und gib deine Bestellnummer an."
+  }
+}

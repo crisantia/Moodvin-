@@ -1,4 +1,5 @@
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
+import { useTranslations } from "next-intl"
 
 const StoreBreadcrumbItem = ({
   title,
@@ -20,11 +21,12 @@ const StoreBreadcrumbItem = ({
 }
 
 const StoreBreadcrumb = () => {
+  const t = useTranslations("store.breadcrumb")
   return (
     <ul className="flex items-center gap-x-3 text-sm">
-      <StoreBreadcrumbItem title="Products" key="base" />
+      <StoreBreadcrumbItem title={t("products")} key="base" />
       <span className="text-neutral-500">{">"}</span>
-      <StoreBreadcrumbItem title="All products" handle="/store" />
+      <StoreBreadcrumbItem title={t("all")} handle="/store" />
     </ul>
   )
 }

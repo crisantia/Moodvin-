@@ -1,0 +1,86 @@
+{
+  "nextStep": "Next step",
+  "reviewOrder": "Review order",
+  "edit": "Edit",
+  "backToCart": "Back to shopping cart",
+  "meta": {
+    "title": "Checkout"
+  },
+  "address": {
+    "choose": "Choose an address",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "company": "Company name",
+    "address": "Address",
+    "postalCode": "Postal code",
+    "city": "City",
+    "province": "Province",
+    "country": "Country",
+    "useSaved": "Hi {name}, do you want to use one of your saved addresses?"
+  },
+  "billing": {
+    "title": "Billing address",
+    "sameAsShipping": "Same as shipping address"
+  },
+  "shippingAddress": {
+    "title": "Shipping address"
+  },
+  "delivery": {
+    "title": "Delivery method"
+  },
+  "company": {
+    "title": "Company",
+    "onBehalf": "Order on behalf of {name}",
+    "custom": "Custom checkout"
+  },
+  "contact": {
+    "title": "Contact details",
+    "email": "Email",
+    "invoiceRecipient": "Invoice recipient",
+    "costCenter": "Cost center",
+    "requisitionNumber": "Requisition number",
+    "doorCode": "Door code / goods mark",
+    "notes": "Notes",
+    "notesHint": "The note will only appear on the invoice and order confirmation and will not be read by the merchant.",
+    "noteSummary": "Note: {note}"
+  },
+  "payment": {
+    "title": "Payment method",
+    "enterDetails": "Enter your payment details:",
+    "loadError": "Could not load the payment methods.",
+    "giftCard": "Gift card",
+    "enterDetailsButton": "Enter payment details",
+    "method": "Payment method",
+    "select": "Select a payment method",
+    "placeOrder": "Place order",
+    "statusError": "An error occurred, status: {status}",
+    "unknownError": "An unknown error occurred, please try again.",
+    "processError": "Could not process the payment. Please try again.",
+    "testAttention": "Attention:",
+    "testOnly": "for testing purposes only."
+  },
+  "approval": {
+    "requiresBoth": "This order requires approval by both a company admin and a sales manager.",
+    "requiresAdmin": "This order requires approval by a company admin.",
+    "requiresSalesManager": "This order requires approval by a sales manager.",
+    "requested": "Approval requested",
+    "request": "Request approval"
+  },
+  "review": {
+    "agreement": "By completing this order, I agree to {brand}'s <terms>Terms of Sale ↗</terms> and <privacy>Privacy Policy ↗</privacy>.",
+    "placeOrder": "Place order"
+  },
+  "promotion": {
+    "enter": "Enter promotion code",
+    "inputLabel": "Promotion code",
+    "apply": "Apply",
+    "applied": "{count, plural, one {Promotion applied:} other {Promotions applied:}}",
+    "remove": "Remove discount code from order"
+  },
+  "guest": {
+    "title": "Already have an account?",
+    "body": "Sign in to use your saved addresses, or continue as a guest: all you need is your email and address.",
+    "login": "Sign in"
+  }
+}

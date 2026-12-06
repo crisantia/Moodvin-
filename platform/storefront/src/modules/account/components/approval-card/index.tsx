@@ -1,3 +1,4 @@
+import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import { retrieveCart } from "@/lib/data/cart"
 import { convertToLocale } from "@/lib/util/money"
 import ApprovalCardActions from "@/modules/account/components/approval-card-actions"
@@ -7,6 +8,7 @@ import { ApprovalStatusType } from "@/types/approval"
 import { B2BCart } from "@/types/global"
 import { CheckMini, XMarkMini } from "@medusajs/icons"
 import { clx, Container, Text } from "@medusajs/ui"
+import { getFormatter, getTranslations, getLocale } from "next-intl/server"
 import Image from "next/image"
 
 type ApprovalCardProps = {
@@ -19,10 +21,16 @@ export default async function ApprovalCard({
   type = "customer",
 }: ApprovalCardProps) {
   const cart = await retrieveCart(cartWithApprovals.id)
+  const moneyLocale = LOCALE_TAGS[(await getLocale()) as Locale]
 
   if (!cart) {
     return null
   }
+
+  const t = await getTranslations("account")
+  const format = await getFormatter()
+  const formatDate = (date: Date) =>
+    format.dateTime(date, { year: "numeric", month: "numeric", day: "numeric" })
 
   const createdAt = new Date(cart.created_at!)
   const updatedAt = new Date(cart.updated_at!)
@@ -75,11 +83,7 @@ export default async function ApprovalCard({
           data-testid="order-created-at"
         >
           <CalendarIcon className="inline-block mr-1" />
-          {createdAt.toLocaleDateString("en-GB", {
-            year: "numeric",
-            month: "numeric",
-            day: "numeric",
-          })}
+          {formatDate(createdAt)}
         </div>
 
         <div className="flex items-center text-small-regular">
@@ -91,21 +95,11 @@ export default async function ApprovalCard({
           cartWithApprovals.completed_at ? (
             <Text className="flex items-center gap-x-1 text-xs text-grey-500">
               <CheckMini className="inline-block" />
-              Order completed at{" "}
-              {updatedAt.toLocaleDateString("en-GB", {
-                year: "numeric",
-                month: "numeric",
-                day: "numeric",
-              })}
+              {t("approvals.orderCompletedAt", { date: formatDate(updatedAt) })}
             </Text>
           ) : (
             <Text className="flex items-center gap-x-1 text-xs text-grey-500">
-              Approved at{" "}
-              {updatedAt.toLocaleDateString("en-GB", {
-                year: "numeric",
-                month: "numeric",
-                day: "numeric",
-              })}
+              {t("approvals.approvedAt", { date: formatDate(updatedAt) })}
               <CheckMini className="inline-block" />
             </Text>
           )
@@ -116,12 +110,7 @@ export default async function ApprovalCard({
           <div className="flex items-center text-small-regular">
             <XMarkMini className="inline-block mr-1" />
             <span data-testid="order-display-id">
-              Rejected at{" "}
-              {updatedAt.toLocaleDateString("en-GB", {
-                year: "numeric",
-                month: "numeric",
-                day: "numeric",
-              })}
+              {t("approvals.rejectedAt", { date: formatDate(updatedAt) })}
             </span>
           </div>
         )}
@@ -130,15 +119,15 @@ export default async function ApprovalCard({
       <div className="flex gap-x-4 divide-gray-200 small:justify-normal justify-between w-full small:w-auto">
         <div className="flex items-center text-small-regular text-ui-fg-base">
           <span className="px-2" data-testid="order-amount">
-            {convertToLocale({
+            {convertToLocale({ locale: moneyLocale,
               amount: cart.total,
               currency_code: cart.currency_code,
             })}
           </span>
           {"·"}
-          <span className="px-2">{`${numberOfLines} ${
-            numberOfLines > 1 ? "items" : "item"
-          }`}</span>
+          <span className="px-2">
+            {t("common.items", { count: numberOfLines })}
+          </span>
           {type === "admin" && (
             <ApprovalCardActions cartWithApprovals={cartWithApprovals} />
           )}

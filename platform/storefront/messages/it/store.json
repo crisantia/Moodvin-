@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "title": "Negozio",
+    "description": "Scopri tutti i nostri prodotti.",
+    "categoryDescription": "Prodotti della categoria {name}.",
+    "collectionDescription": "Collezione {name}."
+  },
+  "search": {
+    "title": "Cerca",
+    "resultsFor": "Risultati per \"{query}\"",
+    "count": "{count, plural, =0 {Nessun prodotto trovato} one {# prodotto trovato} other {# prodotti trovati}}",
+    "noResults": "Nessun prodotto corrisponde alla ricerca. Prova con un'altra parola."
+  },
+  "breadcrumb": {
+    "products": "Prodotti",
+    "all": "Tutti i prodotti"
+  },
+  "filters": {
+    "label": "Filtri:",
+    "clearAll": "Rimuovi tutti",
+    "clear": "Rimuovi",
+    "options": "Opzioni",
+    "noOptions": "Nessuna opzione per i risultati attuali.",
+    "categories": "Categorie",
+    "labels": "Etichette",
+    "offers": "Offerte",
+    "onSale": "In offerta",
+    "price": "Prezzo",
+    "reset": "Reimposta",
+    "noPriceRange": "Nessuna fascia di prezzo per i risultati attuali.",
+    "minPrice": "Prezzo minimo",
+    "maxPrice": "Prezzo massimo",
+    "priceRange": "Prezzo {min} - {max}",
+    "priceUpTo": "Prezzo fino a {max}",
+    "priceFrom": "Prezzo da {min}",
+    "noValues": "Nessun valore per i risultati attuali.",
+    "showMore": "Mostra di più",
+    "showLess": "Mostra meno",
+    "noResults": "Nessun prodotto corrisponde a questi filtri.",
+    "loadError": "Impossibile caricare i prodotti",
+    "productCount": "{count, plural, one {# prodotto} other {# prodotti}}"
+  },
+  "sort": {
+    "label": "Ordina per:",
+    "title": "Ordina per",
+    "relevance": "Rilevanza",
+    "newest": "Ultimi arrivi",
+    "priceAsc": "Prezzo: dal più basso",
+    "priceDesc": "Prezzo: dal più alto"
+  },
+  "searchIn": {
+    "list": "Cerca in {name}",
+    "products": "Cerca nei prodotti",
+    "disabled": "Installa un provider di ricerca per abilitare la ricerca prodotti"
+  },
+  "noProducts": "Nessun prodotto trovato in questa categoria.",
+  "backToAll": "Torna a tutti i prodotti"
+}

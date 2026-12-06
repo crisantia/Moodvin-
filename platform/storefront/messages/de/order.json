@@ -1,0 +1,45 @@
+{
+  "billingAddress": "Rechnungsadresse",
+  "deliveryAddress": "Lieferadresse",
+  "original": "Ursprünglich:",
+  "back": "Zurück",
+  "meta": {
+    "title": "Bestellung bestätigt",
+    "description": "Dein Kauf war erfolgreich"
+  },
+  "help": {
+    "title": "Brauchst du Hilfe?",
+    "contact": "Kontakt",
+    "returns": "Rücksendungen & Umtausch"
+  },
+  "details": {
+    "title": "Details",
+    "number": "Bestellnummer",
+    "date": "Bestelldatum",
+    "emailSent": "Wir haben die Bestellbestätigung an <b>{email}</b> gesendet."
+  },
+  "summary": {
+    "title": "Bestellübersicht",
+    "subtotal": "Zwischensumme",
+    "discount": "Rabatt",
+    "shipping": "Versand",
+    "taxes": "Steuern",
+    "total": "Gesamt"
+  },
+  "payment": {
+    "title": "Zahlung",
+    "method": "Zahlungsart",
+    "details": "Zahlungsdetails",
+    "paidAt": "{amount} bezahlt am {date}"
+  },
+  "completed": {
+    "thanks": "Vielen Dank!",
+    "placed": "Deine Bestellung wurde erfolgreich aufgegeben.",
+    "summary": "Übersicht",
+    "createAccount": {
+      "title": "Beim nächsten Mal schneller bestellen?",
+      "body": "Erstellen Sie ein Konto, um Adressen zu speichern und Ihre Bestellungen zu verfolgen.",
+      "cta": "Konto erstellen"
+    }
+  }
+}

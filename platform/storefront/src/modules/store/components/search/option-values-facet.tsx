@@ -1,6 +1,7 @@
 "use client"
 
 import { Text, clx } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 import { useMemo } from "react"
 import { useRefinementList } from "react-instantsearch"
 
@@ -29,6 +30,7 @@ const splitOptionValue = (raw: string) => {
 }
 
 const OptionValuesFacet = () => {
+  const t = useTranslations("store.filters")
   const { items, refine } = useRefinementList({
     attribute: OPTION_VALUES_ATTRIBUTE,
     limit: OPTION_VALUES_LIMIT,
@@ -64,10 +66,10 @@ const OptionValuesFacet = () => {
   }, [items])
 
   return (
-    <FacetSection value={OPTION_VALUES_ATTRIBUTE} title="Options">
+    <FacetSection value={OPTION_VALUES_ATTRIBUTE} title={t("options")}>
       {groups.length === 0 ? (
         <Text className="text-xs text-neutral-500">
-          No options for the current results.
+          {t("noOptions")}
         </Text>
       ) : (
         <div className="flex flex-col gap-y-4">

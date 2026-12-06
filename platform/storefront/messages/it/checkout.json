@@ -1,0 +1,86 @@
+{
+  "nextStep": "Continua",
+  "reviewOrder": "Rivedi l'ordine",
+  "edit": "Modifica",
+  "backToCart": "Torna al carrello",
+  "meta": {
+    "title": "Pagamento"
+  },
+  "address": {
+    "choose": "Scegli un indirizzo",
+    "firstName": "Nome",
+    "lastName": "Cognome",
+    "phone": "Telefono",
+    "company": "Ragione sociale",
+    "address": "Indirizzo",
+    "postalCode": "CAP",
+    "city": "Città",
+    "province": "Provincia",
+    "country": "Paese",
+    "useSaved": "Ciao {name}, vuoi usare uno dei tuoi indirizzi salvati?"
+  },
+  "billing": {
+    "title": "Indirizzo di fatturazione",
+    "sameAsShipping": "Uguale all'indirizzo di spedizione"
+  },
+  "shippingAddress": {
+    "title": "Indirizzo di spedizione"
+  },
+  "delivery": {
+    "title": "Metodo di consegna"
+  },
+  "company": {
+    "title": "Azienda",
+    "onBehalf": "Ordina per conto di {name}",
+    "custom": "Pagamento personalizzato"
+  },
+  "contact": {
+    "title": "Dati di contatto",
+    "email": "Email",
+    "invoiceRecipient": "Destinatario della fattura",
+    "costCenter": "Centro di costo",
+    "requisitionNumber": "Numero di richiesta d'acquisto",
+    "doorCode": "Codice citofono / segno di riconoscimento merce",
+    "notes": "Note",
+    "notesHint": "La nota comparirà solo sulla fattura e sulla conferma d'ordine e non verrà letta dal venditore.",
+    "noteSummary": "Nota: {note}"
+  },
+  "payment": {
+    "title": "Metodo di pagamento",
+    "enterDetails": "Inserisci i dati di pagamento:",
+    "loadError": "Impossibile caricare i metodi di pagamento.",
+    "giftCard": "Carta regalo",
+    "enterDetailsButton": "Inserisci i dati di pagamento",
+    "method": "Metodo di pagamento",
+    "select": "Seleziona un metodo di pagamento",
+    "placeOrder": "Conferma l'ordine",
+    "statusError": "Si è verificato un errore, stato: {status}",
+    "unknownError": "Si è verificato un errore sconosciuto, riprova.",
+    "processError": "Impossibile elaborare il pagamento. Riprova.",
+    "testAttention": "Attenzione:",
+    "testOnly": "solo a scopo di test."
+  },
+  "approval": {
+    "requiresBoth": "Questo ordine richiede l'approvazione sia di un amministratore aziendale sia di un responsabile commerciale.",
+    "requiresAdmin": "Questo ordine richiede l'approvazione di un amministratore aziendale.",
+    "requiresSalesManager": "Questo ordine richiede l'approvazione di un responsabile commerciale.",
+    "requested": "Approvazione richiesta",
+    "request": "Richiedi approvazione"
+  },
+  "review": {
+    "agreement": "Completando l'ordine accetto le <terms>Condizioni di vendita ↗</terms> e la <privacy>Privacy Policy ↗</privacy> di {brand}.",
+    "placeOrder": "Conferma l'ordine"
+  },
+  "promotion": {
+    "enter": "Inserisci un codice promozionale",
+    "inputLabel": "Codice promozionale",
+    "apply": "Applica",
+    "applied": "{count, plural, one {Promozione applicata:} other {Promozioni applicate:}}",
+    "remove": "Rimuovi il codice sconto dall'ordine"
+  },
+  "guest": {
+    "title": "Hai già un account?",
+    "body": "Accedi per usare gli indirizzi salvati, oppure continua come ospite: bastano email e indirizzo.",
+    "login": "Accedi"
+  }
+}

@@ -1,5 +1,6 @@
 "use client"
 
+import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import { setShippingMethod } from "@/lib/data/cart"
 import { convertToLocale } from "@/lib/util/money"
 import ErrorMessage from "@/modules/checkout/components/error-message"
@@ -11,6 +12,7 @@ import { RadioGroup, Radio as RadioGroupOption } from "@headlessui/react"
 import { CheckCircleSolid } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import { Container, Heading, Text, clx } from "@medusajs/ui"
+import { useTranslations, useLocale } from "next-intl"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 
@@ -23,6 +25,8 @@ const Shipping: React.FC<ShippingProps> = ({
   cart,
   availableShippingMethods,
 }) => {
+  const moneyLocale = LOCALE_TAGS[useLocale() as Locale]
+  const t = useTranslations("checkout")
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -74,7 +78,7 @@ const Shipping: React.FC<ShippingProps> = ({
                 !isOpen && cart.shipping_methods?.length === 0,
             })}
           >
-            Delivery Method
+            {t("delivery.title")}
             {!isOpen && (cart.shipping_methods?.length ?? 0) > 0 && (
               <CheckCircleSolid />
             )}
@@ -90,7 +94,7 @@ const Shipping: React.FC<ShippingProps> = ({
                   className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
                   data-testid="edit-delivery-button"
                 >
-                  Edit
+                  {t("edit")}
                 </button>
               </Text>
             )}
@@ -123,7 +127,7 @@ const Shipping: React.FC<ShippingProps> = ({
                       <span className="text-base-regular">{option.name}</span>
                     </div>
                     <span className="justify-self-end text-ui-fg-base">
-                      {convertToLocale({
+                      {convertToLocale({ locale: moneyLocale,
                         amount: option.amount!,
                         currency_code: cart?.currency_code,
                       })}
@@ -148,7 +152,7 @@ const Shipping: React.FC<ShippingProps> = ({
               disabled={!cart.shipping_methods?.[0]}
               data-testid="submit-delivery-option-button"
             >
-              Next step
+              {t("nextStep")}
             </Button>
           </div>
         </div>
@@ -159,7 +163,7 @@ const Shipping: React.FC<ShippingProps> = ({
             <div className="flex flex-col w-full">
               <Text className="txt-medium text-ui-fg-subtle">
                 {selectedShippingMethod?.name}{" "}
-                {convertToLocale({
+                {convertToLocale({ locale: moneyLocale,
                   amount: selectedShippingMethod?.amount!,
                   currency_code: cart?.currency_code,
                 })}

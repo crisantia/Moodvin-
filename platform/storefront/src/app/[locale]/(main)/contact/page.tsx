@@ -1,23 +1,28 @@
 import { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 
 import { STORE_NAME } from "@/lib/util/site"
 import { PlaceholderNotice, PolicyPage } from "@/modules/policies/templates"
 
 // Dinamica: dipende da negozio (host), lingua e paese della richiesta.
+// Testo legale in bozza: da far rivedere a un avvocato prima dell'apertura.
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `How to contact ${STORE_NAME}.`,
+type Props = { params: Promise<{ locale: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "pages.contact" })
+  return { title: t("metaTitle"), description: t("metaDescription", { brand: STORE_NAME }) }
 }
 
-export default function ContactPage() {
+export default async function ContactPage({ params }: Props) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "pages.contact" })
+
   return (
-    <PolicyPage title="Contact">
+    <PolicyPage title={t("title")}>
       <PlaceholderNotice />
-      <p>
-        Questions about an order, shipping or returns? Contact {STORE_NAME}{" "}
-        customer service and include your order number.
-      </p>
+      <p>{t("body", { brand: STORE_NAME })}</p>
     </PolicyPage>
   )
 }

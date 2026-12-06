@@ -1,0 +1,23 @@
+{
+  "cartTotals": {
+    "subtotal": "Subtotal (sin envío ni impuestos)",
+    "discount": "Descuento",
+    "shipping": "Envío",
+    "taxes": "Impuestos",
+    "giftCard": "Tarjeta regalo",
+    "total": "Total"
+  },
+  "actions": {
+    "remove": "Eliminar",
+    "cancel": "Cancelar",
+    "continue": "Continuar",
+    "close": "Cerrar"
+  },
+  "freeShipping": {
+    "unlocked": "¡Envío gratis desbloqueado!",
+    "unlock": "Consigue el envío gratis",
+    "remaining": "Solo faltan <b>{amount}</b>",
+    "viewCart": "Ver carrito",
+    "viewProducts": "Ver productos"
+  }
+}

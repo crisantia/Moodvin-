@@ -1,0 +1,12 @@
+{
+  "button": "Pays, langue et devise",
+  "title": "Pays et langue",
+  "shipTo": "Livrer en",
+  "language": "Langue",
+  "currency": "Devise",
+  "currencyHint": "La devise dépend du pays de livraison.",
+  "save": "Enregistrer",
+  "saving": "Mise à jour…",
+  "close": "Fermer",
+  "shipToLabel": "Livrer en :"
+}

@@ -1,9 +1,11 @@
 "use client"
 
+import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import { indexedCurrency, priceAttribute } from "@/lib/search-client"
 import { convertToLocale } from "@/lib/util/money"
 import { Text } from "@medusajs/ui"
 import { useEffect, useRef, useState } from "react"
+import { useTranslations, useLocale } from "next-intl"
 import { useRange } from "react-instantsearch"
 
 import FacetSection from "./facet-section"
@@ -24,6 +26,8 @@ const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max)
 
 const PriceRangeFacet = ({ currencyCode }: { currencyCode: string }) => {
+  const moneyLocale = LOCALE_TAGS[useLocale() as Locale]
+  const t = useTranslations("store.filters")
   const { start, range, refine } = useRange({
     attribute: priceAttribute("min_price", currencyCode),
   })
@@ -84,16 +88,16 @@ const PriceRangeFacet = ({ currencyCode }: { currencyCode: string }) => {
       className="self-start text-xs text-neutral-600 underline hover:text-neutral-900"
       data-testid="facet-price-reset"
     >
-      Reset
+      {t("reset")}
     </button>
   ) : null
 
   if (!hasTrack) {
     return (
-      <FacetSection value={PRICE_ATTRIBUTE} title="Price">
+      <FacetSection value={PRICE_ATTRIBUTE} title={t("price")}>
         <div className="flex flex-col gap-y-2">
           <Text className="text-xs text-neutral-500">
-            No price range for the current results.
+            {t("noPriceRange")}
           </Text>
           {reset}
         </div>
@@ -102,7 +106,7 @@ const PriceRangeFacet = ({ currencyCode }: { currencyCode: string }) => {
   }
 
   const format = (amount: number) =>
-    convertToLocale({
+    convertToLocale({ locale: moneyLocale,
       amount,
       currency_code: indexedCurrency(currencyCode),
     })
@@ -134,7 +138,7 @@ const PriceRangeFacet = ({ currencyCode }: { currencyCode: string }) => {
   }
 
   return (
-    <FacetSection value={PRICE_ATTRIBUTE} title="Price">
+    <FacetSection value={PRICE_ATTRIBUTE} title={t("price")}>
       <div className="flex flex-col gap-y-3">
         <style>{PRICE_RANGE_STYLES}</style>
 
@@ -163,7 +167,7 @@ const PriceRangeFacet = ({ currencyCode }: { currencyCode: string }) => {
           <input
             {...inputProps}
             ref={minInputRef}
-            aria-label="Minimum price"
+            aria-label={t("minPrice")}
             value={values[0]}
             onInput={onInput(0)}
             onChange={onInput(0)}
@@ -172,7 +176,7 @@ const PriceRangeFacet = ({ currencyCode }: { currencyCode: string }) => {
           <input
             {...inputProps}
             ref={maxInputRef}
-            aria-label="Maximum price"
+            aria-label={t("maxPrice")}
             value={values[1]}
             onInput={onInput(1)}
             onChange={onInput(1)}

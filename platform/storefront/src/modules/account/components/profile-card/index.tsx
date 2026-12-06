@@ -6,9 +6,11 @@ import Input from "@/modules/common/components/input"
 import { B2BCustomer } from "@/types/global"
 import { HttpTypes } from "@medusajs/types"
 import { Container, Text, clx, toast } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 
 const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
+  const t = useTranslations("account")
   const [isEditing, setIsEditing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
 
@@ -23,12 +25,12 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
   const handleSave = async () => {
     setIsSaving(true)
     await updateCustomer(customerData).catch(() => {
-      toast.error("Error updating customer")
+      toast.error(t("profile.updateError"))
     })
     setIsSaving(false)
     setIsEditing(false)
 
-    toast.success("Customer updated")
+    toast.success(t("profile.updated"))
   }
 
   return (
@@ -50,9 +52,11 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
           }}
         >
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">First Name</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.firstName")}
+            </Text>
             <Input
-              label="First Name"
+              label={t("fields.firstName")}
               name="first_name"
               value={customerData.first_name ?? ""}
               onChange={(e) =>
@@ -64,9 +68,11 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
             />
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Last Name</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.lastName")}
+            </Text>
             <Input
-              label="Last Name"
+              label={t("fields.lastName")}
               name="last_name"
               value={customerData.last_name ?? ""}
               onChange={(e) =>
@@ -78,13 +84,17 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
             />
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Email</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.email")}
+            </Text>
             <Text className=" text-neutral-500">{customer.email}</Text>
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Phone</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.phone")}
+            </Text>
             <Input
-              label="Phone"
+              label={t("fields.phone")}
               name="phone"
               value={customerData.phone ?? ""}
               onChange={(e) =>
@@ -103,19 +113,27 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
           )}
         >
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">First Name</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.firstName")}
+            </Text>
             <Text className=" text-neutral-500">{customer.first_name}</Text>
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Last Name</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.lastName")}
+            </Text>
             <Text className=" text-neutral-500">{customer.last_name}</Text>
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Email</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.email")}
+            </Text>
             <Text className=" text-neutral-500">{customer.email}</Text>
           </div>
           <div className="flex flex-col gap-y-2">
-            <Text className="font-medium text-neutral-950">Phone</Text>
+            <Text className="font-medium text-neutral-950">
+              {t("fields.phone")}
+            </Text>
             <Text className=" text-neutral-500">{customer.phone}</Text>
           </div>
         </div>
@@ -128,19 +146,19 @@ const ProfileCard = ({ customer }: { customer: B2BCustomer }) => {
                 onClick={() => setIsEditing(false)}
                 disabled={isSaving}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button
                 variant="primary"
                 onClick={handleSave}
                 isLoading={isSaving}
               >
-                Save
+                {t("common.save")}
               </Button>
             </>
           ) : (
             <Button variant="secondary" onClick={() => setIsEditing(true)}>
-              Edit
+              {t("common.edit")}
             </Button>
           )}
         </div>

@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "title": "Shop",
+    "description": "Entdecke alle unsere Produkte.",
+    "categoryDescription": "Produkte der Kategorie {name}.",
+    "collectionDescription": "Kollektion {name}."
+  },
+  "search": {
+    "title": "Suche",
+    "resultsFor": "Ergebnisse für „{query}“",
+    "count": "{count, plural, =0 {Keine Produkte gefunden} one {# Produkt gefunden} other {# Produkte gefunden}}",
+    "noResults": "Keine Produkte passen zu deiner Suche. Versuche es mit einem anderen Begriff."
+  },
+  "breadcrumb": {
+    "products": "Produkte",
+    "all": "Alle Produkte"
+  },
+  "filters": {
+    "label": "Filter:",
+    "clearAll": "Alle entfernen",
+    "clear": "Entfernen",
+    "options": "Optionen",
+    "noOptions": "Keine Optionen für die aktuellen Ergebnisse.",
+    "categories": "Kategorien",
+    "labels": "Labels",
+    "offers": "Angebote",
+    "onSale": "Im Angebot",
+    "price": "Preis",
+    "reset": "Zurücksetzen",
+    "noPriceRange": "Keine Preisspanne für die aktuellen Ergebnisse.",
+    "minPrice": "Mindestpreis",
+    "maxPrice": "Höchstpreis",
+    "priceRange": "Preis {min} - {max}",
+    "priceUpTo": "Preis bis {max}",
+    "priceFrom": "Preis ab {min}",
+    "noValues": "Keine Werte für die aktuellen Ergebnisse.",
+    "showMore": "Mehr anzeigen",
+    "showLess": "Weniger anzeigen",
+    "noResults": "Keine Produkte passen zu diesen Filtern.",
+    "loadError": "Produkte konnten nicht geladen werden",
+    "productCount": "{count, plural, one {# Produkt} other {# Produkte}}"
+  },
+  "sort": {
+    "label": "Sortieren nach:",
+    "title": "Sortieren nach",
+    "relevance": "Relevanz",
+    "newest": "Neuheiten",
+    "priceAsc": "Preis: aufsteigend",
+    "priceDesc": "Preis: absteigend"
+  },
+  "searchIn": {
+    "list": "In {name} suchen",
+    "products": "Produkte durchsuchen",
+    "disabled": "Installiere einen Suchanbieter, um die Produktsuche zu aktivieren"
+  },
+  "noProducts": "Keine Produkte in dieser Kategorie gefunden.",
+  "backToAll": "Zurück zu allen Produkten"
+}

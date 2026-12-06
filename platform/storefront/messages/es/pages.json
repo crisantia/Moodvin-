@@ -1,0 +1,53 @@
+{
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "La página que buscas no existe o se ha movido.",
+    "cartDescription": "El carrito que buscas no existe. Borra las cookies del navegador e inténtalo de nuevo.",
+    "home": "Volver al inicio"
+  },
+  "policies": {
+    "unavailable": "La información para este país aún no se ha publicado.",
+    "placeholder": "Texto provisional: se sustituirá por las condiciones definitivas antes de la apertura de la tienda.",
+    "shippingRate": "Gastos de envío",
+    "processingTime": "Tiempo de preparación",
+    "deliveryTime": "Plazo de entrega",
+    "free": "Gratis",
+    "businessDays": "{range} días laborables",
+    "afterDispatch": "{range} días laborables desde el envío"
+  },
+  "shipping": {
+    "metaTitle": "Envíos",
+    "metaDescription": "Gastos y plazos de entrega.",
+    "title": "Envíos",
+    "intro": "Los pedidos a {country} se envían con los gastos y plazos indicados a continuación.",
+    "note": "Los métodos de envío disponibles y el coste final se muestran en el checkout."
+  },
+  "returns": {
+    "metaTitle": "Devoluciones y reembolsos",
+    "metaDescription": "Cómo devolver un artículo y obtener el reembolso.",
+    "title": "Devoluciones y reembolsos",
+    "window": "Puedes devolver los artículos en un plazo de {days, plural, one {# día} other {# días}} desde la entrega. Las devoluciones se envían por mensajería.",
+    "free": "El envío de la devolución es gratuito.",
+    "paid": "Los gastos de envío de la devolución corren a cargo del cliente."
+  },
+  "privacy": {
+    "metaTitle": "Privacidad",
+    "metaDescription": "Cómo {brand} recopila y utiliza los datos personales.",
+    "title": "Política de privacidad",
+    "collect": "{brand} recopila los datos que introduces en el checkout, como tu nombre, correo electrónico y dirección de envío, para procesar y entregar tu pedido.",
+    "payments": "Los datos de pago los gestiona nuestro proveedor de pagos y la tienda no los guarda. Las cookies se usan para mantener tu carrito y tu sesión."
+  },
+  "terms": {
+    "metaTitle": "Condiciones de venta",
+    "metaDescription": "Las condiciones que se aplican a las compras en {brand}.",
+    "title": "Condiciones de venta",
+    "agreement": "Al realizar un pedido en {brand} aceptas estas condiciones. Los precios, la disponibilidad de los productos y las opciones de envío se muestran en las páginas de producto y en el checkout, y pueden cambiar sin previo aviso.",
+    "confirmation": "Los pedidos se confirman por correo electrónico una vez recibido el pago. Las devoluciones y reembolsos siguen nuestra política de devoluciones."
+  },
+  "contact": {
+    "metaTitle": "Contacto",
+    "metaDescription": "Cómo contactar con {brand}.",
+    "title": "Contacto",
+    "body": "¿Preguntas sobre un pedido, un envío o una devolución? Contacta con el servicio de atención al cliente de {brand} e indica tu número de pedido."
+  }
+}

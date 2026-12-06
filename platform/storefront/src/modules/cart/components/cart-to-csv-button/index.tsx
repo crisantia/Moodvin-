@@ -4,6 +4,7 @@ import { cartToCsv } from "@/lib/util/convert-cart-to-csv"
 import Button from "@/modules/common/components/button"
 import { B2BCart } from "@/types"
 import { Text } from "@medusajs/ui"
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 
 type CartToCsvButtonProps = {
@@ -11,6 +12,7 @@ type CartToCsvButtonProps = {
 }
 
 const CartToCsvButton = ({ cart }: CartToCsvButtonProps) => {
+  const t = useTranslations("cart.csv")
   const [isExportingCart, setIsExportingCart] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -27,7 +29,7 @@ const CartToCsvButton = ({ cart }: CartToCsvButtonProps) => {
           suggestedName: "cart.csv",
           startIn: "downloads",
           types: [
-            { description: "CSV File", accept: { "text/csv": [".csv"] } },
+            { description: t("fileType"), accept: { "text/csv": [".csv"] } },
           ],
         })
         const writable = await fileHandle.createWritable()
@@ -57,7 +59,7 @@ const CartToCsvButton = ({ cart }: CartToCsvButtonProps) => {
         onClick={handleExportCart}
         isLoading={isExportingCart}
       >
-        Export Cart (.csv)
+        {t("export")}
       </Button>
       {error && <Text className="text-red-500">{error}</Text>}
     </div>

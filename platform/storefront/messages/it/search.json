@@ -1,0 +1,10 @@
+{
+  "open": "Cerca prodotti",
+  "title": "Cerca prodotti",
+  "placeholder": "Cerca prodotti",
+  "idle": "Inizia a scrivere per cercare.",
+  "error": "Ricerca non riuscita",
+  "noResults": "Nessun prodotto trovato per \"{query}\".",
+  "categories": "Categorie",
+  "submit": "Cerca"
+}
