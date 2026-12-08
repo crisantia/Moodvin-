@@ -3,6 +3,8 @@ import { APPROVAL_MODULE } from "./src/modules/approval";
 import { COMPANY_MODULE } from "./src/modules/company";
 import { CJ_DROPSHIPPING_MODULE } from "./src/modules/cj-dropshipping";
 import { PRICE_HISTORY_MODULE } from "./src/modules/price-history";
+import { STORE_SETTINGS_MODULE } from "./src/modules/store-settings";
+import { BUNDLE_MODULE } from "./src/modules/bundle";
 import { loadEnv, defineConfig, Modules } from "@medusajs/framework/utils";
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd());
@@ -15,6 +17,10 @@ const modules: Record<string, ModuleDeclaration> = {
   [APPROVAL_MODULE]: { resolve: "./modules/approval" },
   // Storico prezzi per la direttiva Omnibus (prezzo più basso dei 30 giorni precedenti uno sconto).
   [PRICE_HISTORY_MODULE]: { resolve: "./modules/price-history" },
+  // Interruttori del negozio gestiti dall'Admin (Impostazioni negozio).
+  [STORE_SETTINGS_MODULE]: { resolve: "./modules/store-settings" },
+  // Bundle "Spesso comprati insieme" (docs/adr/0004-bundle.md).
+  [BUNDLE_MODULE]: { resolve: "./modules/bundle" },
   // Dropshipping CJ (docs/adr/0003-cj-dropshipping.md). Sempre registrato perché i
   // module link lo richiedono; senza CJ_API_KEY job e subscriber non fanno nulla.
   [CJ_DROPSHIPPING_MODULE]: {

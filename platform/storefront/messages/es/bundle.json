@@ -1,0 +1,14 @@
+{
+  "title": "Comprados juntos habitualmente",
+  "thisItem": "Este artículo:",
+  "bundlePrice": "Precio por todo",
+  "total": "Total ({count, plural, one {# artículo} other {# artículos}})",
+  "save": "Ahorras {amount}",
+  "selectAll": "Selecciónalos todos para ahorrar {amount}",
+  "vatIncluded": "IVA incluido",
+  "vatExcluded": "IVA no incluido",
+  "addAll": "Añadir todo al carrito",
+  "addSome": "{count, plural, one {Añadir # artículo al carrito} other {Añadir # artículos al carrito}}",
+  "error": "No se pudo añadir al carrito. Inténtalo de nuevo.",
+  "lineDiscount": "Descuento pack −{amount}"
+}

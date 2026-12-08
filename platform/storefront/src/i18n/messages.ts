@@ -22,6 +22,7 @@ export const NAMESPACES = [
   "home",
   "quotes",
   "common",
+  "bundle",
 ] as const
 
 export type Namespace = (typeof NAMESPACES)[number]

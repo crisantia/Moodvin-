@@ -1,0 +1,14 @@
+{
+  "title": "Souvent achetés ensemble",
+  "thisItem": "Cet article :",
+  "bundlePrice": "Prix pour l'ensemble",
+  "total": "Total ({count, plural, one {# article} other {# articles}})",
+  "save": "Vous économisez {amount}",
+  "selectAll": "Sélectionnez-les tous pour économiser {amount}",
+  "vatIncluded": "TVA incluse",
+  "vatExcluded": "HT",
+  "addAll": "Tout ajouter au panier",
+  "addSome": "{count, plural, one {Ajouter # article au panier} other {Ajouter # articles au panier}}",
+  "error": "Impossible d'ajouter au panier. Réessayez.",
+  "lineDiscount": "Remise lot −{amount}"
+}

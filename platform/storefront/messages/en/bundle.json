@@ -1,0 +1,14 @@
+{
+  "title": "Frequently bought together",
+  "thisItem": "This item:",
+  "bundlePrice": "Price for all",
+  "total": "Total ({count, plural, one {# item} other {# items}})",
+  "save": "You save {amount}",
+  "selectAll": "Select them all to save {amount}",
+  "vatIncluded": "VAT included",
+  "vatExcluded": "VAT excluded",
+  "addAll": "Add all to cart",
+  "addSome": "{count, plural, one {Add # item to cart} other {Add # items to cart}}",
+  "error": "Could not add to cart. Please try again.",
+  "lineDiscount": "Bundle discount −{amount}"
+}

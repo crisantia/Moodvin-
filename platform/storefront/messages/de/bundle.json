@@ -1,0 +1,14 @@
+{
+  "title": "Wird oft zusammen gekauft",
+  "thisItem": "Dieser Artikel:",
+  "bundlePrice": "Preis für alle",
+  "total": "Gesamt ({count, plural, one {# Artikel} other {# Artikel}})",
+  "save": "Du sparst {amount}",
+  "selectAll": "Alle auswählen und {amount} sparen",
+  "vatIncluded": "inkl. MwSt.",
+  "vatExcluded": "zzgl. MwSt.",
+  "addAll": "Alle in den Warenkorb",
+  "addSome": "{count, plural, one {# Artikel in den Warenkorb} other {# Artikel in den Warenkorb}}",
+  "error": "Hinzufügen fehlgeschlagen. Bitte erneut versuchen.",
+  "lineDiscount": "Bundle-Rabatt −{amount}"
+}

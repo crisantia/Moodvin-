@@ -41,6 +41,23 @@ Un modulo `cj-dropshipping` più workflow, job, subscriber e rotte, con questi p
 3. **Ordine**: evento `order.placed` → workflow `place-cj-order` (solo le righe CJ; ordini misti supportati). Se fallisce, l'ordine del cliente resta valido: il `cj_order` va in `failed` con l'errore e si riprova (job o pulsante "Riprova").
 4. **Spedizione**: job ogni 2 ore + webhook CJ → stato e tracking → fulfillment e spedizione Medusa con il numero di tracking (una sola volta).
 
+### Protezione del margine
+
+**Problema.** In Medusa listini saldi, promozioni automatiche (es. 3x2, -10%) e codici sconto si sommano senza esclusività: sui prodotti CJ con 4–5 € di margine la somma può portare sotto costo.
+
+**Pavimento.** Per ogni variante CJ il prezzo minimo per pezzo, IVA inclusa, è quello di `minimumGrossEur` (costo atterrato con spedizione + margine minimo, al netto di IVA e commissioni), con la regola di categoria se esiste, arrotondato per eccesso al centesimo. Funzioni pure in `src/utils/cj/margin-floor.ts` (testate): `floorUnitGrossEur` (con l'aliquota effettiva della riga: in reverse charge B2B il pavimento scende), `capLineDiscount` (sconto massimo ammesso e eccedenza, righe lorde o nette, rettifiche IVA inclusa/esclusa, riduzione proporzionale tra più codici), `worstCaseUnitPrice` (stima per gli avvisi: percentuale, importo fisso, buy-get).
+
+**Nel carrello** (solo con l'interruttore `margin_protection` attivo, predefinito sì): vincolo `unit_price × qty − sconti ≥ pavimento × qty` sulle righe CJ. Si riducono le `line_item_adjustments` e si annota la riga con `metadata.margin_capped` (pavimento, sconto massimo, sconto originale, codici). Non blocca mai il checkout: in caso di errore il carrello resta com'è e si scrive un avviso nel log.
+
+- **Punto di estensione:** hook `beforeRefreshingPaymentCollection` di `refreshCartItemsWorkflow` (`src/workflows/hooks/cart-margin-protection.ts`, condiviso con i bundle: Medusa ammette un solo gestore per hook). Gira dopo `updateCartPromotionsWorkflow` (rettifiche già calcolate e salvate, anche il ricalcolo dopo la spedizione), dentro il lock del carrello e prima dell'aggiornamento della payment collection, quindi il cliente paga il totale limitato. Copre aggiunta/modifica/rimozione righe, `updateCart` (i codici sconto dello storefront), metodo di spedizione, trasferimento cliente. Gli hook di `updateCartPromotionsWorkflow` (`validate`, `setPromotionContext`) girano prima del calcolo e non servono; quello di `refreshPaymentCollectionForCartWorkflow` gira dopo la lettura del totale (importo del pagamento sbagliato).
+- **Rotta `POST/DELETE /store/carts/:id/promotions`:** ricalcola con `updateCartPromotionsWorkflow` senza passare dall'hook. Un middleware (`src/api/store/carts/margin-protection.ts`) lancia `capCartMarginWorkflow` (lock → limite → payment collection → sblocco) prima di inviare la risposta e, se ha limitato, rilegge il carrello con gli stessi campi.
+- **Idempotenza:** Medusa cancella e ricrea le rettifiche delle promozioni a ogni ricalcolo; il limite si riapplica sempre al valore pieno e su rettifiche già limitate non scrive nulla.
+- **Prezzi dei listini sotto il pavimento:** il carrello **non** alza il prezzo unitario (scelta b). Il prezzo che il cliente ha visto in vetrina e nell'avviso Omnibus deve essere quello che paga; alzarlo in silenzio sarebbe una pratica scorretta e verrebbe comunque ricalcolato dal listino a ogni aggiornamento forzato. Su quelle righe però nessuna promozione aggiunge altro sconto (sconto ammesso = 0) e l'Admin lo segnala.
+
+**Avvisi nell'Admin** (rotta `GET /admin/cj/margin-check?price_list_id=…|promotion_id=…`): widget nella pagina del listino (varianti CJ con prezzo del listino sotto il pavimento, anche per listini in bozza, prima di attivarli) e nella pagina della promozione (prezzo per pezzo nel caso peggiore, compreso il prezzo saldi attivo più basso, per i prodotti CJ coinvolti dalle regole). La stima considera una promozione alla volta: altre promozioni cumulabili possono scontare ancora, ma nel carrello il limite vale sulla somma.
+
+**Limiti noti:** un carrello creato già con articoli (`POST /store/carts` con `items`) viene limitato al primo aggiornamento successivo (lo storefront crea il carrello vuoto); le commissioni fisse del pagamento sono contate per pezzo (scelta prudente).
+
 ### Sicurezza e configurazione
 
 - Variabili: `CJ_API_KEY` (segreta, solo nel `.env`), `CJ_QPS`, `CJ_SANDBOX`, `CJ_AUTO_PAY`, `CJ_LOGISTIC_NAME`, `CJ_FROM_COUNTRY`, `CJ_PRICE_*`, `CJ_USD_TO_EUR`.

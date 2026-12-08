@@ -7,6 +7,7 @@ import LineItemPrice from "@/modules/common/components/line-item-price"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import Spinner from "@/modules/common/icons/spinner"
 import Thumbnail from "@/modules/products/components/thumbnail"
+import BundleLineNote from "@/modules/cart/components/bundle-line-note"
 import { HttpTypes } from "@medusajs/types"
 import { clx, Container, Input } from "@medusajs/ui"
 import { useTranslations } from "next-intl"
@@ -115,6 +116,7 @@ const ItemFull = ({
             <span className="text-neutral-600 text-xs">
               {item.variant?.title}
             </span>
+            <BundleLineNote item={item} currencyCode={currencyCode} />
           </div>
           <div className="flex small:flex-row flex-col gap-2">
             <LineItemPrice
