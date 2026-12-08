@@ -36,7 +36,7 @@ Un modulo `cj-dropshipping` più workflow, job, subscriber e rotte, con questi p
 
 ### Flussi
 
-1. **Import**: Admin → cerca nel catalogo CJ → "Importa" → workflow `import-cj-product`: legge da CJ, calcola i prezzi, crea il prodotto (bozza) nei canali B2C e B2B, salva le varianti CJ, collega le varianti, imposta le giacenze. Se un passo fallisce, quelli fatti si annullano.
+1. **Import**: Admin → cerca nel catalogo CJ → "Importa" (scelta di categoria, collezione e stato) → workflow `import-cj-product`: legge da CJ prodotto e giacenze, calcola i prezzi, sceglie la categoria (quella indicata, altrimenti la più simile alla categoria CJ con `utils/cj/category-match.ts`; nessuna se non è abbastanza simile), crea il prodotto nei canali B2C e B2B, salva le varianti CJ, collega le varianti, imposta le giacenze. Se un passo fallisce, quelli fatti si annullano. Reimportare un prodotto già presente con categoria o collezione le aggiorna.
 2. **Giacenze e costi**: job ogni 6 ore, a lotti, finché la quota giornaliera lo consente.
 3. **Ordine**: evento `order.placed` → workflow `place-cj-order` (solo le righe CJ; ordini misti supportati). Se fallisce, l'ordine del cliente resta valido: il `cj_order` va in `failed` con l'errore e si riprova (job o pulsante "Riprova").
 4. **Spedizione**: job ogni 2 ore + webhook CJ → stato e tracking → fulfillment e spedizione Medusa con il numero di tracking (una sola volta).

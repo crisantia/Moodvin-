@@ -26,7 +26,26 @@ export type CjImportedProduct = {
   product_id: string | null
 }
 
-export type CjImportResult = { product_id: string; created: boolean }
+export type CjImportResult = {
+  product_id: string
+  created: boolean
+  categories: { id: string; name: string }[]
+  category_auto: boolean
+  cj_category: string | null
+  collection_id: string | null
+  updated: boolean
+}
+
+export type CjImportInput = {
+  pid: string
+  status?: "draft" | "published"
+  category_ids?: string[]
+  collection_id?: string | null
+  auto_category?: boolean
+}
+
+export type StoreCategoryOption = { id: string; label: string }
+export type StoreCollectionOption = { id: string; title: string }
 
 export type CjSyncResult = {
   checked: number
@@ -60,7 +79,7 @@ export const useCjImportedProducts = () =>
 
 export const useCjImportProduct = () => {
   const queryClient = useQueryClient()
-  return useMutation<CjImportResult, FetchError, { pid: string; status?: "draft" | "published" }>({
+  return useMutation<CjImportResult, FetchError, CjImportInput>({
     mutationFn: (body) => sdk.client.fetch("/admin/cj/products/import", { method: "POST", body }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.imported }),
   })
@@ -73,3 +92,36 @@ export const useCjSyncInventory = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.imported }),
   })
 }
+
+/** Categorie del negozio per la scelta all'importazione ("Padre › Figlia"). */
+export const useStoreCategoryOptions = (enabled: boolean) =>
+  useQuery<StoreCategoryOption[], FetchError>({
+    queryKey: ["cj", "store-categories"],
+    queryFn: async () => {
+      const { product_categories } = await sdk.admin.productCategory.list({
+        limit: 500,
+        fields: "id,name,parent_category.name",
+      })
+      return product_categories
+        .map((c) => ({
+          id: c.id,
+          label: c.parent_category?.name ? `${c.parent_category.name} › ${c.name}` : c.name,
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label, "it"))
+    },
+    enabled,
+    staleTime: 60_000,
+  })
+
+/** Collezioni del negozio (es. "Featured" mostrata in home). */
+export const useStoreCollectionOptions = (enabled: boolean) =>
+  useQuery<StoreCollectionOption[], FetchError>({
+    queryKey: ["cj", "store-collections"],
+    queryFn: async () => {
+      const { collections } = await sdk.admin.productCollection.list({ limit: 200, fields: "id,title" })
+      return collections.map((c) => ({ id: c.id, title: c.title })).sort((a, b) => a.title.localeCompare(b.title, "it"))
+    },
+    enabled,
+    staleTime: 60_000,
+  })
+

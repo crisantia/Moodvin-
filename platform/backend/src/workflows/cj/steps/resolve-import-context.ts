@@ -2,6 +2,7 @@ import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/util
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { CJ_DROPSHIPPING_MODULE } from "../../../modules/cj-dropshipping"
 import type CjDropshippingModuleService from "../../../modules/cj-dropshipping/service"
+import type { CategoryCandidate } from "../../../utils/cj/category-match"
 
 export type CjImportContext = {
   /** Prodotto già importato con questo pid (idempotenza). */
@@ -10,6 +11,14 @@ export type CjImportContext = {
   sales_channel_ids: string[]
   stock_location_id: string
   from_country_code: string
+  /** Categorie attive e pubbliche del negozio (per la scelta automatica). */
+  categories: CategoryCandidate[]
+}
+
+export type CjImportContextInput = {
+  pid: string
+  category_ids?: string[]
+  collection_id?: string | null
 }
 
 const CHANNEL_NAMES = ["Zampilo B2C", "Zampilo B2B"]
@@ -21,7 +30,7 @@ const CHANNEL_NAMES = ["Zampilo B2C", "Zampilo B2B"]
  */
 export const resolveImportContextStep = createStep(
   "resolve-cj-import-context",
-  async (input: { pid: string }, { container }) => {
+  async (input: CjImportContextInput, { container }) => {
     const query = container.resolve(ContainerRegistrationKeys.QUERY)
     const cj = container.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE)
 
@@ -62,12 +71,43 @@ export const resolveImportContextStep = createStep(
       throw new MedusaError(MedusaError.Types.NOT_FOUND, "Nessun magazzino (stock location) configurato")
     }
 
+    const { data: categoryRows } = await query.graph({
+      entity: "product_category",
+      fields: ["id", "name", "handle", "is_active", "is_internal", "parent_category.name", "category_children.id"],
+    })
+    const categories: CategoryCandidate[] = categoryRows
+      .filter((c) => c.is_active && !c.is_internal)
+      .map((c) => ({
+        id: c.id,
+        name: c.name,
+        handle: c.handle,
+        is_leaf: !(c.category_children ?? []).length,
+        parent_name: (c.parent_category as { name?: string } | null)?.name ?? null,
+      }))
+
+    // Scelte esplicite dall'Admin: devono esistere, altrimenti ci si ferma prima di scrivere.
+    const unknownCategories = (input.category_ids ?? []).filter((id) => !categoryRows.some((c) => c.id === id))
+    if (unknownCategories.length) {
+      throw new MedusaError(MedusaError.Types.INVALID_DATA, `Categoria non trovata: ${unknownCategories.join(", ")}`)
+    }
+    if (input.collection_id) {
+      const { data: collections } = await query.graph({
+        entity: "product_collection",
+        fields: ["id"],
+        filters: { id: input.collection_id },
+      })
+      if (!collections.length) {
+        throw new MedusaError(MedusaError.Types.INVALID_DATA, `Collezione non trovata: ${input.collection_id}`)
+      }
+    }
+
     const context: CjImportContext = {
       existing_product_id: existingProductId,
       shipping_profile_id: shippingProfileId,
       sales_channel_ids: salesChannelIds,
       stock_location_id: stockLocationId,
       from_country_code: cj.getOptions().defaultFromCountry ?? "CN",
+      categories,
     }
     return new StepResponse(context)
   }

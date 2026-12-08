@@ -6,9 +6,9 @@ import {
   CjCatalogItem,
   useCjCatalog,
   useCjImportedProducts,
-  useCjImportProduct,
   useCjSyncInventory,
 } from "./hooks"
+import { ImportDialog } from "./import-dialog"
 
 const usd = (value: number | null) =>
   value == null ? "—" : new Intl.NumberFormat("it-IT", { style: "currency", currency: "USD" }).format(value)
@@ -23,43 +23,21 @@ const CatalogSection = () => {
   const [draft, setDraft] = useState("")
   const [search, setSearch] = useState<{ q: string; page: number } | null>(null)
   const { data, isFetching, error } = useCjCatalog(search?.q ?? "", search?.page ?? 1, !!search)
-  const importProduct = useCjImportProduct()
-  const [importingId, setImportingId] = useState<string | null>(null)
+  // Prodotto da importare: apre la finestra con categoria, collezione e stato.
+  const [selected, setSelected] = useState<CjCatalogItem | null>(null)
 
   const onSearch = (e: FormEvent) => {
     e.preventDefault()
     setSearch({ q: draft.trim(), page: 1 })
   }
 
-  const onImport = (item: CjCatalogItem) => {
-    setImportingId(item.id)
-    importProduct.mutate(
-      { pid: item.id, status: "draft" },
-      {
-        onSuccess: (result) => {
-          toast.success(result.created ? "Prodotto importato" : "Prodotto già importato", {
-            description: result.created
-              ? "Creato come bozza: controlla prezzi e testi, poi pubblicalo."
-              : "Questo prodotto CJ era già nel catalogo.",
-            action: {
-              label: "Apri",
-              altText: "Apri il prodotto",
-              onClick: () => window.location.assign(productLink(result.product_id)),
-            },
-          })
-        },
-        onError: (err) => toast.error("Importazione non riuscita", { description: err.message }),
-        onSettled: () => setImportingId(null),
-      }
-    )
-  }
-
   return (
     <Container className="flex flex-col gap-4 p-4 small:p-6">
+      <ImportDialog item={selected} onClose={() => setSelected(null)} />
       <div>
         <Heading level="h2">Catalogo CJ</Heading>
         <Text size="small" className="text-ui-fg-subtle">
-          Cerca un prodotto e importalo: viene creato come bozza con prezzi calcolati dalla regola di ricarico.
+          Cerca un prodotto e importalo scegliendo categoria e collezione: i prezzi vengono dalla regola di ricarico.
         </Text>
       </div>
 
@@ -110,9 +88,7 @@ const CatalogSection = () => {
                 <Button
                   size="small"
                   className="mt-auto w-full"
-                  onClick={() => onImport(item)}
-                  isLoading={importingId === item.id}
-                  disabled={!!importingId && importingId !== item.id}
+                  onClick={() => setSelected(item)}
                 >
                   Importa
                 </Button>

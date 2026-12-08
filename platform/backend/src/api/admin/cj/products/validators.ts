@@ -11,6 +11,9 @@ export type AdminCjCatalogParamsType = z.infer<typeof AdminCjCatalogParams>
 export const AdminCjImportProduct = z.object({
   pid: z.string().trim().min(1).max(100),
   status: z.enum(["draft", "published"]).default("draft"),
+  category_ids: z.array(z.string().trim().min(1)).max(10).optional(),
+  collection_id: z.string().trim().min(1).nullish(),
+  auto_category: z.boolean().default(true),
   pricing: z
     .object({
       multiplier: z.number().positive().max(100).optional(),

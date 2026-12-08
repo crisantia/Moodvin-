@@ -1,7 +1,8 @@
 import { Modules } from "@medusajs/framework/utils"
 import { createWorkflow, transform, when, WorkflowResponse } from "@medusajs/framework/workflows-sdk"
-import { createProductsWorkflow, createRemoteLinkStep } from "@medusajs/medusa/core-flows"
+import { createProductsWorkflow, createRemoteLinkStep, updateProductsWorkflow } from "@medusajs/medusa/core-flows"
 import { CJ_DROPSHIPPING_MODULE } from "../../../modules/cj-dropshipping"
+import { suggestCategory } from "../../../utils/cj/category-match"
 import { matchVariantLinks, resolvePricingRule } from "../../../utils/cj/import-helpers"
 import type { PricingRule } from "../../../utils/cj/pricing"
 import { mapCjProduct } from "../../../utils/cj/product-mapper"
@@ -15,9 +16,26 @@ export type ImportCjProductInput = {
   pid: string
   status?: "draft" | "published"
   pricing?: Partial<PricingRule>
+  /** Categorie scelte nell'Admin. Se vuote e auto_category, si sceglie la più simile a quella CJ. */
+  category_ids?: string[]
+  /** Collezione (es. "Featured" per la home). */
+  collection_id?: string | null
+  /** Categoria automatica dalla categoria CJ (predefinito: sì). */
+  auto_category?: boolean
 }
 
-export type ImportCjProductOutput = { product_id: string; created: boolean }
+export type ImportCjProductOutput = {
+  product_id: string
+  created: boolean
+  /** Categorie assegnate e se la scelta è stata automatica. */
+  categories: { id: string; name: string }[]
+  category_auto: boolean
+  /** Categoria CJ di origine, utile per capire la scelta automatica. */
+  cj_category: string | null
+  collection_id: string | null
+  /** Prodotto già importato: categorie/collezione aggiornate con le nuove scelte. */
+  updated: boolean
+}
 
 /**
  * Importa un prodotto CJ come prodotto Medusa (pattern Saga: ogni step che
@@ -26,21 +44,43 @@ export type ImportCjProductOutput = { product_id: string; created: boolean }
  * 1. contesto (profilo di spedizione, canali B2C/B2B, magazzino) e controllo pid già importato
  * 2. se nuovo: lettura da CJ → mappatura (prezzi con la regola CJ_PRICE_*) → prodotto Medusa
  *    → record CJ → link varianti ↔ vid → giacenze iniziali nel magazzino
- * Idempotente: rilanciato sullo stesso pid restituisce il prodotto esistente.
+ * Categoria: quella scelta nell'Admin, altrimenti la più simile alla categoria CJ
+ * (utils/cj/category-match.ts); collezione opzionale (es. "Featured" in home).
+ * Idempotente: rilanciato sullo stesso pid restituisce il prodotto esistente;
+ * se si passano categoria o collezione, le aggiorna sul prodotto esistente.
  */
 export const importCjProductWorkflow = createWorkflow("import-cj-product", function (input: ImportCjProductInput) {
-  const context = resolveImportContextStep(transform(input, (i) => ({ pid: i.pid })))
+  const context = resolveImportContextStep(
+    transform(input, (i) => ({ pid: i.pid, category_ids: i.category_ids, collection_id: i.collection_id }))
+  )
 
   const createdProductId = when("import-cj-product-is-new", context, (ctx) => !ctx.existing_product_id).then(() => {
     const cjProduct = fetchCjProductStep(transform(input, (i) => ({ pid: i.pid })))
 
-    const mapped = transform({ cjProduct, context, input }, (data) =>
+    // Dove va il prodotto: categorie scelte, altrimenti la più simile a quella CJ.
+    const placement = transform({ cjProduct, context, input }, (data) => {
+      const explicit = [...new Set(data.input.category_ids ?? [])]
+      const nameOf = (id: string) => data.context.categories.find((c) => c.id === id)?.name ?? id
+      if (explicit.length) {
+        return { categories: explicit.map((id) => ({ id, name: nameOf(id) })), auto: false, cj_category: data.cjProduct.categoryName ?? null }
+      }
+      const suggestion = data.input.auto_category === false ? null : suggestCategory(data.cjProduct.categoryName, data.context.categories)
+      return {
+        categories: suggestion ? [{ id: suggestion.id, name: suggestion.name }] : [],
+        auto: !!suggestion,
+        cj_category: data.cjProduct.categoryName ?? null,
+      }
+    })
+
+    const mapped = transform({ cjProduct, context, input, placement }, (data) =>
       mapCjProduct(data.cjProduct, {
         pricing: resolvePricingRule(process.env, data.input.pricing),
         shippingProfileId: data.context.shipping_profile_id,
         salesChannelIds: data.context.sales_channel_ids,
         status: data.input.status ?? "draft",
         fromCountryCode: data.context.from_country_code,
+        categoryIds: data.placement.categories.map((c) => c.id),
+        collectionId: data.input.collection_id ?? null,
       })
     )
 
@@ -87,13 +127,44 @@ export const importCjProductWorkflow = createWorkflow("import-cj-product", funct
     // Niente "when" annidato (non supportato dal workflow SDK): lo step ignora le liste vuote.
     createCjInventoryLevelsStep(transform(levels, (l) => ({ levels: l })))
 
-    return transform(products, (p) => p[0].id)
+    return transform({ products, placement }, (data) => ({ id: data.products[0].id, placement: data.placement }))
   })
 
-  const result = transform({ context, createdProductId }, (data): ImportCjProductOutput => ({
-    product_id: (data.createdProductId ?? data.context.existing_product_id) as string,
-    created: !!data.createdProductId,
-  }))
+  // Prodotto già importato con nuove scelte di categoria/collezione: si aggiornano.
+  const updatedExisting = when(
+    "import-cj-product-update-placement",
+    { context, input },
+    (data) => !!data.context.existing_product_id && (!!data.input.category_ids?.length || !!data.input.collection_id)
+  ).then(() => {
+    updateProductsWorkflow.runAsStep({
+      input: transform({ context, input }, (data) => ({
+        selector: { id: data.context.existing_product_id as string },
+        update: {
+          ...(data.input.category_ids?.length ? { category_ids: [...new Set(data.input.category_ids)] } : {}),
+          ...(data.input.collection_id ? { collection_id: data.input.collection_id } : {}),
+        },
+      })),
+    })
+    return transform({ context, input }, (data) => ({
+      categories: (data.input.category_ids ?? []).map((id) => ({
+        id,
+        name: data.context.categories.find((c) => c.id === id)?.name ?? id,
+      })),
+    }))
+  })
+
+  const result = transform({ context, createdProductId, updatedExisting, input }, (data): ImportCjProductOutput => {
+    const created = data.createdProductId
+    return {
+      product_id: (created?.id ?? data.context.existing_product_id) as string,
+      created: !!created,
+      categories: created?.placement.categories ?? data.updatedExisting?.categories ?? [],
+      category_auto: created?.placement.auto ?? false,
+      cj_category: created?.placement.cj_category ?? null,
+      collection_id: data.input.collection_id ?? null,
+      updated: !!data.updatedExisting,
+    }
+  })
 
   return new WorkflowResponse(result)
 })

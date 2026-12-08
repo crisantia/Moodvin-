@@ -29,6 +29,8 @@ export type MappedCjProduct = {
     weight?: number
     shipping_profile_id: string
     sales_channels: { id: string }[]
+    category_ids: string[]
+    collection_id?: string
     options: { title: string; values: string[] }[]
     variants: {
       title: string
@@ -52,6 +54,10 @@ export type MapOptions = {
   status: "draft" | "published"
   /** Paese del magazzino CJ di partenza: la giacenza si legge lì. */
   fromCountryCode: string
+  /** Categorie del negozio in cui mettere il prodotto. */
+  categoryIds?: string[]
+  /** Collezione (es. "Featured" per la home). */
+  collectionId?: string | null
 }
 
 const MAX_IMAGES = 10
@@ -171,6 +177,8 @@ export const mapCjProduct = (cj: CjProductData, options: MapOptions): MappedCjPr
       weight: toNumber(cj.productWeight) ?? undefined,
       shipping_profile_id: options.shippingProfileId,
       sales_channels: options.salesChannelIds.map((id) => ({ id })),
+      category_ids: [...new Set(options.categoryIds ?? [])],
+      ...(options.collectionId ? { collection_id: options.collectionId } : {}),
       options: productOptions,
       variants: cj.variants.map((v, i) => ({
         title: Object.values(perVariant[i]).join(" / "),
