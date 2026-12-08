@@ -1,6 +1,7 @@
 import { QUOTE_MODULE } from "./src/modules/quote";
 import { APPROVAL_MODULE } from "./src/modules/approval";
 import { COMPANY_MODULE } from "./src/modules/company";
+import { CJ_DROPSHIPPING_MODULE } from "./src/modules/cj-dropshipping";
 import { loadEnv, defineConfig, Modules } from "@medusajs/framework/utils";
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd());
@@ -11,6 +12,19 @@ const modules: Record<string, ModuleDeclaration> = {
   [COMPANY_MODULE]: { resolve: "./modules/company" },
   [QUOTE_MODULE]: { resolve: "./modules/quote" },
   [APPROVAL_MODULE]: { resolve: "./modules/approval" },
+  // Dropshipping CJ (docs/adr/0003-cj-dropshipping.md). Sempre registrato perché i
+  // module link lo richiedono; senza CJ_API_KEY job e subscriber non fanno nulla.
+  [CJ_DROPSHIPPING_MODULE]: {
+    resolve: "./modules/cj-dropshipping",
+    options: {
+      apiKey: process.env.CJ_API_KEY ?? "",
+      qps: Number(process.env.CJ_QPS ?? 1),
+      sandbox: process.env.CJ_SANDBOX !== "false",
+      autoPay: process.env.CJ_AUTO_PAY === "true",
+      logisticName: process.env.CJ_LOGISTIC_NAME || undefined,
+      defaultFromCountry: process.env.CJ_FROM_COUNTRY || "CN",
+    },
+  },
 };
 
 // File storage S3: SeaweedFS in locale, AWS S3 / Cloudflare R2 in produzione.

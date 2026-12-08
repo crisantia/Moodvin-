@@ -8,6 +8,12 @@ export default defineMiddlewares({
     ...adminMiddlewares,
     ...storeMiddlewares,
     {
+      // Webhook CJ: serve il corpo grezzo per verificare la firma HMAC.
+      method: ["POST"],
+      matcher: "/hooks/cj",
+      bodyParser: { preserveRawBody: true },
+    },
+    {
       matcher: "/store/customers/me",
       middlewares: [allowFields("employee")],
     },
