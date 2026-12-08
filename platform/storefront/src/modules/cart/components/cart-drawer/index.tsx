@@ -2,10 +2,13 @@
 
 import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import { useCart } from "@/lib/context/cart-context"
+import { useSession } from "@/lib/context/session-context"
+import { getStoreFlags } from "@/lib/data/store-settings"
 import { checkSpendingLimit } from "@/lib/util/check-spending-limit"
 import { getCheckoutStep } from "@/lib/util/get-checkout-step"
 import { convertToLocale } from "@/lib/util/money"
 import AppliedPromotions from "@/modules/cart/components/applied-promotions"
+import PromotionCode from "@/modules/checkout/components/promotion-code"
 import ApprovalStatusBanner from "@/modules/cart/components/approval-status-banner"
 import ItemsTemplate from "@/modules/cart/templates/items"
 import Button from "@/modules/common/components/button"
@@ -16,7 +19,7 @@ import { B2BCustomer } from "@/types"
 import { StoreFreeShippingPrice } from "@/types/shipping-option/http"
 import { ExclamationCircle, LockClosedSolidMini } from "@medusajs/icons"
 import { checkoutEntry } from "@/lib/checkout/access"
-import { itemsSubtotal } from "@/lib/checkout/totals"
+import { itemsSubtotal, totalsBreakdown } from "@/lib/checkout/totals"
 import { taxModeForStore } from "@/lib/products/tax-display"
 import { usePublicStore } from "@/lib/stores/public-store"
 import { StoreCart } from "@medusajs/types"
@@ -46,6 +49,20 @@ const CartDrawer = ({
   const close = () => setIsOpen(false)
 
   const { cart } = useCart()
+  const { refreshSession } = useSession()
+
+  // Campo "codice sconto" solo se acceso in Admin → "Impostazioni negozio".
+  // Finché non si sa, non si mostra (niente campo che appare e poi sparisce).
+  const [showPromoCode, setShowPromoCode] = useState(false)
+  useEffect(() => {
+    let active = true
+    getStoreFlags()
+      .then((flags) => active && setShowPromoCode(flags.cart_drawer_promo_code))
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [])
 
   const items = cart?.items || []
   const promotions = cart?.promotions || []
@@ -58,6 +75,13 @@ const CartDrawer = ({
   const store = usePublicStore()
   // IVA inclusa per i privati, esclusa per le aziende (lib/checkout/totals.ts).
   const subtotal = useMemo(() => (cart ? itemsSubtotal(cart, taxModeForStore(store.id)) : 0), [cart, store.id])
+  // Con uno sconto: subtotale prima dello sconto + riga "Sconto" (stessi conti di carrello e checkout).
+  const discountLines = useMemo(() => {
+    if (!cart) return null
+    const { lines } = totalsBreakdown(cart, taxModeForStore(store.id))
+    const discount = lines.find((l) => l.key === "discount")
+    return discount ? { subtotal: lines[0].amount, discount: discount.amount } : null
+  }, [cart, store.id])
 
   const spendLimitExceeded = useMemo(
     () => checkSpendingLimit(cart, customer),
@@ -167,7 +191,7 @@ const CartDrawer = ({
               <ApprovalStatusBanner cart={cart} />
             </div>
           )}
-          {promotions.length > 0 && (
+          {promotions.length > 0 && !showPromoCode && (
             <div className="p-4">
               <AppliedPromotions promotions={promotions} />
             </div>
@@ -188,15 +212,30 @@ const CartDrawer = ({
                       freeShippingPrices={freeShippingPrices}
                     />
                   )}
+                  {showPromoCode && items.length > 0 && (
+                    <PromotionCode cart={cart} onChange={refreshSession} />
+                  )}
                   <div className="flex justify-between">
                     <Text>{t("subtotal")}</Text>
                     <Text>
                       {convertToLocale({ locale: moneyLocale,
-                        amount: subtotal,
+                        amount: discountLines?.subtotal ?? subtotal,
                         currency_code: cart?.currency_code,
                       })}
                     </Text>
                   </div>
+                  {discountLines && (
+                    <div className="flex justify-between text-ui-fg-interactive" data-testid="cart-drawer-discount">
+                      <Text>{t("totals.discount")}</Text>
+                      <Text>
+                        -{" "}
+                        {convertToLocale({ locale: moneyLocale,
+                          amount: discountLines.discount,
+                          currency_code: cart?.currency_code,
+                        })}
+                      </Text>
+                    </div>
+                  )}
                   <div className="flex flex-col gap-y-2">
                     <LocalizedClientLink href="/cart">
                       <Button

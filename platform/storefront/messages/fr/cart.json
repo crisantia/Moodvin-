@@ -40,7 +40,8 @@
     "subtotal": "Sous-total",
     "subtotalNet": "Sous-total (HT)",
     "vat": "TVA",
-    "vatIncluded": "dont TVA"
+    "vatIncluded": "dont TVA",
+    "vatIncludedPending": "TVA incluse"
   },
   "emptyPage": {
     "title": "Panier",

@@ -1,5 +1,6 @@
 /**
- * Cache del catalogo (prodotti, categorie, collezioni, region…).
+ * Cache del catalogo (prodotti, categorie, collezioni, region…) e delle
+ * impostazioni del negozio ("store-settings", interruttori dall'Admin).
  * Funzioni pure, testate in __tests__/catalog-tags.test.ts.
  *
  * Ogni dato del catalogo ha due etichette di cache:
@@ -9,7 +10,14 @@
  *   rete di sicurezza se un avviso si perde.
  */
 
-export const CATALOG_TAGS = ["products", "categories", "collections", "regions", "product-options"] as const
+export const CATALOG_TAGS = [
+  "products",
+  "categories",
+  "collections",
+  "regions",
+  "product-options",
+  "store-settings",
+] as const
 export type CatalogTag = (typeof CATALOG_TAGS)[number]
 
 /** Al massimo 5 minuti di ritardo anche senza avviso dal backend. */

@@ -41,5 +41,14 @@
     "save": "Sie sparen {amount} ({percent} %)",
     "tiersTitle": "Mehr kaufen, mehr sparen:",
     "tier": "ab {min} Stück {price} pro Stück"
+  },
+  "offers": {
+    "label": "Angebote",
+    "buyGet": "{total} für {buy}",
+    "buyGetSr": "{total} nehmen, {buy} bezahlen",
+    "buyGetPercent": "Kaufe {buy}, {get} mit -{percent} %",
+    "percent": "-{percent} % im Warenkorb",
+    "fixed": "-{amount} im Warenkorb",
+    "tier": "Ab {min} Stk.: -{percent} %"
   }
 }

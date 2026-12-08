@@ -41,5 +41,14 @@
     "save": "Risparmi {amount} ({percent}%)",
     "tiersTitle": "Acquista di più, risparmia:",
     "tier": "{min}+ pezzi {price} cad."
+  },
+  "offers": {
+    "label": "Offerte",
+    "buyGet": "{total}x{buy}",
+    "buyGetSr": "Prendi {total}, paghi {buy}",
+    "buyGetPercent": "Compra {buy}, {get} a -{percent}%",
+    "percent": "-{percent}% nel carrello",
+    "fixed": "-{amount} nel carrello",
+    "tier": "Da {min} pz: -{percent}%"
   }
 }

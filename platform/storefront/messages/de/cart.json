@@ -40,7 +40,8 @@
     "subtotal": "Zwischensumme",
     "subtotalNet": "Zwischensumme (netto)",
     "vat": "MwSt.",
-    "vatIncluded": "inkl. MwSt."
+    "vatIncluded": "inkl. MwSt.",
+    "vatIncludedPending": "inkl. MwSt."
   },
   "emptyPage": {
     "title": "Warenkorb",

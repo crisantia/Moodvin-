@@ -34,7 +34,7 @@ export const getProductsById = async ({
         country_code: await getCountryCode(),
         fields:
           // "+" aggiunge campi semplici; "*" serve solo per le relazioni.
-          "*variants,*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder",
+          "*variants,*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,*variants.prices",
       },
       headers,
       next,
@@ -115,7 +115,8 @@ export const listProducts = async ({
           region_id: region.id,
           country_code: countryCode.toLowerCase(),
           fields:
-            "*variants.calculated_price,*variants.options,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder",
+            // *variants.prices: prezzi per quantità per l'etichetta "Da 3 pz: -20%" delle schede.
+            "*variants.calculated_price,*variants.options,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,*variants.prices",
           ...queryParams,
         },
         headers,

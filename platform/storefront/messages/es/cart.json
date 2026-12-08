@@ -40,7 +40,8 @@
     "subtotal": "Subtotal",
     "subtotalNet": "Subtotal (sin IVA)",
     "vat": "IVA",
-    "vatIncluded": "IVA incluido"
+    "vatIncluded": "IVA incluido",
+    "vatIncludedPending": "IVA incluido"
   },
   "emptyPage": {
     "title": "Carrito",

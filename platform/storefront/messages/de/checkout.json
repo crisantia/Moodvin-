@@ -76,7 +76,9 @@
     "inputLabel": "Aktionscode",
     "apply": "Anwenden",
     "applied": "{count, plural, one {Angewendete Aktion:} other {Angewendete Aktionen:}}",
-    "remove": "Rabattcode aus der Bestellung entfernen"
+    "remove": "Rabattcode aus der Bestellung entfernen",
+    "invalid": "Der Code „{code}“ ist ungültig oder abgelaufen.",
+    "error": "Die Rabattcodes konnten nicht aktualisiert werden. Bitte versuche es erneut."
   },
   "guest": {
     "title": "Sie haben bereits ein Konto?",

@@ -41,5 +41,14 @@
     "save": "You save {amount} ({percent}%)",
     "tiersTitle": "Buy more, save:",
     "tier": "{min}+ items {price} each"
+  },
+  "offers": {
+    "label": "Offers",
+    "buyGet": "{total} for {buy}",
+    "buyGetSr": "Take {total}, pay for {buy}",
+    "buyGetPercent": "Buy {buy}, get {get} at -{percent}%",
+    "percent": "-{percent}% in cart",
+    "fixed": "-{amount} in cart",
+    "tier": "{min}+ pcs: -{percent}%"
   }
 }

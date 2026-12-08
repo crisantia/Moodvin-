@@ -41,5 +41,14 @@
     "save": "Ahorras {amount} ({percent} %)",
     "tiersTitle": "Compra más, ahorra:",
     "tier": "{min}+ unidades {price}/ud."
+  },
+  "offers": {
+    "label": "Ofertas",
+    "buyGet": "{total}x{buy}",
+    "buyGetSr": "Llévate {total}, paga {buy}",
+    "buyGetPercent": "Compra {buy}, {get} a -{percent} %",
+    "percent": "-{percent} % en el carrito",
+    "fixed": "-{amount} en el carrito",
+    "tier": "Desde {min} uds.: -{percent} %"
   }
 }

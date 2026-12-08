@@ -76,7 +76,9 @@
     "inputLabel": "Promotion code",
     "apply": "Apply",
     "applied": "{count, plural, one {Promotion applied:} other {Promotions applied:}}",
-    "remove": "Remove discount code from order"
+    "remove": "Remove discount code from order",
+    "invalid": "The code “{code}” is invalid or has expired.",
+    "error": "The discount codes could not be updated. Please try again."
   },
   "guest": {
     "title": "Already have an account?",

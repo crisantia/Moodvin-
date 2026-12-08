@@ -7,6 +7,9 @@ import { displayPrice, taxModeForStore } from "@/lib/products/tax-display"
 import { usePublicStore } from "@/lib/stores/public-store"
 import { convertToLocale } from "@/lib/util/money"
 import SalePrice from "@/modules/products/components/sale-price"
+import OfferBadges from "@/modules/products/components/offer-badges"
+import { useProductOffers } from "@/modules/products/components/offer-badges/offers-context"
+import { offerBadges } from "@/lib/products/offer-badges"
 import { HttpTypes } from "@medusajs/types"
 import { useLocale, useTranslations } from "next-intl"
 import { useLowestPrices } from "./lowest-prices"
@@ -30,6 +33,7 @@ export default function ProductPrice({ product, variant, compact }: Props) {
   const locale = useLocale() as Locale
   const mode = taxModeForStore(usePublicStore().id)
   const lowest = useLowestPrices()
+  const productOffers = useProductOffers()
 
   const priced = (product.variants ?? [])
     .map((v) => ({ variant: v, price: displayPrice(v.calculated_price, mode) }))
@@ -47,14 +51,19 @@ export default function ProductPrice({ product, variant, compact }: Props) {
     convertToLocale({ amount, currency_code: price.currencyCode, locale: LOCALE_TAGS[locale] })
   const isRange = !variant && new Set(priced.map((p) => p.price.amount)).size > 1
 
-  const tiers =
-    variant && !compact
-      ? quantityTiers(
-          (variant as HttpTypes.StoreProductVariant & { prices?: Parameters<typeof quantityTiers>[0] }).prices,
-          price.currencyCode,
-          price.amount,
-          calculatedAmount ? price.amount / calculatedAmount : 1
-        )
+  const shownTiers = (v: HttpTypes.StoreProductVariant) =>
+    quantityTiers(
+      (v as HttpTypes.StoreProductVariant & { prices?: Parameters<typeof quantityTiers>[0] }).prices,
+      price.currencyCode,
+      price.amount,
+      calculatedAmount ? price.amount / calculatedAmount : 1
+    )
+  const tiers = variant && !compact ? shownTiers(variant) : []
+
+  // Etichette offerta accanto al prezzo ("3x2", "Da 3 pz: -20%"), solo con l'interruttore acceso.
+  const badges =
+    productOffers.enabled && !compact
+      ? offerBadges({ offers: productOffers.offers, tiers: shownTiers(shown.variant), unitAmount: price.amount, max: 3 })
       : []
 
   return (
@@ -70,6 +79,7 @@ export default function ProductPrice({ product, variant, compact }: Props) {
         compact={compact}
         testId={compact ? undefined : "product-price"}
       />
+      {badges.length > 0 && <OfferBadges badges={badges} className="mt-1" />}
       <span className="text-xs text-ui-fg-muted">{price.taxIncluded ? t("taxIncluded") : t("taxExcluded")}</span>
       {tiers.length > 0 && (
         <p className="mt-1 rounded-md bg-green-50 px-2 py-1.5 text-sm text-green-900" data-testid="quantity-tiers">

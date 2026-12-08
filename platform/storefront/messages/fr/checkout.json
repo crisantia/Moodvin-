@@ -76,7 +76,9 @@
     "inputLabel": "Code promo",
     "apply": "Appliquer",
     "applied": "{count, plural, one {Promotion appliquée :} other {Promotions appliquées :}}",
-    "remove": "Retirer le code de réduction de la commande"
+    "remove": "Retirer le code de réduction de la commande",
+    "invalid": "Le code « {code} » n'est pas valide ou a expiré.",
+    "error": "Impossible de mettre à jour les codes de réduction. Réessayez."
   },
   "guest": {
     "title": "Vous avez déjà un compte ?",

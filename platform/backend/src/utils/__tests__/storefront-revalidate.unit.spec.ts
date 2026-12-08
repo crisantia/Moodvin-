@@ -7,6 +7,16 @@ describe("tagsForEvent", () => {
     expect(tagsForEvent("product-collection.deleted")).toEqual(["collections", "products"]);
     expect(tagsForEvent("order.placed")).toEqual([]);
     expect(tagsForEvent("price-list.prices_added")).toContain("products");
+    expect(tagsForEvent("promotion.rules_updated")).toEqual(["products"]);
+    expect(tagsForEvent("campaign.updated")).toEqual(["products"]);
+    expect(tagsForEvent("store-settings.updated")).toEqual(["store-settings"]);
+  });
+  it("impostazioni negozio: solo l'evento di salvataggio", () => {
+    expect(STOREFRONT_REVALIDATE_EVENTS).toContain("store-settings.updated");
+    expect(STOREFRONT_REVALIDATE_EVENTS).not.toContain("store-settings.created");
+    expect(STOREFRONT_REVALIDATE_EVENTS).toEqual(
+      expect.arrayContaining(["promotion.created", "promotion.rules_updated", "campaign.deleted", "campaign.promotions_updated"])
+    );
   });
   it("copre creazione, modifica e cancellazione", () => {
     expect(STOREFRONT_REVALIDATE_EVENTS).toEqual(expect.arrayContaining(["product.created", "product-category.deleted", "region.updated", "price-list.prices_updated"]));

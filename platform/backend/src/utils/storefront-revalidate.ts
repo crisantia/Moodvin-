@@ -4,7 +4,13 @@
  * quelle dello storefront (lib/cache/catalog-tags.ts).
  */
 
-export type StorefrontCatalogTag = "products" | "categories" | "collections" | "regions" | "product-options"
+export type StorefrontCatalogTag =
+  | "products"
+  | "categories"
+  | "collections"
+  | "regions"
+  | "product-options"
+  | "store-settings"
 
 /** Le categorie e le collezioni del negozio includono i loro prodotti: cambiano insieme. */
 const BY_ENTITY: Record<string, StorefrontCatalogTag[]> = {
@@ -15,15 +21,30 @@ const BY_ENTITY: Record<string, StorefrontCatalogTag[]> = {
   region: ["regions", "products"],
   // Saldi e prezzi per quantità: cambiano i prezzi mostrati su schede e pagine prodotto.
   "price-list": ["products", "categories", "collections"],
+  // Promozioni automatiche e campagne: cambiano le etichette offerta ("3x2", "-20%").
+  promotion: ["products"],
+  campaign: ["products"],
+  // Impostazioni negozio (workflow update-store-flags).
+  "store-settings": ["store-settings"],
 }
 
-/** Azioni extra oltre a created/updated/deleted (eventi dei prezzi di un listino). */
+/** Azioni extra oltre a created/updated/deleted (eventi dei prezzi di un listino, regole delle promozioni). */
 const EXTRA_ACTIONS: Record<string, string[]> = {
   "price-list": ["prices_added", "prices_updated", "prices_removed"],
+  // Nomi verificati in Medusa 2.23: PromotionWorkflowEvents / CampaignWorkflowEvents (@medusajs/utils).
+  promotion: ["rules_updated"],
+  campaign: ["promotions_updated"],
+}
+
+/** Entità con un elenco di azioni diverso da created/updated/deleted. */
+const ONLY_ACTIONS: Record<string, string[]> = {
+  "store-settings": ["updated"],
 }
 
 export const STOREFRONT_REVALIDATE_EVENTS = Object.keys(BY_ENTITY).flatMap((entity) =>
-  ["created", "updated", "deleted", ...(EXTRA_ACTIONS[entity] ?? [])].map((action) => `${entity}.${action}`)
+  (ONLY_ACTIONS[entity] ?? ["created", "updated", "deleted", ...(EXTRA_ACTIONS[entity] ?? [])]).map(
+    (action) => `${entity}.${action}`
+  )
 )
 
 export const tagsForEvent = (eventName: string): StorefrontCatalogTag[] => {

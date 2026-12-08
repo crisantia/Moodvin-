@@ -1,4 +1,9 @@
+import { getProductOffers } from "@/lib/data/offers"
 import { getLowestPrices } from "@/lib/data/price-history"
+import { getStoreFlags } from "@/lib/data/store-settings"
+import { getCountryCode } from "@/lib/i18n/server"
+import { offerBadges } from "@/lib/products/offer-badges"
+import { quantityTiers } from "@/lib/products/quantity-tiers"
 import { toShownUnits } from "@/lib/products/discount"
 import { displayPrice, taxModeForStore } from "@/lib/products/tax-display"
 import { stockStatus } from "@/lib/products/variant-selection"
@@ -10,6 +15,7 @@ import LocalizedClientLink from "@/modules/common/components/localized-client-li
 import Thumbnail from "../thumbnail"
 import PreviewAddToCart from "./preview-add-to-cart"
 import SalePrice from "@/modules/products/components/sale-price"
+import OfferBadges from "@/modules/products/components/offer-badges"
 
 export default async function ProductPreview({
   product,
@@ -45,6 +51,28 @@ export default async function ProductPreview({
         )
       : null
 
+  // Etichette offerta ("3x2", "Da 3 pz: -20%"), solo se accese in "Impostazioni negozio".
+  const flags = await getStoreFlags()
+  const badges =
+    flags.offer_badges && cheapest
+      ? offerBadges({
+          offers: (
+            await getProductOffers([product.id], {
+              currencyCode: region.currency_code,
+              regionId: region.id,
+              countryCode: await getCountryCode(),
+            })
+          )[product.id],
+          tiers: quantityTiers(
+            (cheapest.variant as HttpTypes.StoreProductVariant & { prices?: Parameters<typeof quantityTiers>[0] }).prices,
+            cheapest.price.currencyCode,
+            cheapest.price.amount,
+            calculated?.calculated_amount ? cheapest.price.amount / calculated.calculated_amount : 1
+          ),
+          unitAmount: cheapest.price.amount,
+        })
+      : []
+
   // Disponibile se almeno una variante si può comprare; "ultimi pezzi" se tutte scarseggiano.
   const statuses = (product.variants ?? []).map((v) => stockStatus(v))
   const stock = statuses.some((s) => s.kind === "in_stock")
@@ -64,6 +92,7 @@ export default async function ProductPreview({
         data-testid="product-wrapper"
         className="flex h-full w-full flex-col gap-3 relative p-4 bg-white shadow-borders-base rounded-lg group-hover:shadow-[0_0_0_4px_rgba(0,0,0,0.1)] transition-shadow ease-in-out duration-150"
       >
+        <OfferBadges badges={badges} variant="ribbon" />
         <div className="aspect-square w-full p-4 small:p-6">
           <Thumbnail
             thumbnail={product.thumbnail}

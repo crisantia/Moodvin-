@@ -41,5 +41,14 @@
     "save": "Vous économisez {amount} ({percent} %)",
     "tiersTitle": "Achetez plus, économisez :",
     "tier": "{min}+ articles {price} l'unité"
+  },
+  "offers": {
+    "label": "Offres",
+    "buyGet": "{total} pour {buy}",
+    "buyGetSr": "{total} achetés, {buy} payés",
+    "buyGetPercent": "{buy} achetés, {get} à -{percent} %",
+    "percent": "-{percent} % au panier",
+    "fixed": "-{amount} au panier",
+    "tier": "Dès {min} pcs : -{percent} %"
   }
 }
