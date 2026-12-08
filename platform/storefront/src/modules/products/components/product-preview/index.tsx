@@ -1,15 +1,15 @@
-import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
+import { getLowestPrices } from "@/lib/data/price-history"
+import { toShownUnits } from "@/lib/products/discount"
 import { displayPrice, taxModeForStore } from "@/lib/products/tax-display"
 import { stockStatus } from "@/lib/products/variant-selection"
 import { getStoreContext } from "@/lib/stores/context"
-import { convertToLocale } from "@/lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import { Text, clx } from "@medusajs/ui"
-import { getLocale, getTranslations } from "next-intl/server"
+import { getTranslations } from "next-intl/server"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import Thumbnail from "../thumbnail"
 import PreviewAddToCart from "./preview-add-to-cart"
-import PreviewPrice from "./price"
+import SalePrice from "@/modules/products/components/sale-price"
 
 export default async function ProductPreview({
   product,
@@ -25,16 +25,25 @@ export default async function ProductPreview({
   }
 
   const t = await getTranslations("product")
-  const locale = (await getLocale()) as Locale
   const mode = taxModeForStore((await getStoreContext()).id)
 
   // Prezzo più basso tra le varianti, con o senza IVA secondo il negozio.
   const cheapest = (product.variants ?? [])
-    .map((v) => displayPrice(v.calculated_price, mode))
-    .filter((p): p is NonNullable<typeof p> => !!p)
-    .sort((a, b) => a.amount - b.amount)[0]
-  const format = (amount: number) =>
-    convertToLocale({ amount, currency_code: cheapest?.currencyCode ?? "", locale: LOCALE_TAGS[locale] })
+    .map((v) => ({ variant: v, price: displayPrice(v.calculated_price, mode) }))
+    .filter((p): p is { variant: HttpTypes.StoreProductVariant; price: NonNullable<typeof p.price> } => !!p.price)
+    .sort((a, b) => a.price.amount - b.price.amount)[0]
+
+  // Omnibus: storico prezzi solo se la variante mostrata è in sconto (poche richieste, in cache).
+  const calculated = cheapest?.variant.calculated_price
+  const onSale = !!cheapest && cheapest.price.original != null
+  const lowestPrior =
+    onSale && calculated
+      ? toShownUnits(
+          (await getLowestPrices([cheapest.variant.id], region.currency_code))[cheapest.variant.id],
+          calculated.calculated_amount,
+          cheapest.price.amount
+        )
+      : null
 
   // Disponibile se almeno una variante si può comprare; "ultimi pezzi" se tutte scarseggiano.
   const statuses = (product.variants ?? []).map((v) => stockStatus(v))
@@ -73,14 +82,19 @@ export default async function ProductPreview({
         {/* mt-auto: prezzo e disponibilità sempre in fondo, allineati tra le schede. */}
         <div className="mt-auto flex flex-col gap-0">
           {cheapest && (
-            <PreviewPrice
-              price={format(cheapest.amount)}
-              original={cheapest.original != null ? format(cheapest.original) : undefined}
+            <SalePrice
+              amount={cheapest.price.amount}
+              original={cheapest.price.original}
+              lowestPrior={lowestPrior}
+              currencyCode={cheapest.price.currencyCode}
+              omnibus={mode === "gross"}
+              size="sm"
+              testId="price"
             />
           )}
           {cheapest && (
             <Text className="text-neutral-600 text-[0.6rem]">
-              {cheapest.taxIncluded ? t("taxIncluded") : t("taxExcluded")}
+              {cheapest.price.taxIncluded ? t("taxIncluded") : t("taxExcluded")}
             </Text>
           )}
         </div>

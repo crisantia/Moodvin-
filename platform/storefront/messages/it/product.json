@@ -31,5 +31,15 @@
     "dimensions": "Dimensioni (AxLxP)"
   },
   "relatedTitle": "Altri clienti hanno visto anche",
-  "left": "{count, plural, one {# disponibile} other {# disponibili}}"
+  "left": "{count, plural, one {# disponibile} other {# disponibili}}",
+  "sale": {
+    "badge": "-{percent}%",
+    "discountSr": "Sconto del {percent}%",
+    "lowest30": "Prezzo più basso negli ultimi 30 giorni:",
+    "listPrice": "Prezzo consigliato:",
+    "previous": "Prima:",
+    "save": "Risparmi {amount} ({percent}%)",
+    "tiersTitle": "Acquista di più, risparmia:",
+    "tier": "{min}+ pezzi {price} cad."
+  }
 }

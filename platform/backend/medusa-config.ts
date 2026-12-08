@@ -2,6 +2,7 @@ import { QUOTE_MODULE } from "./src/modules/quote";
 import { APPROVAL_MODULE } from "./src/modules/approval";
 import { COMPANY_MODULE } from "./src/modules/company";
 import { CJ_DROPSHIPPING_MODULE } from "./src/modules/cj-dropshipping";
+import { PRICE_HISTORY_MODULE } from "./src/modules/price-history";
 import { loadEnv, defineConfig, Modules } from "@medusajs/framework/utils";
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd());
@@ -12,6 +13,8 @@ const modules: Record<string, ModuleDeclaration> = {
   [COMPANY_MODULE]: { resolve: "./modules/company" },
   [QUOTE_MODULE]: { resolve: "./modules/quote" },
   [APPROVAL_MODULE]: { resolve: "./modules/approval" },
+  // Storico prezzi per la direttiva Omnibus (prezzo più basso dei 30 giorni precedenti uno sconto).
+  [PRICE_HISTORY_MODULE]: { resolve: "./modules/price-history" },
   // Dropshipping CJ (docs/adr/0003-cj-dropshipping.md). Sempre registrato perché i
   // module link lo richiedono; senza CJ_API_KEY job e subscriber non fanno nulla.
   [CJ_DROPSHIPPING_MODULE]: {

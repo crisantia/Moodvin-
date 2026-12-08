@@ -1,10 +1,12 @@
 "use client"
 
+import { getLowestPricesByProduct, type LowestPrices } from "@/lib/data/price-history"
 import useSearchSettled from "@/lib/hooks/use-search-settled"
-import type { ProductHit } from "@/modules/layout/components/search/hit"
+import { hitPricing, type ProductHit } from "@/modules/layout/components/search/hit"
 import SkeletonProductGrid from "@/modules/skeletons/templates/skeleton-product-grid"
 import { Container, Text } from "@medusajs/ui"
 import { useTranslations } from "next-intl"
+import { useEffect, useState } from "react"
 import { useHits, useInstantSearch, useStats } from "react-instantsearch"
 
 import ProductHitCard from "./product-hit-card"
@@ -16,6 +18,20 @@ const SearchResults = ({ currencyCode }: { currencyCode: string }) => {
   const { nbHits } = useStats()
   const { status, error } = useInstantSearch()
   const { isSettled } = useSearchSettled()
+
+  // Omnibus: prezzo più basso dei 30 giorni, solo per i prodotti in sconto della pagina.
+  const saleIds = items.filter((hit) => hitPricing(hit, currencyCode).on_sale).map((hit) => hit.objectID).sort().join(",")
+  const [lowest, setLowest] = useState<{ key: string; prices: LowestPrices }>({ key: "", prices: {} })
+  useEffect(() => {
+    if (!saleIds) return
+    let active = true
+    getLowestPricesByProduct(saleIds.split(","), currencyCode).then((prices) => {
+      if (active) setLowest({ key: saleIds, prices })
+    })
+    return () => {
+      active = false
+    }
+  }, [saleIds, currencyCode])
 
   if (status === "error") {
     const errorStatus = (error as unknown as { status?: number } | undefined)
@@ -56,7 +72,11 @@ const SearchResults = ({ currencyCode }: { currencyCode: string }) => {
         >
           {items.map((hit) => (
             <li key={hit.objectID}>
-              <ProductHitCard hit={hit} currencyCode={currencyCode} />
+              <ProductHitCard
+                hit={hit}
+                currencyCode={currencyCode}
+                lowestPrior={lowest.key === saleIds ? lowest.prices[hit.objectID] : undefined}
+              />
             </li>
           ))}
         </ul>

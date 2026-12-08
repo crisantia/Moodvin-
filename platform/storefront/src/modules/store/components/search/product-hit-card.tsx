@@ -8,15 +8,19 @@ import {
   type ProductHit,
 } from "@/modules/layout/components/search/hit"
 import Thumbnail from "@/modules/products/components/thumbnail"
-import { Text, clx } from "@medusajs/ui"
+import SalePrice from "@/modules/products/components/sale-price"
+import { Text } from "@medusajs/ui"
 import { useTranslations, useLocale } from "next-intl"
 
 const ProductHitCard = ({
   hit,
   currencyCode,
+  lowestPrior,
 }: {
   hit: ProductHit
   currencyCode: string
+  /** Prezzo più basso dei 30 giorni precedenti (Omnibus), se noto. */
+  lowestPrior?: number | null
 }) => {
   const t = useTranslations("product")
   const moneyLocale = LOCALE_TAGS[useLocale() as Locale]
@@ -50,29 +54,24 @@ const ProductHitCard = ({
 
         {pricing.min_price !== null && (
           <div className="mt-auto flex flex-col gap-0">
-            <div className="flex items-center gap-x-2">
-              {/* A range already spans the discount, so the struck-through
-                  original would describe only the cheapest variant. */}
-              {!isRange && pricing.on_sale && (
-                <Text className="line-through text-ui-fg-muted text-xs">
-                  {format(pricing.original_price!)}
-                </Text>
-              )}
-              <Text
-                className={clx("text-neutral-950 font-medium", {
-                  "text-ui-fg-interactive": pricing.on_sale,
-                })}
-              >
-                {isRange
-                  ? `${format(pricing.min_price)} - ${format(max!)}`
-                  : format(pricing.min_price)}
+            {isRange && !pricing.on_sale ? (
+              <Text className="text-neutral-950 font-medium">
+                {`${format(pricing.min_price)} - ${format(max!)}`}
               </Text>
-              {!isRange && pricing.on_sale && (
-                <Text className="text-xs text-ui-fg-interactive">
-                  -{pricing.discount_percentage}%
-                </Text>
-              )}
-            </div>
+            ) : (
+              // In sconto: prezzo e riferimento sono quelli della variante più economica ("Da X").
+              <SalePrice
+                amount={pricing.min_price}
+                // Lo sconto si annuncia solo quando il riferimento Omnibus è caricato.
+                original={pricing.on_sale && lowestPrior !== undefined ? pricing.original_price : null}
+                lowestPrior={lowestPrior}
+                currencyCode={pricing.currency_code}
+                omnibus
+                formatAmount={isRange ? (price) => t("from", { price }) : undefined}
+                size="sm"
+                testId="price"
+              />
+            )}
             {/* L'indice di ricerca contiene i prezzi di listino, IVA inclusa (setup-store). */}
             <Text className="text-neutral-600 text-[0.6rem]">{t("taxIncluded")}</Text>
           </div>

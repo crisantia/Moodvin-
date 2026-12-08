@@ -31,5 +31,15 @@
     "dimensions": "Maße (HxBxL)"
   },
   "relatedTitle": "Andere Kunden sahen sich auch an",
-  "left": "{count, plural, one {# verfügbar} other {# verfügbar}}"
+  "left": "{count, plural, one {# verfügbar} other {# verfügbar}}",
+  "sale": {
+    "badge": "-{percent} %",
+    "discountSr": "{percent} % Rabatt",
+    "lowest30": "Niedrigster Preis der letzten 30 Tage:",
+    "listPrice": "Unverbindliche Preisempfehlung:",
+    "previous": "Vorher:",
+    "save": "Sie sparen {amount} ({percent} %)",
+    "tiersTitle": "Mehr kaufen, mehr sparen:",
+    "tier": "ab {min} Stück {price} pro Stück"
+  }
 }

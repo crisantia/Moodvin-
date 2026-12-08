@@ -60,7 +60,7 @@ export const getProductByHandle = async (handle: string, regionId: string) => {
         region_id: regionId,
         country_code: await getCountryCode(),
         fields:
-          "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,+metadata,+tags",
+          "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,+metadata,+tags,*variants.prices",
       },
       headers,
       next,
