@@ -8,6 +8,7 @@ import {
   useCjImportedProducts,
   useCjSyncInventory,
 } from "./hooks"
+import { CatalogResults, useCatalogView, ViewToggle } from "./catalog-results"
 import { ImportDialog } from "./import-dialog"
 
 const usd = (value: number | null) =>
@@ -25,6 +26,7 @@ const CatalogSection = () => {
   const { data, isFetching, error } = useCjCatalog(search?.q ?? "", search?.page ?? 1, !!search)
   // Prodotto da importare: apre la finestra con categoria, collezione e stato.
   const [selected, setSelected] = useState<CjCatalogItem | null>(null)
+  const [view, setView] = useCatalogView()
 
   const onSearch = (e: FormEvent) => {
     e.preventDefault()
@@ -32,7 +34,7 @@ const CatalogSection = () => {
   }
 
   return (
-    <Container className="flex flex-col gap-4 p-4 small:p-6">
+    <Container className="flex flex-col gap-4 p-4 md:p-6">
       <ImportDialog item={selected} onClose={() => setSelected(null)} />
       <div>
         <Heading level="h2">Catalogo CJ</Heading>
@@ -41,7 +43,7 @@ const CatalogSection = () => {
         </Text>
       </div>
 
-      <form onSubmit={onSearch} className="flex flex-col gap-2 xsmall:flex-row">
+      <form onSubmit={onSearch} className="flex flex-col gap-2 sm:flex-row">
         <Input
           placeholder="Es. dog harness, cat bowl…"
           value={draft}
@@ -63,38 +65,13 @@ const CatalogSection = () => {
 
       {data && (
         <>
-          <Text size="small" className="text-ui-fg-subtle">
-            {data.total} risultati · pagina {data.page} di {Math.max(data.total_pages, 1)}
-          </Text>
-          <div className="grid grid-cols-1 gap-3 xsmall:grid-cols-2 medium:grid-cols-4">
-            {data.products.map((item) => (
-              <div key={item.id} className="flex flex-col gap-2 rounded-lg border border-ui-border-base p-3">
-                <div className="aspect-square w-full overflow-hidden rounded-md bg-ui-bg-subtle">
-                  {item.image && (
-                    <img src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-contain" />
-                  )}
-                </div>
-                <Text size="small" className="line-clamp-2 min-h-[2.5rem]" title={item.name}>
-                  {item.name}
-                </Text>
-                <div className="flex items-center justify-between">
-                  <Text size="small" weight="plus">
-                    {usd(item.price_usd)}
-                  </Text>
-                  <Badge size="2xsmall" color={item.stock ? "green" : "grey"}>
-                    {item.stock ?? 0} pz
-                  </Badge>
-                </div>
-                <Button
-                  size="small"
-                  className="mt-auto w-full"
-                  onClick={() => setSelected(item)}
-                >
-                  Importa
-                </Button>
-              </div>
-            ))}
+          <div className="flex items-center justify-between gap-2">
+            <Text size="small" className="text-ui-fg-subtle">
+              {data.total} risultati · pagina {data.page} di {Math.max(data.total_pages, 1)}
+            </Text>
+            <ViewToggle view={view} onChange={setView} />
           </div>
+          <CatalogResults items={data.products} view={view} onImport={setSelected} />
           <div className="flex justify-end gap-2">
             <Button
               size="small"
@@ -137,7 +114,7 @@ const ImportedSection = () => {
 
   return (
     <Container className="flex flex-col gap-4 p-0 overflow-hidden">
-      <div className="flex flex-col gap-2 p-4 small:flex-row small:items-center small:justify-between small:p-6">
+      <div className="flex flex-col gap-2 p-4 md:flex-row md:items-center md:justify-between md:p-6">
         <div>
           <Heading level="h2">Prodotti importati</Heading>
           <Text size="small" className="text-ui-fg-subtle">
@@ -198,7 +175,7 @@ const ImportedSection = () => {
 const CjDropshippingPage = () => (
   <div className="flex flex-col gap-4">
     <Toaster />
-    <Container className="p-4 small:p-6">
+    <Container className="p-4 md:p-6">
       <Heading>CJdropshipping</Heading>
       <Text size="small" className="text-ui-fg-subtle">
         Importa prodotti dal catalogo CJ. Gli ordini dei clienti con prodotti CJ vengono inviati a CJ in automatico.

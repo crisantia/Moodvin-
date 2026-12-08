@@ -2,6 +2,7 @@
 
 import "server-only"
 
+import { cacheOptionsFor } from "@/lib/cache/catalog-tags"
 import { cookies as nextCookies } from "next/headers"
 
 export const getAuthHeaders = async (): Promise<
@@ -36,20 +37,26 @@ export const getCacheTag = async (tag: string): Promise<string> => {
   }
 }
 
+/**
+ * Opzioni di cache per una fetch lato server. Per il catalogo aggiunge
+ * l'etichetta globale svuotata dal backend e una scadenza di sicurezza
+ * (lib/cache/catalog-tags.ts).
+ */
 export const getCacheOptions = async (
   tag: string
-): Promise<{ tags: string[] } | {}> => {
+): Promise<{ tags: string[]; revalidate?: number } | {}> => {
   if (typeof window !== "undefined") {
     return {}
   }
 
-  const cacheTag = await getCacheTag(tag)
-
-  if (!cacheTag) {
-    return {}
+  let cacheId: string | null = null
+  try {
+    cacheId = (await nextCookies()).get("_medusa_cache_id")?.value ?? null
+  } catch {
+    cacheId = null
   }
 
-  return { tags: [`${cacheTag}`] }
+  return cacheOptionsFor(tag, cacheId)
 }
 
 export const setAuthToken = async (token: string) => {

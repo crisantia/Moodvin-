@@ -16,6 +16,8 @@ import { B2BCustomer } from "@/types"
 import { StoreFreeShippingPrice } from "@/types/shipping-option/http"
 import { ExclamationCircle, LockClosedSolidMini } from "@medusajs/icons"
 import { checkoutEntry } from "@/lib/checkout/access"
+import { itemsSubtotal } from "@/lib/checkout/totals"
+import { taxModeForStore } from "@/lib/products/tax-display"
 import { usePublicStore } from "@/lib/stores/public-store"
 import { StoreCart } from "@medusajs/types"
 import { Drawer, Text } from "@medusajs/ui"
@@ -53,7 +55,9 @@ const CartDrawer = ({
       return acc + item.quantity
     }, 0) || 0
 
-  const subtotal = useMemo(() => cart?.item_subtotal ?? 0, [cart])
+  const store = usePublicStore()
+  // IVA inclusa per i privati, esclusa per le aziende (lib/checkout/totals.ts).
+  const subtotal = useMemo(() => (cart ? itemsSubtotal(cart, taxModeForStore(store.id)) : 0), [cart, store.id])
 
   const spendLimitExceeded = useMemo(
     () => checkSpendingLimit(cart, customer),
@@ -112,7 +116,6 @@ const CartDrawer = ({
 
   const checkoutStep = cart ? getCheckoutStep(cart) : undefined
   // Privati anche come ospiti, aziende solo con login (lib/checkout/access.ts).
-  const store = usePublicStore()
   const entry = checkoutEntry({
     storeId: store.id,
     loggedIn: !!customer,
