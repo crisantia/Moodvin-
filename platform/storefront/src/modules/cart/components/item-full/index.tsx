@@ -105,7 +105,9 @@ const ItemFull = ({
         </LocalizedClientLink>
         <div className="flex flex-col gap-y-2 justify-between min-h-full self-stretch">
           <div className="flex flex-col">
-            <span className="text-neutral-600 text-[0.6rem]">{t("brand")}</span>
+            {item.product?.subtitle && (
+              <span className="text-neutral-600 text-[0.6rem]">{item.product.subtitle}</span>
+            )}
 
             <span className="txt-medium-plus text-neutral-950">
               {item.product?.title}

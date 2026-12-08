@@ -33,7 +33,8 @@ export const getProductsById = async ({
         // Con il paese Medusa calcola l'IVA del paese (prezzo con e senza IVA).
         country_code: await getCountryCode(),
         fields:
-          "*variants,*variants.calculated_price,*variants.inventory_quantity",
+          // "+" aggiunge campi semplici; "*" serve solo per le relazioni.
+          "*variants,*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder",
       },
       headers,
       next,

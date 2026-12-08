@@ -48,7 +48,6 @@
     "explore": "Explore products"
   },
   "item": {
-    "brand": "BRAND",
     "decrease": "Decrease quantity",
     "increase": "Increase quantity",
     "quantity": "Quantity"

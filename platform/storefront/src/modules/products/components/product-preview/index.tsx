@@ -50,12 +50,12 @@ export default async function ProductPreview({
       : { label: t("outOfStock"), dot: "text-red-500" }
 
   return (
-    <LocalizedClientLink href={`/products/${product.handle}`} className="group">
+    <LocalizedClientLink href={`/products/${product.handle}`} className="group block h-full">
       <div
         data-testid="product-wrapper"
-        className="flex flex-col gap-4 relative aspect-[3/5] w-full overflow-hidden p-4 bg-white shadow-borders-base rounded-lg group-hover:shadow-[0_0_0_4px_rgba(0,0,0,0.1)] transition-shadow ease-in-out duration-150"
+        className="flex h-full w-full flex-col gap-3 relative p-4 bg-white shadow-borders-base rounded-lg group-hover:shadow-[0_0_0_4px_rgba(0,0,0,0.1)] transition-shadow ease-in-out duration-150"
       >
-        <div className="w-full h-full p-10">
+        <div className="aspect-square w-full p-4 small:p-6">
           <Thumbnail
             thumbnail={product.thumbnail}
             images={product.images}
@@ -66,11 +66,12 @@ export default async function ProductPreview({
         </div>
         <div className="flex flex-col txt-compact-medium">
           {product.subtitle && <Text className="text-neutral-600 text-xs">{product.subtitle}</Text>}
-          <Text className="text-ui-fg-base" data-testid="product-title">
+          <Text className="line-clamp-2 text-ui-fg-base" title={product.title ?? undefined} data-testid="product-title">
             {product.title}
           </Text>
         </div>
-        <div className="flex flex-col gap-0">
+        {/* mt-auto: prezzo e disponibilità sempre in fondo, allineati tra le schede. */}
+        <div className="mt-auto flex flex-col gap-0">
           {cheapest && (
             <PreviewPrice
               price={format(cheapest.amount)}
