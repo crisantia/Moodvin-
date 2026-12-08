@@ -4,6 +4,9 @@ import { createProductsWorkflow, createRemoteLinkStep, updateProductsWorkflow } 
 import { CJ_DROPSHIPPING_MODULE } from "../../../modules/cj-dropshipping"
 import { suggestCategory } from "../../../utils/cj/category-match"
 import { matchVariantLinks, resolvePricingRule } from "../../../utils/cj/import-helpers"
+import { normalizePricingSettings, resolveVariantPrice } from "../../../utils/cj/pricing"
+import { syncCjB2bPricesWorkflow } from "./sync-cj-b2b-prices"
+import { estimateCjShippingStep } from "../steps/estimate-cj-shipping"
 import type { PricingRule } from "../../../utils/cj/pricing"
 import { mapCjProduct } from "../../../utils/cj/product-mapper"
 import { createCjInventoryLevelsStep } from "../steps/create-cj-inventory-levels"
@@ -57,6 +60,18 @@ export const importCjProductWorkflow = createWorkflow("import-cj-product", funct
   const createdProductId = when("import-cj-product-is-new", context, (ctx) => !ctx.existing_product_id).then(() => {
     const cjProduct = fetchCjProductStep(transform(input, (i) => ({ pid: i.pid })))
 
+    // Spedizione CJ stimata verso l'Italia (al meglio: se fallisce il prezzo usa solo il costo).
+    const shipping = estimateCjShippingStep(
+      transform({ cjProduct, context }, (data) => ({
+        groups: [
+          {
+            from_country_code: data.context.from_country_code,
+            variants: data.cjProduct.variants.map((v) => ({ vid: v.vid, weight_g: Number(v.variantWeight) || null })),
+          },
+        ],
+      }))
+    )
+
     // Dove va il prodotto: categorie scelte, altrimenti la più simile a quella CJ.
     const placement = transform({ cjProduct, context, input }, (data) => {
       const explicit = [...new Set(data.input.category_ids ?? [])]
@@ -72,9 +87,27 @@ export const importCjProductWorkflow = createWorkflow("import-cj-product", funct
       }
     })
 
-    const mapped = transform({ cjProduct, context, input, placement }, (data) =>
-      mapCjProduct(data.cjProduct, {
+    const mapped = transform({ cjProduct, context, input, placement, shipping }, (data) => {
+      // Regole salvate nell'Admin, con eventuali sovrascritture della singola importazione.
+      const override = data.input.pricing ?? {}
+      const settings = normalizePricingSettings(
+        {
+          ...data.context.pricing,
+          ...(override.multiplier ? { tiers: [{ max_cost_eur: null, multiplier: override.multiplier }] } : {}),
+          ...(override.minMarginEur !== undefined ? { min_margin_eur: override.minMarginEur } : {}),
+          ...(override.ending !== undefined ? { ending: override.ending } : {}),
+        },
+        data.context.pricing
+      )
+      return mapCjProduct(data.cjProduct, {
         pricing: resolvePricingRule(process.env, data.input.pricing),
+        shippingByVid: data.shipping.estimates,
+        // Gerarchia: regola della categoria scelta (o di un antenato) > regola globale.
+        priceFor: (v) =>
+          resolveVariantPrice(
+            { cost_usd: v.cost_usd, shipping_usd: v.shipping_usd, category_ids: data.placement.categories.map((c) => c.id) },
+            { global: settings, categories: data.context.category_nodes, rules: data.context.category_rules }
+          ).price,
         shippingProfileId: data.context.shipping_profile_id,
         salesChannelIds: data.context.sales_channel_ids,
         status: data.input.status ?? "draft",
@@ -82,7 +115,7 @@ export const importCjProductWorkflow = createWorkflow("import-cj-product", funct
         categoryIds: data.placement.categories.map((c) => c.id),
         collectionId: data.input.collection_id ?? null,
       })
-    )
+    })
 
     const products = createProductsWorkflow.runAsStep({
       input: transform(mapped, (m) => ({ products: [m.product] })),
@@ -126,6 +159,9 @@ export const importCjProductWorkflow = createWorkflow("import-cj-product", funct
 
     // Niente "when" annidato (non supportato dal workflow SDK): lo step ignora le liste vuote.
     createCjInventoryLevelsStep(transform(levels, (l) => ({ levels: l })))
+
+    // Prezzi aziende (listino B2B) per le nuove varianti.
+    syncCjB2bPricesWorkflow.runAsStep({ input: transform(products, (p) => ({ product_ids: [p[0].id] })) })
 
     return transform({ products, placement }, (data) => ({ id: data.products[0].id, placement: data.placement }))
   })

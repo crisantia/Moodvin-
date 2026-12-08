@@ -13,6 +13,8 @@ export type CreateCjProductRecordsInput = {
     cost_usd: number
     weight_g: number | null
     stock: number
+    shipping_usd?: number | null
+    shipping_logistic?: string | null
   }[]
 }
 
@@ -38,6 +40,9 @@ export const createCjProductRecordsStep = createStep(
         weight_g: v.weight_g === null ? null : Math.round(v.weight_g),
         last_known_stock: v.stock,
         last_synced_at: now,
+        shipping_usd: v.shipping_usd ?? null,
+        shipping_logistic: v.shipping_logistic ?? null,
+        shipping_checked_at: v.shipping_usd != null ? now : null,
         product_id: product.id,
       }))
     )

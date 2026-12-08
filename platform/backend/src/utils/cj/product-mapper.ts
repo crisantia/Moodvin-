@@ -15,6 +15,9 @@ export type MappedCjVariant = {
   weight_g: number | null
   stock: number
   sku: string
+  /** Spedizione CJ stimata per 1 pezzo (USD) e corriere, se disponibile. */
+  shipping_usd: number | null
+  shipping_logistic: string | null
 }
 
 export type MappedCjProduct = {
@@ -58,6 +61,10 @@ export type MapOptions = {
   categoryIds?: string[]
   /** Collezione (es. "Featured" per la home). */
   collectionId?: string | null
+  /** Spedizione stimata per vid (utils/cj/shipping-estimate.ts). */
+  shippingByVid?: Record<string, { usd: number; logistic: string }>
+  /** Prezzo lordo per variante (regole complete); se assente si usa `pricing`. */
+  priceFor?: (variant: MappedCjVariant) => number
 }
 
 const MAX_IMAGES = 10
@@ -163,6 +170,8 @@ export const mapCjProduct = (cj: CjProductData, options: MapOptions): MappedCjPr
       weight_g: toNumber(v.variantWeight),
       stock: stockIn(v, options.fromCountryCode),
       sku: v.variantSku || `CJ-${v.vid}`,
+      shipping_usd: options.shippingByVid?.[v.vid]?.usd ?? null,
+      shipping_logistic: options.shippingByVid?.[v.vid]?.logistic ?? null,
     }
   })
 
@@ -184,7 +193,12 @@ export const mapCjProduct = (cj: CjProductData, options: MapOptions): MappedCjPr
         title: Object.values(perVariant[i]).join(" / "),
         sku: variants[i].sku,
         options: perVariant[i],
-        prices: [{ amount: retailPriceEur(variants[i].cost_usd, options.pricing), currency_code: "eur" }],
+        prices: [
+          {
+            amount: options.priceFor ? options.priceFor(variants[i]) : retailPriceEur(variants[i].cost_usd, options.pricing),
+            currency_code: "eur",
+          },
+        ],
         manage_inventory: true as const,
         allow_backorder: false as const,
         weight: variants[i].weight_g ?? undefined,

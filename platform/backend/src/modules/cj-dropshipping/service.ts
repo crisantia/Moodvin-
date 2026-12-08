@@ -1,6 +1,7 @@
 import { MedusaService } from "@medusajs/framework/utils"
 import { CjClient, type CjTokenStore, type StoredCjToken } from "./lib/client"
-import { CjOrder, CjProduct, CjToken, CjVariant, CjWebhookEvent } from "./models"
+import { CjCategoryPricingRule, CjOrder, CjPricingSettings, CjProduct, CjToken, CjVariant, CjWebhookEvent } from "./models"
+import { normalizePricingSettings, pricingSettingsFromEnv, type PricingSettings } from "../../utils/cj/pricing"
 import type { CjModuleOptions } from "./types"
 
 type InjectedDependencies = Record<string, unknown>
@@ -16,6 +17,8 @@ class CjDropshippingModuleService extends MedusaService({
   CjOrder,
   CjToken,
   CjWebhookEvent,
+  CjPricingSettings,
+  CjCategoryPricingRule,
 }) {
   protected readonly options_: CjModuleOptions
   private client_: CjClient | null = null
@@ -39,6 +42,28 @@ class CjDropshippingModuleService extends MedusaService({
 
   getOptions(): Readonly<CjModuleOptions> {
     return this.options_
+  }
+
+  /**
+   * Regole di prezzo: quelle salvate dall'Admin, altrimenti le CJ_PRICE_* del .env.
+   * Sempre complete e valide (normalizzate).
+   */
+  async getPricingSettings(): Promise<PricingSettings> {
+    const fallback = pricingSettingsFromEnv(process.env)
+    const [row] = await this.listCjPricingSettings({}, { take: 1, order: { created_at: "DESC" } })
+    return row ? normalizePricingSettings(row.settings as Partial<PricingSettings>, fallback) : fallback
+  }
+
+  /** Salva le regole (aggiorna la riga esistente o la crea) e restituisce quelle normalizzate. */
+  async savePricingSettings(input: Partial<PricingSettings>): Promise<PricingSettings> {
+    const settings = normalizePricingSettings(input, await this.getPricingSettings())
+    const [row] = await this.listCjPricingSettings({}, { take: 1, order: { created_at: "DESC" } })
+    if (row) {
+      await this.updateCjPricingSettings({ id: row.id, settings: settings as unknown as Record<string, unknown> })
+    } else {
+      await this.createCjPricingSettings({ settings: settings as unknown as Record<string, unknown> })
+    }
+    return settings
   }
 
   /** Client CJ con il token salvato nel database del modulo (condiviso tra istanze). */

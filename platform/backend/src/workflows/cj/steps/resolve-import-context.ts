@@ -3,6 +3,8 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { CJ_DROPSHIPPING_MODULE } from "../../../modules/cj-dropshipping"
 import type CjDropshippingModuleService from "../../../modules/cj-dropshipping/service"
 import type { CategoryCandidate } from "../../../utils/cj/category-match"
+import type { CategoryNode, CategoryPricingRule, PricingSettings } from "../../../utils/cj/pricing"
+import { loadPricingContext } from "../helpers/pricing-data"
 
 export type CjImportContext = {
   /** Prodotto già importato con questo pid (idempotenza). */
@@ -13,6 +15,11 @@ export type CjImportContext = {
   from_country_code: string
   /** Categorie attive e pubbliche del negozio (per la scelta automatica). */
   categories: CategoryCandidate[]
+  /** Regole di prezzo (Admin → Prezzi e margini, altrimenti .env). */
+  pricing: PricingSettings
+  /** Regole per categoria e albero delle categorie (per la gerarchia dei prezzi). */
+  category_rules: CategoryPricingRule[]
+  category_nodes: CategoryNode[]
 }
 
 export type CjImportContextInput = {
@@ -108,6 +115,11 @@ export const resolveImportContextStep = createStep(
       stock_location_id: stockLocationId,
       from_country_code: cj.getOptions().defaultFromCountry ?? "CN",
       categories,
+      ...(await loadPricingContext(container).then((p) => ({
+        pricing: p.global,
+        category_rules: p.rules,
+        category_nodes: p.categories,
+      }))),
     }
     return new StepResponse(context)
   }
