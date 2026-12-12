@@ -251,3 +251,20 @@ Log di un servizio: `docker compose -f docker-compose.prod.yml logs -f NOME` (ca
 3. Nel `.env`: `DOMAIN_SHOP=zampilo.com`, `DOMAIN_B2B=b2b.zampilo.com`, `DOMAIN_API=api.zampilo.com` e i record DNS.
 4. Nel `Caddyfile`: togliere `import staging` (password e noindex).
 5. Server separato per la produzione o passaggio a servizi gestiti (RDS, ElastiCache) quando il traffico cresce.
+
+## 10. Dropshipping con CJdropshipping
+
+Architettura e scelte: [docs/adr/0003-cj-dropshipping.md](../../docs/adr/0003-cj-dropshipping.md).
+
+1. Sul sito di CJ: **API → Generate API Key**. Copiala in `CJ_API_KEY` nel `.env` (mai su GitHub o in chat).
+   Lascia `CJ_SANDBOX=true` sullo staging: gli ordini su CJ sono simulati.
+2. Riavvia Medusa: `docker compose -f docker-compose.prod.yml up -d medusa` (le tabelle si creano da sole).
+3. Registra i webhook di CJ (una volta, con il sito online):
+
+```bash
+docker compose -f docker-compose.prod.yml exec -e CJ_WEBHOOK_BASE_URL=https://api.staging.zampilo.com \
+  medusa medusa exec ./src/scripts/cj-register-webhooks.js
+```
+
+4. Admin → **CJdropshipping**: cerca un prodotto, **Importa** (nasce in bozza nei canali B2C e B2B), controlla prezzi e testi, pubblica.
+5. Gli ordini con prodotti CJ partono verso CJ da soli; stato e tracking in Admin → **Ordini CJ**.

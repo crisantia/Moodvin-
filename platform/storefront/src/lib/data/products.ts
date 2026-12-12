@@ -33,7 +33,8 @@ export const getProductsById = async ({
         // Con il paese Medusa calcola l'IVA del paese (prezzo con e senza IVA).
         country_code: await getCountryCode(),
         fields:
-          "*variants,*variants.calculated_price,*variants.inventory_quantity",
+          // "+" aggiunge campi semplici; "*" serve solo per le relazioni.
+          "*variants,*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,*variants.prices",
       },
       headers,
       next,
@@ -59,7 +60,7 @@ export const getProductByHandle = async (handle: string, regionId: string) => {
         region_id: regionId,
         country_code: await getCountryCode(),
         fields:
-          "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,+metadata,+tags",
+          "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,+metadata,+tags,*variants.prices",
       },
       headers,
       next,
@@ -114,7 +115,8 @@ export const listProducts = async ({
           region_id: region.id,
           country_code: countryCode.toLowerCase(),
           fields:
-            "*variants.calculated_price,*variants.options,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder",
+            // *variants.prices: prezzi per quantità per l'etichetta "Da 3 pz: -20%" delle schede.
+            "*variants.calculated_price,*variants.options,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,*variants.prices",
           ...queryParams,
         },
         headers,

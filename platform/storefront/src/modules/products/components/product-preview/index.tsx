@@ -1,15 +1,21 @@
-import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
+import { getProductOffers } from "@/lib/data/offers"
+import { getLowestPrices } from "@/lib/data/price-history"
+import { getStoreFlags } from "@/lib/data/store-settings"
+import { getCountryCode } from "@/lib/i18n/server"
+import { offerBadges } from "@/lib/products/offer-badges"
+import { quantityTiers } from "@/lib/products/quantity-tiers"
+import { toShownUnits } from "@/lib/products/discount"
 import { displayPrice, taxModeForStore } from "@/lib/products/tax-display"
 import { stockStatus } from "@/lib/products/variant-selection"
 import { getStoreContext } from "@/lib/stores/context"
-import { convertToLocale } from "@/lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import { Text, clx } from "@medusajs/ui"
-import { getLocale, getTranslations } from "next-intl/server"
+import { getTranslations } from "next-intl/server"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import Thumbnail from "../thumbnail"
 import PreviewAddToCart from "./preview-add-to-cart"
-import PreviewPrice from "./price"
+import SalePrice from "@/modules/products/components/sale-price"
+import OfferBadges from "@/modules/products/components/offer-badges"
 
 export default async function ProductPreview({
   product,
@@ -25,16 +31,47 @@ export default async function ProductPreview({
   }
 
   const t = await getTranslations("product")
-  const locale = (await getLocale()) as Locale
   const mode = taxModeForStore((await getStoreContext()).id)
 
   // Prezzo più basso tra le varianti, con o senza IVA secondo il negozio.
   const cheapest = (product.variants ?? [])
-    .map((v) => displayPrice(v.calculated_price, mode))
-    .filter((p): p is NonNullable<typeof p> => !!p)
-    .sort((a, b) => a.amount - b.amount)[0]
-  const format = (amount: number) =>
-    convertToLocale({ amount, currency_code: cheapest?.currencyCode ?? "", locale: LOCALE_TAGS[locale] })
+    .map((v) => ({ variant: v, price: displayPrice(v.calculated_price, mode) }))
+    .filter((p): p is { variant: HttpTypes.StoreProductVariant; price: NonNullable<typeof p.price> } => !!p.price)
+    .sort((a, b) => a.price.amount - b.price.amount)[0]
+
+  // Omnibus: storico prezzi solo se la variante mostrata è in sconto (poche richieste, in cache).
+  const calculated = cheapest?.variant.calculated_price
+  const onSale = !!cheapest && cheapest.price.original != null
+  const lowestPrior =
+    onSale && calculated
+      ? toShownUnits(
+          (await getLowestPrices([cheapest.variant.id], region.currency_code))[cheapest.variant.id],
+          calculated.calculated_amount,
+          cheapest.price.amount
+        )
+      : null
+
+  // Etichette offerta ("3x2", "Da 3 pz: -20%"), solo se accese in "Impostazioni negozio".
+  const flags = await getStoreFlags()
+  const badges =
+    flags.offer_badges && cheapest
+      ? offerBadges({
+          offers: (
+            await getProductOffers([product.id], {
+              currencyCode: region.currency_code,
+              regionId: region.id,
+              countryCode: await getCountryCode(),
+            })
+          )[product.id],
+          tiers: quantityTiers(
+            (cheapest.variant as HttpTypes.StoreProductVariant & { prices?: Parameters<typeof quantityTiers>[0] }).prices,
+            cheapest.price.currencyCode,
+            cheapest.price.amount,
+            calculated?.calculated_amount ? cheapest.price.amount / calculated.calculated_amount : 1
+          ),
+          unitAmount: cheapest.price.amount,
+        })
+      : []
 
   // Disponibile se almeno una variante si può comprare; "ultimi pezzi" se tutte scarseggiano.
   const statuses = (product.variants ?? []).map((v) => stockStatus(v))
@@ -50,12 +87,13 @@ export default async function ProductPreview({
       : { label: t("outOfStock"), dot: "text-red-500" }
 
   return (
-    <LocalizedClientLink href={`/products/${product.handle}`} className="group">
+    <LocalizedClientLink href={`/products/${product.handle}`} className="group block h-full">
       <div
         data-testid="product-wrapper"
-        className="flex flex-col gap-4 relative aspect-[3/5] w-full overflow-hidden p-4 bg-white shadow-borders-base rounded-lg group-hover:shadow-[0_0_0_4px_rgba(0,0,0,0.1)] transition-shadow ease-in-out duration-150"
+        className="flex h-full w-full flex-col gap-3 relative p-4 bg-white shadow-borders-base rounded-lg group-hover:shadow-[0_0_0_4px_rgba(0,0,0,0.1)] transition-shadow ease-in-out duration-150"
       >
-        <div className="w-full h-full p-10">
+        <OfferBadges badges={badges} variant="ribbon" />
+        <div className="aspect-square w-full p-4 small:p-6">
           <Thumbnail
             thumbnail={product.thumbnail}
             images={product.images}
@@ -66,20 +104,26 @@ export default async function ProductPreview({
         </div>
         <div className="flex flex-col txt-compact-medium">
           {product.subtitle && <Text className="text-neutral-600 text-xs">{product.subtitle}</Text>}
-          <Text className="text-ui-fg-base" data-testid="product-title">
+          <Text className="line-clamp-2 text-ui-fg-base" title={product.title ?? undefined} data-testid="product-title">
             {product.title}
           </Text>
         </div>
-        <div className="flex flex-col gap-0">
+        {/* mt-auto: prezzo e disponibilità sempre in fondo, allineati tra le schede. */}
+        <div className="mt-auto flex flex-col gap-0">
           {cheapest && (
-            <PreviewPrice
-              price={format(cheapest.amount)}
-              original={cheapest.original != null ? format(cheapest.original) : undefined}
+            <SalePrice
+              amount={cheapest.price.amount}
+              original={cheapest.price.original}
+              lowestPrior={lowestPrior}
+              currencyCode={cheapest.price.currencyCode}
+              omnibus={mode === "gross"}
+              size="sm"
+              testId="price"
             />
           )}
           {cheapest && (
             <Text className="text-neutral-600 text-[0.6rem]">
-              {cheapest.taxIncluded ? t("taxIncluded") : t("taxExcluded")}
+              {cheapest.price.taxIncluded ? t("taxIncluded") : t("taxExcluded")}
             </Text>
           )}
         </div>

@@ -76,7 +76,9 @@
     "inputLabel": "Código promocional",
     "apply": "Aplicar",
     "applied": "{count, plural, one {Promoción aplicada:} other {Promociones aplicadas:}}",
-    "remove": "Eliminar el código de descuento del pedido"
+    "remove": "Eliminar el código de descuento del pedido",
+    "invalid": "El código «{code}» no es válido o ha caducado.",
+    "error": "No se han podido actualizar los códigos de descuento. Inténtalo de nuevo."
   },
   "guest": {
     "title": "¿Ya tienes una cuenta?",

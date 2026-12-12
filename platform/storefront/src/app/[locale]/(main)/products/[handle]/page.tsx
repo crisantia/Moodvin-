@@ -11,6 +11,11 @@ import {
 } from "@/lib/util/product-structured-data"
 import { getSiteOrigin, STORE_NAME } from "@/lib/util/site"
 import ProductTemplate from "@/modules/products/templates"
+import { getLowestPrices } from "@/lib/data/price-history"
+import { LowestPricesProvider } from "@/modules/products/components/product-price/lowest-prices"
+import { getProductOffers } from "@/lib/data/offers"
+import { getStoreFlags } from "@/lib/data/store-settings"
+import { ProductOffersProvider } from "@/modules/products/components/offer-badges/offers-context"
 import { HttpTypes } from "@medusajs/types"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
@@ -112,7 +117,25 @@ export default async function ProductPage(props: Props) {
     notFound()
   }
 
-  const origin = await getSiteOrigin()
+  // Omnibus: prezzo più basso dei 30 giorni, solo per le varianti in sconto.
+  const saleVariantIds = (pricedProduct.variants ?? [])
+    .filter((v) => (v.calculated_price?.calculated_amount ?? 0) < (v.calculated_price?.original_amount ?? 0))
+    .map((v) => v.id)
+  const [origin, lowestPrices, storeFlags] = await Promise.all([
+    getSiteOrigin(),
+    getLowestPrices(saleVariantIds, region.currency_code),
+    getStoreFlags(),
+  ])
+  // Etichette offerta ("3x2", "-20%"): solo con l'interruttore acceso in "Impostazioni negozio".
+  const offers = storeFlags.offer_badges
+    ? ((
+        await getProductOffers([pricedProduct.id], {
+          currencyCode: region.currency_code,
+          regionId: region.id,
+          countryCode,
+        })
+      )[pricedProduct.id] ?? [])
+    : []
   const structuredData = buildProductStructuredData({
     product: pricedProduct,
     region,
@@ -127,11 +150,15 @@ export default async function ProductPage(props: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }}
       />
-      <ProductTemplate
-        product={pricedProduct}
-        region={region}
-        countryCode={countryCode}
-      />
+      <LowestPricesProvider value={lowestPrices}>
+        <ProductOffersProvider value={{ enabled: storeFlags.offer_badges, offers }}>
+          <ProductTemplate
+            product={pricedProduct}
+            region={region}
+            countryCode={countryCode}
+          />
+        </ProductOffersProvider>
+      </LowestPricesProvider>
     </>
   )
 }

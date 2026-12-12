@@ -31,5 +31,24 @@
     "dimensions": "Dimensions (HxWxL)"
   },
   "relatedTitle": "Other customers also viewed",
-  "left": "{count, plural, one {# left} other {# left}}"
+  "left": "{count, plural, one {# left} other {# left}}",
+  "sale": {
+    "badge": "-{percent}%",
+    "discountSr": "{percent}% off",
+    "lowest30": "Lowest price in the last 30 days:",
+    "listPrice": "Recommended price:",
+    "previous": "Before:",
+    "save": "You save {amount} ({percent}%)",
+    "tiersTitle": "Buy more, save:",
+    "tier": "{min}+ items {price} each"
+  },
+  "offers": {
+    "label": "Offers",
+    "buyGet": "{total} for {buy}",
+    "buyGetSr": "Take {total}, pay for {buy}",
+    "buyGetPercent": "Buy {buy}, get {get} at -{percent}%",
+    "percent": "-{percent}% in cart",
+    "fixed": "-{amount} in cart",
+    "tier": "{min}+ pcs: -{percent}%"
+  }
 }

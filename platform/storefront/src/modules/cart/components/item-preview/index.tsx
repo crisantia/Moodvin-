@@ -3,6 +3,7 @@
 import LineItemPrice from "@/modules/common/components/line-item-price"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import Thumbnail from "@/modules/products/components/thumbnail"
+import BundleLineNote from "@/modules/cart/components/bundle-line-note"
 import { HttpTypes } from "@medusajs/types"
 import { clx, Container } from "@medusajs/ui"
 import { useTranslations } from "next-intl"
@@ -44,6 +45,7 @@ const ItemPreview = ({ item, showBorders = true, currencyCode }: ItemProps) => {
             <span className="text-neutral-600 text-xs">
               {item.variant?.title}
             </span>
+            <BundleLineNote item={item} currencyCode={currencyCode} />
           </div>
           <div className="flex small:flex-row flex-col gap-2">
             {(item.metadata?.note as string) && (

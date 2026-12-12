@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { totalsBreakdown } from "../totals"
+import { itemsSubtotal, totalsBreakdown } from "../totals"
 
 // Carrello reale dell'ordine di prova: smartphone 959 € IVA inclusa + spedizione 10 €, IVA 22%.
 const cart = {
@@ -45,3 +45,11 @@ describe("totalsBreakdown", () => {
     expect(b.lines.find((l) => l.key === "giftCard")).toEqual({ key: "giftCard", amount: 50, negative: true })
   })
 })
+
+describe("itemsSubtotal", () => {
+  it("privati IVA inclusa, aziende IVA esclusa", () => {
+    expect(itemsSubtotal(cart, "gross")).toBe(959)
+    expect(itemsSubtotal(cart, "net")).toBe(786.07)
+  })
+})
+

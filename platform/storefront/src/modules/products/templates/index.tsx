@@ -8,6 +8,7 @@ import SkeletonRelatedProducts from "@/modules/skeletons/templates/skeleton-rela
 import { notFound } from "next/navigation"
 import React, { Suspense } from "react"
 import ProductFacts from "../components/product-facts"
+import ProductBundles from "../components/bundles"
 
 type ProductTemplateProps = {
   product: HttpTypes.StoreProduct
@@ -36,6 +37,12 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
           <ProductActions product={product} region={region} />
           <ProductFacts product={product} />
         </div>
+      </div>
+      {/* "Spesso comprati insieme" (docs/adr/0004-bundle.md): non blocca il resto della pagina. */}
+      <div className="content-container empty:hidden">
+        <Suspense fallback={null}>
+          <ProductBundles productId={product.id} />
+        </Suspense>
       </div>
       <div className="content-container">
         <ProductTabs product={product} />

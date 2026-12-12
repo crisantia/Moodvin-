@@ -40,7 +40,8 @@
     "subtotal": "Subtotal",
     "subtotalNet": "Subtotal (sin IVA)",
     "vat": "IVA",
-    "vatIncluded": "IVA incluido"
+    "vatIncluded": "IVA incluido",
+    "vatIncludedPending": "IVA incluido"
   },
   "emptyPage": {
     "title": "Carrito",
@@ -48,7 +49,6 @@
     "explore": "Descubrir productos"
   },
   "item": {
-    "brand": "MARCA",
     "decrease": "Reducir cantidad",
     "increase": "Aumentar cantidad",
     "quantity": "Cantidad"

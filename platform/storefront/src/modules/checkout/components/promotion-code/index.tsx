@@ -1,7 +1,7 @@
 "use client"
 
 import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
-import { applyPromotions, submitPromotionForm } from "@/lib/data/cart"
+import { applyPromotions } from "@/lib/data/cart"
 import { getCartApprovalStatus } from "@/lib/util/get-cart-approval-status"
 import { convertToLocale } from "@/lib/util/money"
 import Trash from "@/modules/common/icons/trash"
@@ -9,22 +9,21 @@ import { B2BCart } from "@/types"
 import { ChevronDownMini, ChevronUpMini } from "@medusajs/icons"
 import { Badge, Heading, Input, Text } from "@medusajs/ui"
 import { useTranslations, useLocale } from "next-intl"
-import { usePathname } from "next/navigation"
-import React, { useActionState } from "react"
+import React from "react"
 import ErrorMessage from "../error-message"
 import { SubmitButton } from "../submit-button"
 
 type PromotionCodeProps = {
   cart: B2BCart
+  /** Dopo aver aggiunto o tolto un codice (es. il carrello a scomparsa ricarica la sessione). */
+  onChange?: () => void | Promise<void>
 }
 
-const PromotionCode: React.FC<PromotionCodeProps> = ({ cart }) => {
+const PromotionCode: React.FC<PromotionCodeProps> = ({ cart, onChange }) => {
   const moneyLocale = LOCALE_TAGS[useLocale() as Locale]
   const t = useTranslations("checkout.promotion")
   const [isOpen, setIsOpen] = React.useState(false)
-  const pathname = usePathname()
-
-  const isCheckout = pathname.includes("/checkout")
+  const [error, setError] = React.useState<string | null>(null)
 
   const { promotions = [] } = cart
 
@@ -34,40 +33,44 @@ const PromotionCode: React.FC<PromotionCodeProps> = ({ cart }) => {
   const isPendingApproval =
     isPendingAdminApproval || isPendingSalesManagerApproval
 
-  const removePromotionCode = async (code: string) => {
-    const validPromotions = promotions.filter(
-      (promotion) => promotion.code !== code
-    )
+  // Codici inseriti dal cliente già sul carrello (le promozioni automatiche le applica Medusa da sé).
+  const enteredCodes = promotions
+    .filter((p) => !p.is_automatic && p.code)
+    .map((p) => p.code!)
 
-    await applyPromotions(
-      validPromotions.filter((p) => p.code === undefined).map((p) => p.code!)
-    )
+  const removePromotionCode = async (code: string) => {
+    setError(null)
+    try {
+      await applyPromotions(enteredCodes.filter((c) => c !== code))
+      await onChange?.()
+    } catch {
+      setError(t("error"))
+    }
   }
 
   const addPromotionCode = async (formData: FormData) => {
-    const code = formData.get("code")
+    const code = formData.get("code")?.toString().trim()
     if (!code) {
       return
     }
+    setError(null)
     const input = document.getElementById("promotion-input") as HTMLInputElement
-    const codes = promotions
-      .filter((p) => p.code === undefined)
-      .map((p) => p.code!)
-    codes.push(code.toString())
-
-    await applyPromotions(codes)
-
-    if (input) {
-      input.value = ""
+    try {
+      await applyPromotions([...new Set([...enteredCodes, code])])
+      await onChange?.()
+      if (input) {
+        input.value = ""
+      }
+    } catch {
+      // Medusa risponde "The promotion code X is invalid": messaggio tradotto.
+      setError(t("invalid", { code }))
     }
   }
-
-  const [message, formAction] = useActionState(submitPromotionForm, null)
 
   return (
     <div className="w-full bg-white flex flex-col">
       <div className="txt-medium">
-        {!isCheckout && !isPendingApproval && (
+        {!isPendingApproval && (
           <form action={(a) => addPromotionCode(a)} className="w-full mb-5">
             <button
               onClick={() => setIsOpen(!isOpen)}
@@ -101,7 +104,7 @@ const PromotionCode: React.FC<PromotionCodeProps> = ({ cart }) => {
                 </div>
 
                 <ErrorMessage
-                  error={message}
+                  error={error}
                   data-testid="discount-error-message"
                 />
               </>
@@ -131,11 +134,11 @@ const PromotionCode: React.FC<PromotionCodeProps> = ({ cart }) => {
                         >
                           {promotion.code}
                         </Badge>{" "}
-                        (
-                        {promotion.application_method?.value !== undefined &&
-                          promotion.application_method.currency_code !==
-                            undefined && (
+                        {promotion.application_method?.value != null &&
+                          (promotion.application_method.type === "percentage" ||
+                            promotion.application_method.currency_code) && (
                             <>
+                              (
                               {promotion.application_method.type ===
                               "percentage"
                                 ? `${promotion.application_method.value}%`
@@ -143,14 +146,14 @@ const PromotionCode: React.FC<PromotionCodeProps> = ({ cart }) => {
                                     amount: promotion.application_method.value,
                                     currency_code:
                                       promotion.application_method
-                                        .currency_code,
+                                        .currency_code!,
                                   })}
+                              )
                             </>
                           )}
-                        )
                       </span>
                     </Text>
-                    {!promotion.is_automatic && !isCheckout && (
+                    {!promotion.is_automatic && !isPendingApproval && (
                       <button
                         className="flex items-center"
                         onClick={() => {

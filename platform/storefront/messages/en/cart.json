@@ -40,7 +40,8 @@
     "subtotal": "Subtotal",
     "subtotalNet": "Subtotal (excl. VAT)",
     "vat": "VAT",
-    "vatIncluded": "incl. VAT"
+    "vatIncluded": "incl. VAT",
+    "vatIncludedPending": "VAT included"
   },
   "emptyPage": {
     "title": "Cart",
@@ -48,7 +49,6 @@
     "explore": "Explore products"
   },
   "item": {
-    "brand": "BRAND",
     "decrease": "Decrease quantity",
     "increase": "Increase quantity",
     "quantity": "Quantity"

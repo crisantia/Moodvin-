@@ -64,3 +64,11 @@ export const totalsBreakdown = (t: TotalsLike, mode: TaxMode): TotalsBreakdown =
     ...(mode === "gross" ? { vatIncluded: n(t.tax_total) } : {}),
   }
 }
+
+/**
+ * Subtotale dei soli articoli per il carrello nell'header e nel cassetto:
+ * IVA inclusa per i privati, IVA esclusa per le aziende (come i prezzi prodotto).
+ */
+export const itemsSubtotal = (t: TotalsLike, mode: TaxMode): number =>
+  mode === "gross" ? n(t.item_total) : n(t.item_subtotal)
+

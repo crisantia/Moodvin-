@@ -94,6 +94,16 @@ services:
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
       STRIPE_API_KEY: ${STRIPE_API_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      CJ_API_KEY: ${CJ_API_KEY:-}
+      CJ_QPS: ${CJ_QPS:-1}
+      CJ_SANDBOX: ${CJ_SANDBOX:-true}
+      CJ_AUTO_PAY: ${CJ_AUTO_PAY:-false}
+      CJ_LOGISTIC_NAME: ${CJ_LOGISTIC_NAME:-}
+      CJ_FROM_COUNTRY: ${CJ_FROM_COUNTRY:-CN}
+      CJ_PRICE_MULTIPLIER: ${CJ_PRICE_MULTIPLIER:-2.5}
+      CJ_PRICE_MIN_MARGIN_EUR: ${CJ_PRICE_MIN_MARGIN_EUR:-5}
+      CJ_PRICE_ENDING: ${CJ_PRICE_ENDING:-0.99}
+      CJ_USD_TO_EUR: ${CJ_USD_TO_EUR:-0.92}
     depends_on:
       postgres:
         condition: service_healthy

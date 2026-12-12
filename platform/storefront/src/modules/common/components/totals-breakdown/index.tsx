@@ -67,10 +67,18 @@ export default function TotalsBreakdown({
       </div>
       {breakdown.vatIncluded != null && (
         <div className="mb-2 flex items-center justify-between text-xs text-ui-fg-muted">
-          <Text className="text-xs">{t("vatIncluded")}</Text>
-          <Text className="text-xs" data-testid="cart-taxes" data-value={breakdown.vatIncluded}>
-            {format(breakdown.vatIncluded)}
-          </Text>
+          {/* Medusa calcola l'IVA solo dopo l'indirizzo: prima i prezzi la includono già,
+              ma l'importo sarebbe 0, quindi si mostra solo "IVA inclusa". */}
+          {breakdown.vatIncluded > 0 ? (
+            <>
+              <Text className="text-xs">{t("vatIncluded")}</Text>
+              <Text className="text-xs" data-testid="cart-taxes" data-value={breakdown.vatIncluded}>
+                {format(breakdown.vatIncluded)}
+              </Text>
+            </>
+          ) : (
+            <Text className="text-xs">{t("vatIncludedPending")}</Text>
+          )}
         </div>
       )}
     </div>

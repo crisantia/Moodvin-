@@ -40,7 +40,8 @@
     "subtotal": "Subtotale",
     "subtotalNet": "Subtotale (IVA esclusa)",
     "vat": "IVA",
-    "vatIncluded": "di cui IVA"
+    "vatIncluded": "di cui IVA",
+    "vatIncludedPending": "IVA inclusa"
   },
   "emptyPage": {
     "title": "Carrello",
@@ -48,7 +49,6 @@
     "explore": "Scopri i prodotti"
   },
   "item": {
-    "brand": "MARCA",
     "decrease": "Diminuisci quantità",
     "increase": "Aumenta quantità",
     "quantity": "Quantità"

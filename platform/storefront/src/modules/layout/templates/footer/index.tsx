@@ -17,9 +17,11 @@ export default async function Footer() {
       limit: "6",
       fields: "id,handle,title",
     }),
+    // Solo le categorie principali: le sottocategorie stanno nella loro pagina.
     listCategories({
       offset: 0,
-      limit: 6,
+      limit: 8,
+      parent_category_id: "null",
       fields:
         "id,name,handle,parent_category_id,category_children.id,category_children.name,category_children.handle",
     }),

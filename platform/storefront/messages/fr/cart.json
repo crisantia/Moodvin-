@@ -40,7 +40,8 @@
     "subtotal": "Sous-total",
     "subtotalNet": "Sous-total (HT)",
     "vat": "TVA",
-    "vatIncluded": "dont TVA"
+    "vatIncluded": "dont TVA",
+    "vatIncludedPending": "TVA incluse"
   },
   "emptyPage": {
     "title": "Panier",
@@ -48,7 +49,6 @@
     "explore": "Découvrir les produits"
   },
   "item": {
-    "brand": "MARQUE",
     "decrease": "Diminuer la quantité",
     "increase": "Augmenter la quantité",
     "quantity": "Quantité"
