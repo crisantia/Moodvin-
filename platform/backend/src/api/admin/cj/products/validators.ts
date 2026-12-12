@@ -8,6 +8,17 @@ export const AdminCjCatalogParams = z.object({
 })
 export type AdminCjCatalogParamsType = z.infer<typeof AdminCjCatalogParams>
 
+/** ?pids=a,b,c — al massimo 20 prodotti per richiesta (una chiamata CJ ciascuno). */
+export const AdminCjCatalogOriginsParams = z.object({
+  pids: z
+    .string()
+    .trim()
+    .min(1)
+    .transform((v) => [...new Set(v.split(",").map((p) => p.trim()).filter(Boolean))])
+    .pipe(z.array(z.string().max(100)).min(1).max(20)),
+})
+export type AdminCjCatalogOriginsParamsType = z.infer<typeof AdminCjCatalogOriginsParams>
+
 export const AdminCjImportProduct = z.object({
   pid: z.string().trim().min(1).max(100),
   status: z.enum(["draft", "published"]).default("draft"),

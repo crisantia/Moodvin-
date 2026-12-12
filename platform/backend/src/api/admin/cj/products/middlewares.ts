@@ -1,6 +1,7 @@
 import { validateAndTransformBody, validateAndTransformQuery } from "@medusajs/framework"
 import { MiddlewareRoute } from "@medusajs/medusa"
 import {
+  AdminCjCatalogOriginsParams,
   AdminCjCatalogParams,
   AdminCjImportProduct,
   AdminCjProductsParams,
@@ -13,6 +14,11 @@ export const adminCjProductsMiddlewares: MiddlewareRoute[] = [
     method: ["GET"],
     matcher: "/admin/cj/catalog",
     middlewares: [validateAndTransformQuery(AdminCjCatalogParams, {})],
+  },
+  {
+    method: ["GET"],
+    matcher: "/admin/cj/catalog/origins",
+    middlewares: [validateAndTransformQuery(AdminCjCatalogOriginsParams, {})],
   },
   {
     method: ["GET"],

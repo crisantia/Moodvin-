@@ -1,7 +1,8 @@
 import { ArrowsPointingOut, GridLayout, ListBullet } from "@medusajs/icons"
-import { Badge, Button, FocusModal, IconButton, Text, clx } from "@medusajs/ui"
+import { Badge, Button, FocusModal, IconButton, Text, Tooltip, clx } from "@medusajs/ui"
 import { useEffect, useState } from "react"
-import type { CjCatalogItem } from "./hooks"
+import { countryFlag, countryName, deliveryEstimate } from "../../../utils/cj/warehouse-origin"
+import { useCjOrigin, type CjCatalogItem, type CjOrigin } from "./hooks"
 
 export type CatalogView = "grid" | "list"
 
@@ -75,10 +76,95 @@ const Thumb = ({ item, className, onZoom }: { item: CjCatalogItem; className: st
 )
 
 const Stock = ({ value }: { value: number | null }) => (
-  <Badge size="2xsmall" color={value ? "green" : "grey"}>
+  <Badge size="2xsmall" color={value ? "green" : "grey"} className="shrink-0 whitespace-nowrap">
     {(value ?? 0).toLocaleString("it-IT")} pz
   </Badge>
 )
+
+const warehousesText = (origin: CjOrigin) =>
+  origin.warehouses
+    .map((w) => `${countryFlag(w.country_code)} ${countryName(w.country_code)} ${w.stock.toLocaleString("it-IT")}`)
+    .join(" · ")
+
+/**
+ * "Da dove parte?" su richiesta: un clic = una chiamata CJ (10 punti). Se il prodotto
+ * è già stato controllato (qui o nell'anteprima) il paese si vede subito.
+ */
+const ShipsFrom = ({ pid }: { pid: string }) => {
+  const [asked, setAsked] = useState(false)
+  const { data: origin, isFetching, isError } = useCjOrigin(pid, asked)
+
+  if (origin === undefined && !isFetching && !isError) {
+    return (
+      <button
+        type="button"
+        onClick={() => setAsked(true)}
+        className="self-start text-ui-fg-interactive txt-compact-xsmall hover:text-ui-fg-interactive-hover"
+        title="Chiede a CJ le giacenze per magazzino (10 punti di quota)"
+      >
+        Da dove parte?
+      </button>
+    )
+  }
+  if (isFetching && origin === undefined) {
+    return (
+      <Text size="xsmall" className="text-ui-fg-muted" aria-live="polite">
+        Parte da …
+      </Text>
+    )
+  }
+  if (isError || !origin?.ships_from) {
+    return (
+      <Text size="xsmall" className="text-ui-fg-muted">
+        {isError || origin === null ? "Parte da: non disponibile" : "Nessun magazzino con merce"}
+      </Text>
+    )
+  }
+  const code = origin.ships_from
+  const label = (
+    <Text size="xsmall" className="truncate text-ui-fg-subtle">
+      Parte da{" "}
+      <span className="font-medium text-ui-fg-base">
+        {countryFlag(code)} {countryName(code)}
+      </span>
+      {origin.warehouses.length > 1 ? ` +${origin.warehouses.length - 1}` : ""}
+    </Text>
+  )
+  return origin.warehouses.length > 1 ? (
+    <Tooltip content={`Magazzini: ${warehousesText(origin)} · consegna ${deliveryEstimate(code)}`}>{label}</Tooltip>
+  ) : (
+    label
+  )
+}
+
+/** Anteprima: tutti i magazzini con la giacenza e la consegna indicativa verso l'Italia. */
+const OriginDetails = ({ pid }: { pid: string }) => {
+  // Nell'anteprima il prodotto interessa già: si chiede subito (o si legge dalla memoria).
+  const { data: origin, isError } = useCjOrigin(pid, true)
+  if (isError) return <Text size="small" className="text-ui-fg-muted">Magazzini: non disponibili</Text>
+  if (origin === undefined) return <Text size="small" className="text-ui-fg-muted">Magazzini: caricamento…</Text>
+  if (!origin?.ships_from) {
+    return (
+      <Text size="small" className="text-ui-fg-muted">
+        {origin === null ? "Magazzini: non disponibili" : "Nessun magazzino con merce"}
+      </Text>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-1">
+      <Text size="small">
+        Parte da{" "}
+        <span className="font-medium">
+          {countryFlag(origin.ships_from)} {countryName(origin.ships_from)}
+        </span>{" "}
+        · consegna indicativa {deliveryEstimate(origin.ships_from)}
+      </Text>
+      <Text size="xsmall" className="text-ui-fg-subtle">
+        Magazzini: {warehousesText(origin)}
+      </Text>
+    </div>
+  )
+}
 
 /**
  * Risultati del catalogo CJ in griglia (schede piccole, da 2 a 6 per riga) o in
@@ -111,6 +197,7 @@ export const CatalogResults = ({
                 </Text>
                 <Stock value={item.stock} />
               </div>
+              <ShipsFrom pid={item.id} />
               <Button size="small" className="mt-auto w-full" onClick={() => onImport(item)}>
                 Importa
               </Button>
@@ -132,6 +219,7 @@ export const CatalogResults = ({
                   </Text>
                   <Stock value={item.stock} />
                 </div>
+                <ShipsFrom pid={item.id} />
               </div>
               <Button size="small" variant="secondary" onClick={() => onImport(item)}>
                 Importa
@@ -157,6 +245,7 @@ export const CatalogResults = ({
                   <Text weight="plus">Costo CJ {usd(zoomed.price_usd)}</Text>
                   <Stock value={zoomed.stock} />
                 </div>
+                <OriginDetails pid={zoomed.id} />
                 <Button
                   className="w-full sm:w-auto"
                   onClick={() => {

@@ -14,6 +14,9 @@ export type CjCatalogItem = {
 
 export type CjCatalogResponse = { products: CjCatalogItem[]; page: number; total: number; total_pages: number }
 
+/** Da dove partirebbe la merce: magazzini con giacenza e paese scelto verso l'Italia. */
+export type CjOrigin = { ships_from: string | null; warehouses: { country_code: string; stock: number }[] }
+
 export type CjImportedProduct = {
   id: string
   cj_pid: string
@@ -67,6 +70,25 @@ export const useCjCatalog = (q: string, page: number, enabled: boolean) =>
     queryFn: () =>
       sdk.client.fetch<CjCatalogResponse>("/admin/cj/catalog", { query: { q: q || undefined, page, size: 20 } }),
     enabled,
+    retry: false,
+  })
+
+/**
+ * Da dove partirebbe la merce di un prodotto, solo su richiesta (10 punti di quota CJ).
+ * Scheda e anteprima condividono la stessa chiave: chiesto una volta, si vede ovunque
+ * senza nuove chiamate. Anche il backend lo ricorda 6 ore.
+ */
+export const useCjOrigin = (pid: string, enabled: boolean) =>
+  useQuery<CjOrigin | null, FetchError>({
+    queryKey: ["cj", "origin", pid],
+    queryFn: async () =>
+      (
+        await sdk.client.fetch<{ origins: Record<string, CjOrigin | null> }>("/admin/cj/catalog/origins", {
+          query: { pids: pid },
+        })
+      ).origins[pid] ?? null,
+    enabled,
+    staleTime: 6 * 60 * 60 * 1000,
     retry: false,
   })
 
