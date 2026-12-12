@@ -10,7 +10,7 @@ import { withInventories } from "../../../utils/cj/import-helpers"
  */
 export const fetchCjProductStep = createStep("fetch-cj-product", async (input: { pid: string }, { container }) => {
   const cj = container.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE)
-  const client = cj.getClient()
+  const client = await cj.getClient()
   const product = await client.getProduct(input.pid)
   const inventories = await client.getInventoryByPid(input.pid)
   return new StepResponse(withInventories(product, inventories))

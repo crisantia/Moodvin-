@@ -4,12 +4,12 @@ import { CjApiError } from "../../../../modules/cj-dropshipping/lib/errors"
 import type CjDropshippingModuleService from "../../../../modules/cj-dropshipping/service"
 
 export const CJ_NOT_CONFIGURED_MESSAGE =
-  "CJdropshipping non è configurato: imposta CJ_API_KEY nel .env del backend e riavvia Medusa."
+  "CJdropshipping non è configurato: inserisci la chiave API in CJdropshipping → Impostazioni CJ (oppure CJ_API_KEY nel .env del backend)."
 
 /** Servizio CJ, oppure risposta 400 se l'integrazione non è configurata. */
-export const cjServiceOr400 = (req: MedusaRequest, res: MedusaResponse): CjDropshippingModuleService | null => {
+export const cjServiceOr400 = async (req: MedusaRequest, res: MedusaResponse): Promise<CjDropshippingModuleService | null> => {
   const cj = req.scope.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE)
-  if (!cj.isConfigured()) {
+  if (!(await cj.isConfigured())) {
     res.status(400).json({ type: "not_configured", message: CJ_NOT_CONFIGURED_MESSAGE })
     return null
   }
@@ -24,7 +24,7 @@ export const sendCjError = (res: MedusaResponse, error: unknown): boolean => {
     type: "cj_error",
     code: error.code,
     message: error.isAuth
-      ? "CJ ha rifiutato le credenziali: controlla CJ_API_KEY."
+      ? "CJ ha rifiutato le credenziali: controlla la chiave API in Impostazioni CJ (o CJ_API_KEY)."
       : error.isQuotaExhausted
         ? "Quota giornaliera di CJ esaurita: riprova domani."
         : `Errore da CJ: ${error.message}`,

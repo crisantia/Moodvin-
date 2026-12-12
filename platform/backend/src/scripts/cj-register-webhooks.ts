@@ -16,8 +16,8 @@ export default async function registerCjWebhooks({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
   const cj = container.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE);
 
-  if (!cj.isConfigured()) {
-    throw new Error("CJ_API_KEY non impostata: niente da registrare.");
+  if (!(await cj.isConfigured())) {
+    throw new Error("Chiave API CJ non impostata (Admin → Impostazioni CJ o CJ_API_KEY): niente da registrare.");
   }
 
   const base = (process.env.CJ_WEBHOOK_BASE_URL ?? "").replace(/\/+$/, "");
@@ -26,6 +26,6 @@ export default async function registerCjWebhooks({ container }: ExecArgs) {
   }
 
   const url = `${base}/hooks/cj`;
-  await cj.getClient().setWebhooks({ order: url, logistics: url, stock: url, product: url });
+  await (await cj.getClient()).setWebhooks({ order: url, logistics: url, stock: url, product: url });
   logger.info(`Webhook CJ registrati su ${url} (ordini, logistica, giacenze, prodotti).`);
 }

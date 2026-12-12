@@ -12,7 +12,7 @@ export const fetchCjOrderDetailStep = createStep(
     const cj = container.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE)
     const record = (await cj.retrieveCjOrder(id)) as unknown as CjOrderRecord
     const detail: CjOrderDetail | null = record.cj_order_id
-      ? await cj.getClient().getOrderDetail(record.cj_order_id)
+      ? await (await cj.getClient()).getOrderDetail(record.cj_order_id)
       : null
     return new StepResponse({ record, detail })
   }

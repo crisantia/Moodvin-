@@ -19,5 +19,17 @@
     "remaining": "Only <b>{amount}</b> away",
     "viewCart": "View cart",
     "viewProducts": "View products"
+  },
+  "paymentMethods": {
+    "card": "Card and other methods",
+    "cardOrWallet": "Card, Apple Pay or Google Pay",
+    "ideal": "iDEAL",
+    "bancontact": "Bancontact",
+    "paypal": "PayPal",
+    "invoice": "Pay by invoice"
+  },
+  "paymentBadges": {
+    "secure": "Secure payments",
+    "accepted": "Accepted payment methods"
   }
 }

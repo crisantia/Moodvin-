@@ -130,6 +130,41 @@ services:
     depends_on:
       - medusa
 
+  # ---------- CMS Payload (platform/cms): home, banner, contenuti categorie ----------
+  # Pannello: http://localhost:3001/admin. Segreti in platform/cms/.env (vedi .env.template).
+  # Rete normale (non quella di seaweedfs): raggiunge gli altri servizi per nome.
+  cms:
+    image: node:22-alpine
+    profiles: ["app"]
+    restart: unless-stopped
+    # utente node (uid 1000): i file creati (yarn.lock, migration, tipi) restano tuoi, non di root
+    user: node
+    working_dir: /app
+    command: sh -c "corepack yarn install && corepack yarn dev"
+    ports:
+      - "3001:3001"
+    volumes:
+      - ../platform/cms:/app
+      - cms_node_modules:/app/node_modules
+    environment:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      DATABASE_URL: postgres://${POSTGRES_USER:-medusa}:${POSTGRES_PASSWORD:-medusa}@postgres:5432/${POSTGRES_DB:-medusa}?sslmode=disable
+      PAYLOAD_PUBLIC_SERVER_URL: http://localhost:3001
+      S3_BUCKET: ${S3_BUCKET:-medusa}
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-medusa}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-medusa-secret}
+      S3_FILE_URL: http://localhost:8333/${S3_BUCKET:-medusa}
+      # storefront e medusa sono nella rete di seaweedfs
+      STOREFRONT_REVALIDATE_URLS: http://seaweedfs:8000/api/revalidate
+      MEDUSA_URL: http://seaweedfs:9000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seaweedfs-init:
+        condition: service_completed_successfully
+
   # ---------- Ricerca prodotti ----------
   meilisearch:
     # >= 1.12 richiesto dal provider Meilisearch di Medusa (docs/adr/0002-motore-di-ricerca.md)
@@ -158,3 +193,4 @@ volumes:
   seaweedfs_data:
   medusa_node_modules:
   storefront_node_modules:
+  cms_node_modules:

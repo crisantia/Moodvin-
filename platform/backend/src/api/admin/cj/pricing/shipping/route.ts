@@ -9,7 +9,7 @@ import type { AdminCjRefreshShippingType } from "../validators"
  * spedizione CJ stimata verso l'Italia. `variant_ids` sono id di varianti Medusa.
  */
 export const POST = async (req: AuthenticatedMedusaRequest<AdminCjRefreshShippingType>, res: MedusaResponse) => {
-  if (!cjServiceOr400(req, res)) return
+  if (!(await cjServiceOr400(req, res))) return
   const body = req.validatedBody
   let cjVariantIds: string[] | undefined
   if (body.variant_ids?.length) {

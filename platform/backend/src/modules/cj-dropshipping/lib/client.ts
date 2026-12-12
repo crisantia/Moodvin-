@@ -73,7 +73,7 @@ export class CjClient {
   private tokenInFlight: Promise<string> | null = null
 
   constructor(private readonly options: CjClientOptions) {
-    if (!options.apiKey) throw new Error("CjClient: apiKey mancante (CJ_API_KEY)")
+    if (!options.apiKey) throw new Error("CjClient: chiave API mancante (Impostazioni CJ o CJ_API_KEY)")
     this.baseUrl = (options.baseUrl ?? CJ_BASE_URL).replace(/\/$/, "")
     this.now = options.now ?? Date.now
     this.sleep = options.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)))
@@ -173,6 +173,22 @@ export class CjClient {
       Object.entries(topics).map(([topic, url]) => [topic, { type: url ? "ENABLE" : "CANCEL", callbackUrls: url ? [url] : [] }])
     )
     return this.request("POST", "/webhook/set", { body })
+  }
+
+  /**
+   * Verifica della chiave senza consumare punti della quota: ottiene (o riusa, se
+   * ancora valido) il token di accesso. renewed = true se CJ ha appena emesso un
+   * token per questa chiave; false se è stato riusato quello salvato.
+   */
+  async checkCredentials(): Promise<{ renewed: boolean; openId: string | null; accessTokenExpiresAt: Date | null }> {
+    const before = await this.options.tokenStore.get()
+    const token = await this.getAccessToken()
+    const after = await this.options.tokenStore.get()
+    return {
+      renewed: before?.accessToken !== token,
+      openId: after?.openId ?? null,
+      accessTokenExpiresAt: after?.accessTokenExpiresAt ?? null,
+    }
   }
 
   /** openId dell'account: è la chiave per verificare la firma dei webhook. */

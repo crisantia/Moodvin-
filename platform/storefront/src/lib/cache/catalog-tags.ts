@@ -1,6 +1,7 @@
 /**
  * Cache del catalogo (prodotti, categorie, collezioni, region…) e delle
- * impostazioni del negozio ("store-settings", interruttori dall'Admin).
+ * impostazioni del negozio ("store-settings", interruttori dall'Admin)
+ * e dei contenuti del CMS ("cms").
  * Funzioni pure, testate in __tests__/catalog-tags.test.ts.
  *
  * Ogni dato del catalogo ha due etichette di cache:
@@ -17,6 +18,8 @@ export const CATALOG_TAGS = [
   "regions",
   "product-options",
   "store-settings",
+  // Contenuti del CMS Payload (home, banner, categorie): avviso da platform/cms.
+  "cms",
 ] as const
 export type CatalogTag = (typeof CATALOG_TAGS)[number]
 

@@ -13,17 +13,22 @@ export default async function checkCjConnection({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
   const cj = container.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE);
 
-  if (!cj.isConfigured()) {
-    logger.error("CJ_API_KEY non impostata nel .env del backend.");
+  if (!(await cj.isConfigured())) {
+    logger.error("Chiave API CJ non impostata: Admin → CJdropshipping → Impostazioni CJ, oppure CJ_API_KEY nel .env del backend.");
     return;
   }
 
-  const options = cj.getOptions();
-  logger.info(`CJ: sandbox=${options.sandbox} autoPay=${options.autoPay} qps=${options.qps} magazzino=${options.defaultFromCountry}`);
+  const { sources } = await cj.getSettings();
+  const options = await cj.getOptions();
+  logger.info(
+    `CJ: sandbox=${options.sandbox} autoPay=${options.autoPay} qps=${options.qps} magazzino=${options.defaultFromCountry} (chiave da: ${sources.api_key})`
+  );
 
-  const client = cj.getClient();
-  const openId = await client.getOpenId();
-  logger.info(`CJ: token ottenuto e salvato (account openId ${openId ? "presente" : "assente"}).`);
+  const client = await cj.getClient();
+  const check = await client.checkCredentials();
+  logger.info(
+    `CJ: token ${check.renewed ? "ottenuto e salvato" : "già valido (riusato)"} (account openId ${check.openId ? "presente" : "assente"}).`
+  );
 
   const result = await client.searchProducts({ keyword: process.env.CJ_CHECK_KEYWORD || "dog bowl", size: 3 });
   logger.info(`CJ: ricerca di prova riuscita, ${result.totalRecords} prodotti trovati. Primi risultati:`);

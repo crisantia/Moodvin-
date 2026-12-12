@@ -1,6 +1,7 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { ArrowPath, MagnifyingGlass, ShoppingBag } from "@medusajs/icons"
 import { Badge, Button, Container, Heading, Input, Table, Text, toast, Toaster } from "@medusajs/ui"
+import { Link } from "react-router-dom"
 import { FormEvent, useState } from "react"
 import {
   CjCatalogItem,
@@ -178,7 +179,10 @@ const CjDropshippingPage = () => (
     <Container className="p-4 md:p-6">
       <Heading>CJdropshipping</Heading>
       <Text size="small" className="text-ui-fg-subtle">
-        Importa prodotti dal catalogo CJ. Gli ordini dei clienti con prodotti CJ vengono inviati a CJ in automatico.
+        Importa prodotti dal catalogo CJ. Gli ordini dei clienti con prodotti CJ vengono inviati a CJ in automatico.{" "}
+        <Link to="/cj/impostazioni" className="text-ui-fg-interactive">
+          Impostazioni CJ
+        </Link>
       </Text>
     </Container>
     <CatalogSection />

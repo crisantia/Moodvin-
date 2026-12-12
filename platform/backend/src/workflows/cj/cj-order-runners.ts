@@ -34,7 +34,7 @@ export const recordCjPlacementFailure = async (container: MedusaContainer, order
         status: "failed",
         attempts: 1,
         last_error: message,
-        sandbox: cj.getOptions().sandbox ?? true,
+        sandbox: (await cj.getOptions()).sandbox,
       })
     }
   } catch (persistError) {
@@ -82,7 +82,7 @@ export type CjOrderSyncSummary = { synced: number; syncErrors: number; retried: 
 export const runCjOrderSync = async (container: MedusaContainer, { limit = 100 } = {}): Promise<CjOrderSyncSummary> => {
   const cj = cjService(container)
   const summary: CjOrderSyncSummary = { synced: 0, syncErrors: 0, retried: 0, retryErrors: 0 }
-  if (!cj.isConfigured()) return summary
+  if (!(await cj.isConfigured())) return summary
 
   const open = (await cj.listCjOrders(
     { status: SYNCABLE_STATUSES },

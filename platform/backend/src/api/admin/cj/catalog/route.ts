@@ -5,11 +5,11 @@ import type { AdminCjCatalogParamsType } from "../products/validators"
 
 /** GET /admin/cj/catalog?q=&page=&size=&country= — ricerca nel catalogo CJ. */
 export const GET = async (req: AuthenticatedMedusaRequest, res: MedusaResponse) => {
-  const cj = cjServiceOr400(req, res)
+  const cj = await cjServiceOr400(req, res)
   if (!cj) return
   const params = req.validatedQuery as AdminCjCatalogParamsType
   try {
-    const result = await cj.getClient().searchProducts({
+    const result = await (await cj.getClient()).searchProducts({
       keyword: params.q,
       page: params.page,
       size: params.size,

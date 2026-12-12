@@ -15,7 +15,7 @@ export const createCjRemoteOrderStep = createStep(
   async (input: CjCreateOrderInput, { container }) => {
     const cj = container.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE)
     try {
-      const result = await cj.getClient().createOrder(input)
+      const result = await (await cj.getClient()).createOrder(input)
       const created: CreatedCjOrder = { ...result, alreadyExisted: false }
       return new StepResponse(created, result.orderId ?? "")
     } catch (error) {
@@ -35,7 +35,7 @@ export const createCjRemoteOrderStep = createStep(
     // Best effort: se l'ordine è già pagato CJ rifiuta, e resta da gestire a mano.
     await cj
       .getClient()
-      .deleteOrder(cjOrderId)
+      .then((client) => client.deleteOrder(cjOrderId))
       .catch(() => undefined)
   }
 )

@@ -5,7 +5,7 @@ import type { AdminCjSyncInventoryType } from "../validators"
 
 /** POST /admin/cj/products/sync-inventory { limit? } — sincronizza subito un blocco di varianti. */
 export const POST = async (req: AuthenticatedMedusaRequest<AdminCjSyncInventoryType>, res: MedusaResponse) => {
-  if (!cjServiceOr400(req, res)) return
+  if (!(await cjServiceOr400(req, res))) return
   const { result } = await syncCjInventoryWorkflow(req.scope).run({
     input: { limit: req.validatedBody.limit, offset: 0 },
   })

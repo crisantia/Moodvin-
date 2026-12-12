@@ -12,7 +12,7 @@ Obiettivo: avere le funzionalità tipiche di Magento (prodotti configurabili, bu
 ```
 medusa-e-commerce/
 ├── infrastructure/          # Docker Compose per lo sviluppo locale
-│   ├── docker-compose.yml   # postgres, redis, seaweedfs (S3), meilisearch, mailpit + medusa/storefront (profile "app")
+│   ├── docker-compose.yml   # postgres, redis, seaweedfs (S3), meilisearch, mailpit + medusa/storefront/cms (profile "app")
 │   └── .env
 └── platform/                # Codice applicativo
     ├── backend/             # Medusa 2.23 (API + Admin) — TypeScript, yarn 4, Node 22
@@ -26,6 +26,8 @@ medusa-e-commerce/
     │       ├── admin/       # Estensioni Admin dashboard (widget, route)
     │       ├── migration-scripts/ # Dati iniziali (seed), eseguiti da db:migrate
     │       └── scripts/     # Script idempotenti (seed-inventory, seed-shipping-profiles)
+    ├── cms/                 # Payload CMS 3 (home, banner, contenuti categorie) — schema "payload" nello stesso Postgres
+    │   └── src/             # collections/, blocks/, fields/, hooks/, lib/ (puro, testato), migrations/, seed/
     └── storefront/          # Next.js 16 (App Router) + React 19 + Tailwind
         └── src/
             ├── app/[countryCode]/  # Route per paese
@@ -33,13 +35,13 @@ medusa-e-commerce/
             └── lib/                # data/ (gateway verso Medusa), stores/ (multistore: registro negozi, getSdk()), config
 ```
 
-Previsto in futuro: `platform/cms/` (Payload CMS per contenuti, stesso Postgres).
+CMS: `platform/cms/` (Payload CMS, vedi `docs/adr/0006-cms-payload-home-e-banner.md`).
 
 ## Stack deciso
 
 - Commerce: Medusa v2 · Frontend: Next.js + Tailwind · DB: PostgreSQL 16 · Cache/eventi: Redis 7
 - Ricerca: Meilisearch · File: modulo file-s3 → SeaweedFS (locale) / AWS S3 o R2 (prod) · Email: Mailpit (locale)
-- Pagamenti: Stripe + PayPal · CMS: Payload (da aggiungere)
+- Pagamenti: Stripe + PayPal · CMS: Payload 3 (`platform/cms`)
 - NON usare: Magento, microservizi/Kubernetes, Algolia (salvo decisione esplicita).
 
 ## Comandi
@@ -62,12 +64,17 @@ docker compose exec medusa yarn medusa user -e admin@test.com -p supersecret -i 
 docker compose exec medusa yarn test:unit
 docker compose exec medusa yarn test:integration:http
 docker compose exec storefront yarn test
+docker compose exec cms corepack yarn test        # unit CMS
+docker compose exec cms corepack yarn test:int    # integrazione CMS (schema payload_test, non tocca i dati)
+docker compose exec cms corepack yarn seed        # home iniziale nel CMS (idempotente)
+docker compose exec cms corepack yarn generate:types   # dopo modifiche a collections/blocks
+docker compose exec cms sh -c "PAYLOAD_DB_PUSH=false corepack yarn migrate:create <nome>"  # migration per la produzione
 ```
 
 Comandi che creano file nel progetto (`db:generate`, script che scrivono file): usare `--user node`, così i file
 appartengono al tuo utente e non a `root` (altrimenti git non riesce a cancellarli cambiando ramo).
 
-URL locali: storefront http://localhost:8000 · admin http://localhost:9000/app · mailpit http://localhost:8025 · meilisearch http://localhost:7700 · seaweedfs S3 http://localhost:8333 (filer UI http://localhost:8888)
+URL locali: storefront http://localhost:8000 · admin http://localhost:9000/app · CMS http://localhost:3001/admin · mailpit http://localhost:8025 · meilisearch http://localhost:7700 · seaweedfs S3 http://localhost:8333 (filer UI http://localhost:8888)
 
 ## Convenzioni
 
@@ -95,4 +102,9 @@ URL locali: storefront http://localhost:8000 · admin http://localhost:9000/app 
 - Lo storefront richiede `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` in `platform/storefront/.env.local` (da Admin → Settings → Publishable API Keys); con il multistore ogni negozio ha `STORE_<ID>_PUBLISHABLE_KEY` e `STORE_<ID>_HOSTS` (vedi `.env.template`).
 - Ricerca: modulo Search di Medusa con provider Meilisearch (`@luluhoc/medusa-search-meilisearch`, versione fissata 1.1.8) se `MEILISEARCH_HOST` è impostato, altrimenti Postgres FTS. Indice in `src/search/product.ts`. Vedi `docs/adr/0002-motore-di-ricerca.md` e la sezione Ricerca del README.
 - Bundle personalizzabili (stile Magento) non sono nativi: vanno implementati come modulo custom.
+- CMS (Payload): il container `cms` gira come utente `node` (file tuoi, non di root). In sviluppo lo schema si
+  sincronizza da solo; per la produzione dopo ogni modifica a collections/blocks serve una migration
+  (`migrate:create`), applicata da sola all'avvio. Lo storefront legge i contenuti con `CMS_URL` e, se il CMS
+  non risponde, mostra la home predefinita. Aggiungere un blocco = `platform/cms/src/blocks` + schema zod in
+  `storefront/src/lib/cms/schema.ts` + componente in `storefront/src/modules/cms/blocks`.
 - Documentazione: https://docs.medusajs.com

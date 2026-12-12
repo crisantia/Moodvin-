@@ -18,10 +18,10 @@ export const chooseCjLogisticStep = createStep(
   "choose-cj-logistic",
   async (input: ChooseCjLogisticInput, { container }) => {
     const cj = container.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE)
-    const preferred = cj.getOptions().logisticName
+    const preferred = (await cj.getOptions()).logisticName
     if (preferred) return new StepResponse(preferred)
 
-    const options = await cj.getClient().calculateFreight({
+    const options = await (await cj.getClient()).calculateFreight({
       startCountryCode: input.fromCountryCode,
       endCountryCode: input.toCountryCode.toUpperCase(),
       zip: input.zip || undefined,

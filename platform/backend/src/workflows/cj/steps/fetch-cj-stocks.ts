@@ -18,7 +18,7 @@ export const fetchCjStocksStep = createStep(
   "fetch-cj-stocks",
   async (input: { variants: CjVariantToSync[] }, { container }) => {
     const cj = container.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE)
-    const client = cj.getClient()
+    const client = await cj.getClient()
     const results: CjStockResult[] = []
     const failed: { cj_vid: string; error: string }[] = []
     let quotaExhausted = false

@@ -19,5 +19,17 @@
     "remaining": "Nur noch <b>{amount}</b>",
     "viewCart": "Zum Warenkorb",
     "viewProducts": "Produkte ansehen"
+  },
+  "paymentMethods": {
+    "card": "Karte und weitere Zahlungsarten",
+    "cardOrWallet": "Karte, Apple Pay oder Google Pay",
+    "ideal": "iDEAL",
+    "bancontact": "Bancontact",
+    "paypal": "PayPal",
+    "invoice": "Kauf auf Rechnung"
+  },
+  "paymentBadges": {
+    "secure": "Sichere Zahlung",
+    "accepted": "Akzeptierte Zahlungsarten"
   }
 }

@@ -13,7 +13,7 @@ export const CJ_WEBHOOK_EVENT = "cj.webhook.received"
  */
 export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   const cj = req.scope.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE)
-  if (!cj.isConfigured()) {
+  if (!(await cj.isConfigured())) {
     res.status(400).json({ message: "CJdropshipping non configurato" })
     return
   }
@@ -22,7 +22,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   const signature = req.headers["sign"]
   let openId: string | null = null
   try {
-    openId = await cj.getClient().getOpenId()
+    openId = await (await cj.getClient()).getOpenId()
   } catch {
     res.status(503).json({ message: "Impossibile verificare il webhook in questo momento" })
     return

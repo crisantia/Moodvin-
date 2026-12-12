@@ -1,6 +1,7 @@
 "use client"
 
 import { getPaymentInfo, isCardPayment, isStripeLike } from "@/lib/constants"
+import { usePaymentMethodTitle } from "@/lib/payments/use-payment-method-title"
 import { initiatePaymentSession } from "@/lib/data/cart"
 import { getPaymentErrorMessage } from "@/lib/util/payment-error"
 import ErrorMessage from "@/modules/checkout/components/error-message"
@@ -25,6 +26,7 @@ const Payment = ({
   availablePaymentMethods: any[]
 }) => {
   const t = useTranslations("checkout")
+  const paymentTitle = usePaymentMethodTitle()
   const activeSession = cart.payment_collection?.payment_sessions?.find(
     (paymentSession: any) => paymentSession.status === "pending"
   )
@@ -225,8 +227,7 @@ const Payment = ({
                   className="txt-medium text-ui-fg-subtle"
                   data-testid="payment-method-summary"
                 >
-                  {getPaymentInfo(selectedPaymentMethod)?.title ||
-                    selectedPaymentMethod}
+                  {paymentTitle(selectedPaymentMethod)}
                 </Text>
               </div>
               <div className="flex flex-col w-1/3">
@@ -242,7 +243,7 @@ const Payment = ({
                   <Text>
                     {isStripeLike(selectedPaymentMethod) && stripeMethodType
                       ? formatStripeMethodType(stripeMethodType)
-                      : getPaymentInfo(selectedPaymentMethod)?.title}
+                      : paymentTitle(selectedPaymentMethod)}
                   </Text>
                 </div>
               </div>

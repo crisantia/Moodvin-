@@ -22,6 +22,7 @@ services:
       DOMAIN_SHOP: ${DOMAIN_SHOP}
       DOMAIN_B2B: ${DOMAIN_B2B}
       DOMAIN_API: ${DOMAIN_API}
+      DOMAIN_CMS: ${DOMAIN_CMS}
       ACME_EMAIL: ${ACME_EMAIL}
       STAGING_USER: ${STAGING_USER}
       STAGING_PASSWORD_HASH: ${STAGING_PASSWORD_HASH}
@@ -32,6 +33,7 @@ services:
     depends_on:
       - medusa
       - storefront
+      - cms
 
   postgres:
     image: postgres:16-alpine
@@ -85,6 +87,8 @@ services:
       AUTH_CORS: https://${DOMAIN_SHOP},https://${DOMAIN_B2B},https://${DOMAIN_API}
       JWT_SECRET: ${JWT_SECRET}
       COOKIE_SECRET: ${COOKIE_SECRET}
+      # Cifra i segreti salvati dall'Admin (es. chiave API CJ). Vuota = si salvano solo nel .env.
+      SETTINGS_ENCRYPTION_KEY: ${SETTINGS_ENCRYPTION_KEY:-}
       MEILISEARCH_HOST: http://meilisearch:7700
       MEILISEARCH_API_KEY: ${MEILI_MASTER_KEY}
       S3_FILE_URL: ${S3_FILE_URL}
@@ -94,6 +98,7 @@ services:
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
       STRIPE_API_KEY: ${STRIPE_API_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_AUTOMATIC_PAYMENT_METHODS: ${STRIPE_AUTOMATIC_PAYMENT_METHODS:-true}
       CJ_API_KEY: ${CJ_API_KEY:-}
       CJ_QPS: ${CJ_QPS:-1}
       CJ_SANDBOX: ${CJ_SANDBOX:-true}
@@ -126,6 +131,7 @@ services:
         NEXT_PUBLIC_BASE_URL: https://${DOMAIN_SHOP}
         NEXT_PUBLIC_DEFAULT_REGION: it
         NEXT_PUBLIC_STRIPE_KEY: ${NEXT_PUBLIC_STRIPE_KEY:-}
+        NEXT_PUBLIC_PAYMENT_BADGES: ${NEXT_PUBLIC_PAYMENT_BADGES:-}
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -134,8 +140,38 @@ services:
       STORE_B2B_HOSTS: ${DOMAIN_B2B}
       STORE_B2B_PUBLISHABLE_KEY: ${STORE_B2B_PUBLISHABLE_KEY}
       REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+      # Contenuti (home, banner, categorie) dal CMS sulla rete interna. Se il CMS non
+      # risponde il negozio usa i contenuti predefiniti.
+      CMS_URL: http://cms:3001
     depends_on:
       - medusa
+
+  # CMS Payload: home, banner, contenuti delle categorie (docs/adr/0006).
+  # Pannello su https://DOMAIN_CMS/admin. Tabelle nello schema "payload" dello
+  # stesso Postgres; migration applicate da sole all'avvio.
+  cms:
+    build:
+      context: ../../platform/cms
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET}
+      PAYLOAD_PUBLIC_SERVER_URL: https://${DOMAIN_CMS}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      # Immagini nello stesso bucket di Medusa, sotto cms/
+      S3_FILE_URL: ${S3_FILE_URL}
+      S3_REGION: ${S3_REGION}
+      S3_BUCKET: ${S3_BUCKET}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+      STOREFRONT_REVALIDATE_URLS: http://storefront:8000/api/revalidate
+      # Verifica degli handle (categorie, collezioni, prodotti) sul catalogo
+      MEDUSA_URL: http://medusa:9000
+      MEDUSA_PUBLISHABLE_KEY: ${STORE_B2C_PUBLISHABLE_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   postgres_data:

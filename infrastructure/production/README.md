@@ -305,3 +305,72 @@ docker compose -f docker-compose.prod.yml exec medusa medusa exec ./src/scripts/
      «Zampilo B2B» o nel gruppo di un'azienda.
 5. Se i webhook CJ non sono ancora registrati, vedi il punto 3 della sezione 10.
 
+## 12. Impostazioni CJ dall'Admin (chiave cifrata)
+
+Architettura: [docs/adr/0005-impostazioni-configurabili.md](../../docs/adr/0005-impostazioni-configurabili.md).
+Chiave API, sandbox, pagamento automatico, corriere, magazzino e richieste/s si cambiano in
+Admin → **CJdropshipping → Impostazioni CJ**, senza riavviare. Le `CJ_*` del `.env` restano il
+valore di riserva: senza nulla salvato nell'Admin tutto funziona come prima.
+
+1. Genera la chiave di cifratura e mettila nel `.env` del server (una volta, **non cambiarla più**:
+   i segreti salvati diventerebbero illeggibili e si tornerebbe a `CJ_API_KEY`):
+
+```bash
+openssl rand -base64 32        # copia il risultato in SETTINGS_ENCRYPTION_KEY=
+nano .env
+```
+
+2. Aggiorna e riavvia (la tabella `config_entry` e la colonna nuova dei token CJ si creano da sole):
+
+```bash
+cd ~/zampilo && git pull
+cd infrastructure/production
+docker compose -f docker-compose.prod.yml up -d --build medusa
+```
+
+3. Admin → **Impostazioni CJ**: controlla le fonti (Admin / .env / predefinito), **Prova connessione**.
+   Se vuoi la chiave solo nell'Admin: salvala lì, poi svuota `CJ_API_KEY` nel `.env` al prossimo riavvio.
+4. Il backup del database contiene la chiave CJ **cifrata**: conserva `SETTINGS_ENCRYPTION_KEY`
+   a parte (password manager), non insieme ai backup.
+
+
+## 13. CMS Payload: home, banner e contenuti delle categorie
+
+Architettura: [docs/adr/0006-cms-payload-home-e-banner.md](../../docs/adr/0006-cms-payload-home-e-banner.md).
+Il pannello dei contenuti è un servizio a parte (`cms`) su `https://DOMAIN_CMS/admin`, con il suo
+login. Le tabelle stanno nello schema `payload` dello stesso Postgres (i backup lo includono già),
+le immagini nello stesso bucket S3 sotto `cms/`. Se il CMS è spento il negozio mostra la home predefinita.
+
+1. **DNS:** aggiungi un record A `cms.staging` → IP del server (come gli altri, sezione 2).
+2. **`.env` del server:**
+
+```bash
+openssl rand -hex 32           # copia il risultato in PAYLOAD_SECRET=
+nano .env                      # aggiungi DOMAIN_CMS=cms.staging.zampilo.com e PAYLOAD_SECRET=...
+```
+
+3. **Aggiorna e avvia** (le tabelle del CMS si creano da sole al primo avvio):
+
+```bash
+cd ~/zampilo && git pull
+cd infrastructure/production
+nohup docker compose -f docker-compose.prod.yml up -d --build > build.log 2>&1 &
+docker compose -f docker-compose.prod.yml logs -f cms   # attendi "Ready"
+```
+
+4. Apri `https://DOMAIN_CMS/admin` e crea il **primo utente** (diventa amministratore: scegli una
+   password forte). Gli altri redattori si aggiungono da **Utenti** con ruolo "Redattore".
+5. **Home iniziale** (stessi testi della home attuale, in 5 lingue), una volta sola:
+
+```bash
+docker compose -f docker-compose.prod.yml exec cms yarn seed
+```
+
+6. Modifica la home da **Contenuti → Pagine → Home** e premi **Pubblica**: il negozio si aggiorna
+   in pochi secondi. Le bozze non sono mai visibili ai clienti.
+
+Regole utili:
+- **Negozi:** un contenuto solo per B2B prevale su quello per tutti i negozi (come gli ambiti di Magento).
+- **Lingue:** i testi sono obbligatori solo in italiano; una lingua non tradotta mostra l'italiano.
+- **Campagne:** ogni blocco ha "Visibile dal / fino al": si accende e si spegne da solo.
+- **Categorie:** Contenuti → Contenuti categorie, handle come nell'URL (`/categories/<handle>`).

@@ -7,12 +7,20 @@ import EmptyCartMessage from "@/modules/cart/components/empty-cart-message"
 import SignInPrompt from "@/modules/cart/components/sign-in-prompt"
 import ItemsTemplate from "@/modules/cart/templates/items"
 import Summary from "@/modules/cart/templates/summary"
+import type { PaymentBadge } from "@/lib/payments/methods"
 import { B2BCustomer } from "@/types/global"
 import { Heading } from "@medusajs/ui"
 import { useTranslations } from "next-intl"
 import { useMemo } from "react"
 
-const CartTemplate = ({ customer }: { customer: B2BCustomer | null }) => {
+const CartTemplate = ({
+  customer,
+  paymentBadges = [],
+}: {
+  customer: B2BCustomer | null
+  /** Loghi dei pagamenti accettati, calcolati lato server. */
+  paymentBadges?: PaymentBadge[]
+}) => {
   const t = useTranslations("cart")
   const { cart } = useCart()
 
@@ -51,6 +59,7 @@ const CartTemplate = ({ customer }: { customer: B2BCustomer | null }) => {
                       <Summary
                         customer={customer}
                         spendLimitExceeded={spendLimitExceeded}
+                        paymentBadges={paymentBadges}
                       />
                     )}
                   </div>

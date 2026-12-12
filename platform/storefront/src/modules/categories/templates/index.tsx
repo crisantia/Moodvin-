@@ -10,7 +10,7 @@ import { HttpTypes } from "@medusajs/types"
 import { Container, Text } from "@medusajs/ui"
 import { useTranslations } from "next-intl"
 import { notFound } from "next/navigation"
-import { Suspense } from "react"
+import { type ReactNode, Suspense } from "react"
 
 export default function CategoryTemplate({
   categories,
@@ -18,12 +18,18 @@ export default function CategoryTemplate({
   sortBy,
   page,
   countryCode,
+  top,
+  bottom,
 }: {
   categories: HttpTypes.StoreProductCategory[]
   currentCategory: HttpTypes.StoreProductCategory
   sortBy?: SortOptions
   page?: string
   countryCode: string
+  /** Contenuti CMS sopra i prodotti (banner della categoria). */
+  top?: ReactNode
+  /** Contenuti CMS sotto i prodotti (testi, caroselli). */
+  bottom?: ReactNode
 }) {
   const t = useTranslations("store")
   const pageNumber = page ? parseInt(page) : 1
@@ -33,6 +39,7 @@ export default function CategoryTemplate({
 
   return (
     <div className="bg-neutral-100">
+      {top && <div data-testid="category-cms-top">{top}</div>}
       <div
         className="flex flex-col py-6 content-container gap-4"
         data-testid="category-container"
@@ -85,6 +92,7 @@ export default function CategoryTemplate({
           </div>
         </div>
       </div>
+      {bottom && <div data-testid="category-cms-bottom">{bottom}</div>}
     </div>
   )
 }

@@ -30,10 +30,10 @@ export const estimateCjShippingStep = createStep(
   async (input: EstimateCjShippingInput, { container }) => {
     const cj = container.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE)
     const out: EstimateCjShippingOutput = { estimates: {}, calls: 0, failed: 0, quota_exhausted: false }
-    if (!cj.isConfigured()) return new StepResponse(out)
+    if (!(await cj.isConfigured())) return new StepResponse(out)
 
-    const client = cj.getClient()
-    const preferred = cj.getOptions().logisticName
+    const client = await cj.getClient()
+    const preferred = (await cj.getOptions()).logisticName
     const destination = (input.destination_country ?? "IT").toUpperCase()
 
     for (const group of input.groups) {

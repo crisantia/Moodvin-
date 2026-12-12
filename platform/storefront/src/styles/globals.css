@@ -54,6 +54,38 @@
     @apply max-w-[1440px] w-full mx-auto px-6;
   }
 
+  /* Testi dal CMS (editor Lexical di Payload): tipografia leggibile, mobile first. */
+  .cms-prose {
+    @apply text-base leading-relaxed text-ui-fg-subtle;
+  }
+  .cms-prose h2 {
+    @apply mt-6 mb-3 text-2xl font-semibold text-ui-fg-base;
+  }
+  .cms-prose h3 {
+    @apply mt-5 mb-2 text-xl font-semibold text-ui-fg-base;
+  }
+  .cms-prose h4 {
+    @apply mt-4 mb-2 text-lg font-semibold text-ui-fg-base;
+  }
+  .cms-prose p {
+    @apply my-3;
+  }
+  .cms-prose a {
+    @apply text-ui-fg-interactive underline underline-offset-2;
+  }
+  .cms-prose ul {
+    @apply my-3 list-disc pl-6;
+  }
+  .cms-prose ol {
+    @apply my-3 list-decimal pl-6;
+  }
+  .cms-prose blockquote {
+    @apply my-4 border-l-4 border-ui-border-base pl-4 italic;
+  }
+  .cms-prose strong {
+    @apply font-semibold text-ui-fg-base;
+  }
+
   .contrast-btn {
     @apply px-4 py-2 border border-black rounded-full hover:bg-black hover:text-white transition-colors duration-200 ease-in;
   }

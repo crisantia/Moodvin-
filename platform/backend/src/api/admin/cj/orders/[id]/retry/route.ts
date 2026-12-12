@@ -1,6 +1,6 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework"
 import { MedusaError } from "@medusajs/framework/utils"
-import { CJ_DROPSHIPPING_MODULE, type CjDropshippingModuleService } from "../../../../../../modules/cj-dropshipping"
+import { CJ_DROPSHIPPING_MODULE, CJ_NOT_CONFIGURED_ERROR, type CjDropshippingModuleService } from "../../../../../../modules/cj-dropshipping"
 import { placeCjOrderSafely } from "../../../../../../workflows/cj/cj-order-runners"
 
 /**
@@ -9,8 +9,8 @@ import { placeCjOrderSafely } from "../../../../../../workflows/cj/cj-order-runn
  */
 export const POST = async (req: AuthenticatedMedusaRequest, res: MedusaResponse) => {
   const cj = req.scope.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE)
-  if (!cj.isConfigured()) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "CJdropshipping non configurato: imposta CJ_API_KEY")
+  if (!(await cj.isConfigured())) {
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CJ_NOT_CONFIGURED_ERROR)
   }
   const record = await cj.retrieveCjOrder(req.params.id).catch(() => null)
   if (!record) {

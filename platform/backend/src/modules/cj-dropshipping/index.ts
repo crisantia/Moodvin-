@@ -7,5 +7,6 @@ export default Module(CJ_DROPSHIPPING_MODULE, {
   service: CjDropshippingModuleService,
 })
 
-export type { CjModuleOptions } from "./types"
-export { default as CjDropshippingModuleService } from "./service"
+export type { CjModuleOptions, CjRuntimeOptions } from "./types"
+export { default as CjDropshippingModuleService, CJ_NOT_CONFIGURED_ERROR, CJ_SETTINGS_TTL_MS } from "./service"
+export type { CjSettingsState } from "./service"

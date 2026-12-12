@@ -10,7 +10,7 @@ import { runCjOrderSync } from "../workflows/cj/cj-order-runners"
  */
 export default async function syncCjOrdersJob(container: MedusaContainer) {
   const cj = container.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE)
-  if (!cj.isConfigured()) return
+  if (!(await cj.isConfigured())) return
 
   const summary = await runCjOrderSync(container, { limit: 100 })
   container

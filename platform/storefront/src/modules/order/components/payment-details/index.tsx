@@ -1,6 +1,7 @@
 import { Container, Heading, Text } from "@medusajs/ui"
 
 import { getPaymentInfo, isStripeLike } from "@/lib/constants"
+import { usePaymentMethodTitle } from "@/lib/payments/use-payment-method-title"
 import Divider from "@/modules/common/components/divider"
 import { convertToLocale } from "@/lib/util/money"
 import { HttpTypes } from "@medusajs/types"
@@ -14,6 +15,7 @@ type PaymentDetailsProps = {
 const PaymentDetails = ({ order }: PaymentDetailsProps) => {
   const t = useTranslations("order.payment")
   const locale = useLocale() as Locale
+  const paymentTitle = usePaymentMethodTitle()
   const payment = order.payment_collections?.[0].payments?.[0]
 
   return (
@@ -32,7 +34,7 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
                 className="txt-medium text-ui-fg-subtle"
                 data-testid="payment-method"
               >
-                {getPaymentInfo(payment.provider_id)?.title || payment.provider_id}
+                {paymentTitle(payment.provider_id)}
               </Text>
             </div>
             <div className="flex flex-col w-2/3">

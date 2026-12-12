@@ -113,7 +113,7 @@ export const resolveImportContextStep = createStep(
       shipping_profile_id: shippingProfileId,
       sales_channel_ids: salesChannelIds,
       stock_location_id: stockLocationId,
-      from_country_code: cj.getOptions().defaultFromCountry ?? "CN",
+      from_country_code: (await cj.getOptions()).defaultFromCountry,
       categories,
       ...(await loadPricingContext(container).then((p) => ({
         pricing: p.global,

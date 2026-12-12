@@ -1,0 +1,8 @@
+node_modules
+.next
+.env
+.env.local
+cache
+media
+*.tsbuildinfo
+src/**/__tests__

@@ -1,5 +1,6 @@
 import { listCategories } from "@/lib/data/categories"
 import { listCollections } from "@/lib/data/collections"
+import { getAcceptedPaymentBadges } from "@/lib/data/payment"
 import { listRegions } from "@/lib/data/regions"
 import { buildCountryOptions } from "@/lib/regions/country-options"
 import CountrySelect from "@/modules/layout/components/country-select"
@@ -9,9 +10,10 @@ import { getTranslations } from "next-intl/server"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { BRAND } from "@/lib/brand"
 import BrandLogo from "@/modules/common/components/brand-logo"
+import PaymentBadges from "@/modules/common/components/payment-badges"
 
 export default async function Footer() {
-  const [{ collections }, product_categories, regions, t, tNav] = await Promise.all([
+  const [{ collections }, product_categories, regions, t, tNav, tCommon, paymentBadges] = await Promise.all([
     listCollections({
       offset: "0",
       limit: "6",
@@ -28,6 +30,8 @@ export default async function Footer() {
     listRegions(),
     getTranslations("footer"),
     getTranslations("nav"),
+    getTranslations("common"),
+    getAcceptedPaymentBadges(),
   ])
   const countryOptions = buildCountryOptions(regions ?? [])
 
@@ -190,9 +194,12 @@ export default async function Footer() {
           </div>
         </div>
         <div className="flex w-full mb-16 flex-col-reverse gap-4 small:flex-row small:items-center justify-between text-ui-fg-muted">
-          <Text className="txt-compact-small">
-            {t("rights", { year: new Date().getFullYear(), brand: BRAND.name })}
-          </Text>
+          <div className="flex flex-col gap-3 small:flex-row small:items-center small:gap-6">
+            <Text className="txt-compact-small">
+              {t("rights", { year: new Date().getFullYear(), brand: BRAND.name })}
+            </Text>
+            <PaymentBadges badges={paymentBadges} label={tCommon("paymentBadges.accepted")} />
+          </div>
           <CountrySelect options={countryOptions} />
         </div>
       </div>

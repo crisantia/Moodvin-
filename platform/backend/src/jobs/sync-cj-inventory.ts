@@ -14,7 +14,7 @@ const MAX_VARIANTS_PER_RUN = 2000
  */
 export default async function syncCjInventoryJob(container: MedusaContainer) {
   const cj = container.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE)
-  if (!cj.isConfigured()) return
+  if (!(await cj.isConfigured())) return
 
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const totals = { checked: 0, updated: 0, failed: 0 }

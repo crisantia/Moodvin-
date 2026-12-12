@@ -75,7 +75,7 @@ export const loadCjOrderContextStep = createStep(
       order: order as unknown as OrderLike,
       vidByVariantId,
       // Un ordine CJ parte da un solo magazzino: si usa il primo paese trovato.
-      fromCountryCode: (fromCountries[0] || cj.getOptions().defaultFromCountry || "CN").toUpperCase(),
+      fromCountryCode: (fromCountries[0] || (await cj.getOptions()).defaultFromCountry).toUpperCase(),
       existing: (existing as unknown as CjOrderContext["existing"]) ?? null,
     })
   }

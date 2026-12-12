@@ -9,7 +9,7 @@ import { placeCjOrderSafely } from "../workflows/cj/cj-order-runners"
  */
 export default async function cjOrderPlacedHandler({ event: { data }, container }: SubscriberArgs<{ id: string }>) {
   const cj = container.resolve<CjDropshippingModuleService>(CJ_DROPSHIPPING_MODULE)
-  if (!cj.isConfigured() || !data?.id) return
+  if (!data?.id || !(await cj.isConfigured())) return
   await placeCjOrderSafely(container, data.id)
 }
 

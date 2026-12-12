@@ -810,6 +810,22 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "key_fingerprint": {
+          "name": "key_fingerprint",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "open_id": {
           "name": "open_id",
           "type": "text",

@@ -1,4 +1,4 @@
-# HTTPS automatico (Let's Encrypt) per i tre indirizzi.
+# HTTPS automatico (Let's Encrypt) per i quattro indirizzi.
 # Staging: i negozi sono protetti da password e nascosti ai motori di ricerca.
 # All'apertura vera: togliere i blocchi "basic_auth" e "X-Robots-Tag".
 {
@@ -24,4 +24,11 @@
 	header X-Robots-Tag "noindex, nofollow"
 	encode zstd gzip
 	reverse_proxy medusa:9000
+}
+
+# CMS (pannello contenuti): ha il suo login. Mai indicizzato.
+{$DOMAIN_CMS} {
+	header X-Robots-Tag "noindex, nofollow"
+	encode zstd gzip
+	reverse_proxy cms:3001
 }

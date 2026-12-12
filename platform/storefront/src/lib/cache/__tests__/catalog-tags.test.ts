@@ -31,3 +31,10 @@ describe("parseRevalidateTags", () => {
     expect(parseRevalidateTags(null)).toEqual([])
   })
 })
+
+describe("etichetta dei contenuti CMS", () => {
+  it("il CMS può svuotare la cache dei contenuti", () => {
+    expect(parseRevalidateTags({ tags: ["cms"] })).toEqual(["cms"])
+    expect(cacheOptionsFor("cms", null)).toEqual({ tags: ["catalog:cms"], revalidate: 300 })
+  })
+})

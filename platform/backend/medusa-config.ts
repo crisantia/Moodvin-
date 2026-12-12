@@ -5,11 +5,13 @@ import { CJ_DROPSHIPPING_MODULE } from "./src/modules/cj-dropshipping";
 import { PRICE_HISTORY_MODULE } from "./src/modules/price-history";
 import { STORE_SETTINGS_MODULE } from "./src/modules/store-settings";
 import { BUNDLE_MODULE } from "./src/modules/bundle";
+import { APP_CONFIG_MODULE } from "./src/modules/app-config";
+import { cjSettingsFromEnv } from "./src/utils/cj/settings";
 import { loadEnv, defineConfig, Modules } from "@medusajs/framework/utils";
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd());
 
-type ModuleDeclaration = { resolve: string; options?: Record<string, unknown> };
+type ModuleDeclaration = { resolve: string; options?: Record<string, unknown>; dependencies?: string[] };
 
 const modules: Record<string, ModuleDeclaration> = {
   [COMPANY_MODULE]: { resolve: "./modules/company" },
@@ -21,18 +23,21 @@ const modules: Record<string, ModuleDeclaration> = {
   [STORE_SETTINGS_MODULE]: { resolve: "./modules/store-settings" },
   // Bundle "Spesso comprati insieme" (docs/adr/0004-bundle.md).
   [BUNDLE_MODULE]: { resolve: "./modules/bundle" },
+  // Impostazioni modificabili dall'Admin con ambito, stile core_config_data di Magento
+  // (docs/adr/0005-impostazioni-configurabili.md). I segreti si cifrano con
+  // SETTINGS_ENCRYPTION_KEY (openssl rand -base64 32); senza, non si possono salvare.
+  [APP_CONFIG_MODULE]: {
+    resolve: "./modules/app-config",
+    options: { encryptionKey: process.env.SETTINGS_ENCRYPTION_KEY },
+  },
   // Dropshipping CJ (docs/adr/0003-cj-dropshipping.md). Sempre registrato perché i
-  // module link lo richiedono; senza CJ_API_KEY job e subscriber non fanno nulla.
+  // module link lo richiedono; senza chiave API job e subscriber non fanno nulla.
+  // Le opzioni sono il livello ".env": i valori salvati in Admin → Impostazioni CJ
+  // (modulo appConfig) hanno la precedenza e valgono senza riavviare.
   [CJ_DROPSHIPPING_MODULE]: {
     resolve: "./modules/cj-dropshipping",
-    options: {
-      apiKey: process.env.CJ_API_KEY ?? "",
-      qps: Number(process.env.CJ_QPS ?? 1),
-      sandbox: process.env.CJ_SANDBOX !== "false",
-      autoPay: process.env.CJ_AUTO_PAY === "true",
-      logisticName: process.env.CJ_LOGISTIC_NAME || undefined,
-      defaultFromCountry: process.env.CJ_FROM_COUNTRY || "CN",
-    },
+    options: cjSettingsFromEnv(process.env),
+    dependencies: [APP_CONFIG_MODULE],
   },
 };
 
@@ -97,6 +102,9 @@ if (process.env.MEILISEARCH_HOST) {
 // Pagamenti: Stripe se STRIPE_API_KEY è impostata (chiavi test in staging, live
 // all'apertura). Il provider di sistema (pagamento manuale) resta sempre attivo.
 // Webhook: https://<api>/hooks/payment/stripe_stripe con STRIPE_WEBHOOK_SECRET.
+// automaticPaymentMethods: Stripe mostra nel Payment Element i metodi attivi nella
+// sua dashboard (carta, Klarna, Apple/Google Pay…); senza, solo la carta.
+// STRIPE_AUTOMATIC_PAYMENT_METHODS=false per tornare alla sola carta.
 if (process.env.STRIPE_API_KEY) {
   modules[Modules.PAYMENT] = {
     resolve: "@medusajs/medusa/payment",
@@ -108,6 +116,7 @@ if (process.env.STRIPE_API_KEY) {
           options: {
             apiKey: process.env.STRIPE_API_KEY,
             webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+            automaticPaymentMethods: process.env.STRIPE_AUTOMATIC_PAYMENT_METHODS !== "false",
           },
         },
       ],

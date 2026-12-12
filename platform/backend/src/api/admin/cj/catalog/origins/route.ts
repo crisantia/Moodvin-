@@ -25,10 +25,10 @@ const remember = (pid: string, origin: Origin) => {
  * Un prodotto che CJ non riesce a leggere torna null: la scheda mostra "—".
  */
 export const GET = async (req: AuthenticatedMedusaRequest, res: MedusaResponse) => {
-  const cj = cjServiceOr400(req, res)
+  const cj = await cjServiceOr400(req, res)
   if (!cj) return
   const { pids } = req.validatedQuery as AdminCjCatalogOriginsParamsType
-  const client = cj.getClient()
+  const client = await cj.getClient()
   const origins: Record<string, Origin | null> = {}
 
   try {

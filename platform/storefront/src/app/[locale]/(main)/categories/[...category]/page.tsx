@@ -1,5 +1,7 @@
 import { BRAND } from "@/lib/brand"
 import { getCategoryByHandle, listCategories } from "@/lib/data/categories"
+import { getCmsCategory } from "@/lib/data/cms"
+import CmsBlocks from "@/modules/cms/components/cms-blocks"
 import { getCountryCode } from "@/lib/i18n/server"
 import CategoryTemplate from "@/modules/categories/templates"
 import { SortOptions } from "@/modules/store/components/refinement-list/sort-products"
@@ -45,10 +47,15 @@ export default async function CategoryPage(props: Props) {
   const params = await props.params
   const { sortBy, page } = searchParams
 
-  const categories = await listCategories()
+  const handle = params.category.join("/")
+  const [categories, cms, countryCode] = await Promise.all([
+    listCategories(),
+    getCmsCategory(handle),
+    getCountryCode(),
+  ])
 
   const currentCategory = categories.find(
-    (category) => category.handle === params.category.join("/")
+    (category) => category.handle === handle
   )
 
   if (!currentCategory) {
@@ -61,7 +68,10 @@ export default async function CategoryPage(props: Props) {
       currentCategory={currentCategory}
       sortBy={sortBy}
       page={page}
-      countryCode={await getCountryCode()}
+      countryCode={countryCode}
+      // Contenuti della categoria dal CMS (banner sopra, blocchi sotto i prodotti).
+      top={cms?.top.length ? <CmsBlocks blocks={cms.top} countryCode={countryCode} prioritizeFirst /> : null}
+      bottom={cms?.bottom.length ? <CmsBlocks blocks={cms.bottom} countryCode={countryCode} /> : null}
     />
   )
 }
