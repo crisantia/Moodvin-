@@ -55,7 +55,7 @@ docker compose logs -f medusa
 
 # Dentro il container backend
 docker compose exec medusa yarn medusa db:migrate
-docker compose exec medusa yarn medusa db:generate <nomeModulo>   # dopo modifiche ai data model
+docker compose exec --user node medusa yarn medusa db:generate <nomeModulo>   # dopo modifiche ai data model
 docker compose exec medusa yarn medusa exec ./src/scripts/seed-inventory.ts          # giacenze sulle varianti demo
 docker compose exec medusa yarn medusa exec ./src/scripts/seed-shipping-profiles.ts  # profilo di spedizione sui prodotti
 docker compose exec medusa yarn medusa user -e admin@test.com -p supersecret -i admin
@@ -63,6 +63,9 @@ docker compose exec medusa yarn test:unit
 docker compose exec medusa yarn test:integration:http
 docker compose exec storefront yarn test
 ```
+
+Comandi che creano file nel progetto (`db:generate`, script che scrivono file): usare `--user node`, così i file
+appartengono al tuo utente e non a `root` (altrimenti git non riesce a cancellarli cambiando ramo).
 
 URL locali: storefront http://localhost:8000 · admin http://localhost:9000/app · mailpit http://localhost:8025 · meilisearch http://localhost:7700 · seaweedfs S3 http://localhost:8333 (filer UI http://localhost:8888)
 

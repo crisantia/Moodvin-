@@ -268,3 +268,40 @@ docker compose -f docker-compose.prod.yml exec -e CJ_WEBHOOK_BASE_URL=https://ap
 
 4. Admin → **CJdropshipping**: cerca un prodotto, **Importa** (nasce in bozza nei canali B2C e B2B), controlla prezzi e testi, pubblica.
 5. Gli ordini con prodotti CJ partono verso CJ da soli; stato e tracking in Admin → **Ordini CJ**.
+
+## 11. Prezzi e margini, saldi, impostazioni negozio e bundle (aggiornamento del 12/12/2026)
+
+Una volta sola, dopo il primo `git pull` che contiene queste funzioni.
+
+1. Nel `.env` del server:
+   - `REVALIDATE_SECRET`: se è vuoto o vale `supersecret`, generane uno con `openssl rand -hex 32`.
+     Serve sia al backend sia allo storefront: il negozio si aggiorna appena cambi prodotti,
+     prezzi, promozioni o impostazioni.
+   - `CJ_PRICE_MULTIPLIER`: se c'è, **toglilo** (o commentalo con `#`). Altrimenti sostituisce
+     le fasce di prezzo con un solo moltiplicatore finché non salvi le regole nell'Admin.
+2. Aggiorna e riavvia. Le nuove tabelle (prezzi CJ, storico prezzi, impostazioni, bundle)
+   si creano da sole all'avvio di Medusa:
+
+```bash
+cd ~/zampilo && git pull
+cd infrastructure/production
+docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml logs -f medusa     # attendi "Server is ready", poi Ctrl+C
+```
+
+3. Salva i prezzi di oggi come punto di partenza del «prezzo più basso degli ultimi 30 giorni»
+   (obbligatorio per mostrare un prezzo barrato). Si può rilanciare: non crea doppioni.
+
+```bash
+docker compose -f docker-compose.prod.yml exec medusa medusa exec ./src/scripts/price-history-seed.js
+```
+
+4. Nell'Admin:
+   - **Impostazioni negozio**: controlla gli interruttori (etichette offerta, codice sconto nel
+     carrello a scomparsa, bundle, protezione del margine).
+   - **CJdropshipping → Prezzi e margini**: salva le regole, poi **Calcola spedizioni** e
+     **Applica regola** sui prodotti CJ.
+   - Sconto B2B: impostalo nelle regole e usa **Riallinea B2B**. Vale per i clienti nel gruppo
+     «Zampilo B2B» o nel gruppo di un'azienda.
+5. Se i webhook CJ non sono ancora registrati, vedi il punto 3 della sezione 10.
+
