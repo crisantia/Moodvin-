@@ -18,6 +18,11 @@ describe("tagsForEvent", () => {
       expect.arrayContaining(["promotion.created", "promotion.rules_updated", "campaign.deleted", "campaign.promotions_updated"])
     );
   });
+  it("impostazioni Stripe: svuota solo la configurazione pagamenti, al salvataggio", () => {
+    expect(tagsForEvent("stripe-settings.updated")).toEqual(["payment-config"]);
+    expect(STOREFRONT_REVALIDATE_EVENTS).toContain("stripe-settings.updated");
+    expect(STOREFRONT_REVALIDATE_EVENTS).not.toContain("stripe-settings.created");
+  });
   it("copre creazione, modifica e cancellazione", () => {
     expect(STOREFRONT_REVALIDATE_EVENTS).toEqual(expect.arrayContaining(["product.created", "product-category.deleted", "region.updated", "price-list.prices_updated"]));
   });

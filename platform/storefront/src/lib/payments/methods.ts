@@ -81,5 +81,5 @@ export const resolvePaymentBadges = (
   return PAYMENT_BADGES.filter((b) => result.has(b))
 }
 
-/** Configurazione dei loghi letta dall'ambiente (inclusa nel bundle: NEXT_PUBLIC_). */
+/** Loghi letti dall'ambiente (inclusi nel bundle: NEXT_PUBLIC_): ripiego se l'Admin non li ha scelti (lib/payments/config.ts). */
 export const configuredPaymentBadges = () => parsePaymentBadges(process.env.NEXT_PUBLIC_PAYMENT_BADGES)

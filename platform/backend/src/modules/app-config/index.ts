@@ -9,4 +9,4 @@ export default Module(APP_CONFIG_MODULE, {
 
 export { AppConfigModuleService }
 export { DEFAULT_CONFIG_SCOPE } from "./service"
-export type { AppConfigModuleOptions, ConfigChange, ConfigScope, ConfigSnapshot, StoredConfigValue } from "./service"
+export type { AppConfigModuleOptions, ConfigAuditEntry, ConfigChange, ConfigScope, ConfigSnapshot, StoredConfigValue } from "./service"

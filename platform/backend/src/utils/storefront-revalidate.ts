@@ -11,6 +11,7 @@ export type StorefrontCatalogTag =
   | "regions"
   | "product-options"
   | "store-settings"
+  | "payment-config"
 
 /** Le categorie e le collezioni del negozio includono i loro prodotti: cambiano insieme. */
 const BY_ENTITY: Record<string, StorefrontCatalogTag[]> = {
@@ -26,6 +27,9 @@ const BY_ENTITY: Record<string, StorefrontCatalogTag[]> = {
   campaign: ["products"],
   // Impostazioni negozio (workflow update-store-flags).
   "store-settings": ["store-settings"],
+  // Impostazioni Stripe dall'Admin (workflow update-stripe-settings): chiave pubblicabile,
+  // Stripe attivo o no, loghi dei pagamenti (GET /store/payment-config).
+  "stripe-settings": ["payment-config"],
 }
 
 /** Azioni extra oltre a created/updated/deleted (eventi dei prezzi di un listino, regole delle promozioni). */
@@ -39,6 +43,7 @@ const EXTRA_ACTIONS: Record<string, string[]> = {
 /** Entità con un elenco di azioni diverso da created/updated/deleted. */
 const ONLY_ACTIONS: Record<string, string[]> = {
   "store-settings": ["updated"],
+  "stripe-settings": ["updated"],
 }
 
 export const STOREFRONT_REVALIDATE_EVENTS = Object.keys(BY_ENTITY).flatMap((entity) =>

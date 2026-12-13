@@ -1,5 +1,6 @@
 import { retrieveCart } from "@/lib/data/cart"
 import { retrieveCustomer } from "@/lib/data/customer"
+import { getStripePublishableKey } from "@/lib/data/payment-config"
 import { requiresLoginToCheckout } from "@/lib/checkout/access"
 import { getStoreContext } from "@/lib/stores/context"
 import Wrapper from "@/modules/checkout/components/payment-wrapper"
@@ -33,8 +34,11 @@ export default async function Checkout(props: {
     redirect(`/${await getLocale()}/account`)
   }
 
+  // Chiave pubblicabile Stripe dall'Admin (a runtime), altrimenti quella del build.
+  const stripePublishableKey = await getStripePublishableKey()
+
   return (
-    <Wrapper cart={cart}>
+    <Wrapper cart={cart} stripePublishableKey={stripePublishableKey}>
       <div className="grid grid-cols-1 small:grid-cols-[1fr_416px] content-container gap-2 py-24 h-full">
         <CheckoutForm cart={cart} customer={customer} />
         <div className="relative">

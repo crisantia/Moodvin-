@@ -163,6 +163,21 @@ Senza `MEILISEARCH_HOST` il backend usa la ricerca full-text di Postgres (il def
 
 ---
 
+## Pagamenti (Stripe)
+
+Le chiavi Stripe si impostano dall'**Admin → Impostazioni → Stripe** (http://localhost:9000/app/settings/stripe), senza riavviare nulla. Decisione e dettagli: [docs/adr/0007-stripe-configurabile-da-admin.md](docs/adr/0007-stripe-configurabile-da-admin.md).
+
+- **Chiave segreta** (`sk_test_…` / `sk_live_…`) e **segreto del webhook** (`whsec_…`): salvati cifrati (serve `SETTINGS_ENCRYPTION_KEY` nel `.env` del backend), mostrati solo mascherati (`sk_test_••••4242`).
+- **Chiave pubblicabile** (`pk_…`): lo storefront la legge a runtime da `GET /store/payment-config`; deve essere della stessa modalità della segreta (test con test, live con live: il salvataggio lo controlla).
+- **Prova connessione**: legge l'account Stripe (id, nome, paese, pagamenti abilitati) con la chiave salvata o con una nuova prima di salvarla. Nessun pagamento.
+- **Webhook**: la pagina mostra l'URL da copiare (`https://<api>/hooks/payment/stripe_stripe`) e gli eventi da selezionare nella dashboard Stripe. In locale: `stripe listen --forward-to localhost:9000/hooks/payment/stripe_stripe`.
+- **Metodi automatici** (Klarna, Apple Pay… se attivi su Stripe) e **loghi "pagamenti accettati"** del negozio.
+- Precedenza: Admin > variabili `STRIPE_*` del backend > nessun valore. Chi usava solo il `.env` non deve cambiare nulla.
+- Senza chiave segreta Stripe resta registrato ma il negozio non lo offre. Dopo aver inserito le chiavi: Admin → Settings → Regions → aggiungere Stripe alla regione (o `yarn medusa exec ./src/scripts/setup-store.ts`).
+- Lo storico (chi ha cambiato quale campo e quando, mai i valori) è in fondo alla pagina.
+
+---
+
 ## Comandi quotidiani
 
 Da eseguire dentro `infrastructure/`:

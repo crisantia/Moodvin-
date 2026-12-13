@@ -27,6 +27,8 @@ describe("parseRevalidateTags", () => {
   it("accetta solo etichette del catalogo, senza doppioni", () => {
     expect(parseRevalidateTags({ tags: ["categories", "carts", "categories", 3, "products"] })).toEqual(["categories", "products"])
     expect(parseRevalidateTags({ tags: ["store-settings", "bogus"] })).toEqual(["store-settings"])
+    // Inviata dal backend quando l'Admin salva le impostazioni Stripe.
+    expect(parseRevalidateTags({ tags: ["payment-config"] })).toEqual(["payment-config"])
     expect(parseRevalidateTags({})).toEqual([])
     expect(parseRevalidateTags(null)).toEqual([])
   })

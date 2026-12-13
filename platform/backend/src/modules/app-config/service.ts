@@ -8,7 +8,7 @@ import {
   parseEncryptionKey,
   SettingsEncryptionError,
 } from "../../utils/config/secret-crypto"
-import { ConfigEntry } from "./models"
+import { ConfigAuditLog, ConfigEntry } from "./models"
 
 export type AppConfigModuleOptions = {
   /** SETTINGS_ENCRYPTION_KEY: 32 byte in base64 o hex. Senza, i segreti non si possono salvare. */
@@ -52,6 +52,20 @@ type ConfigEntryRow = {
   updated_at: Date | string | null
 }
 
+/** Una riga dello storico modifiche (mai il valore). */
+export type ConfigAuditEntry = {
+  id: string
+  path: string
+  action: "set" | "reset" | "restore"
+  is_secret: boolean
+  actor_id: string | null
+  scope: ConfigScopeName
+  scope_id: string
+  created_at: Date
+}
+
+type ConfigAuditLogRow = Omit<ConfigAuditEntry, "created_at"> & { created_at: Date | string }
+
 type InjectedDependencies = Record<string, unknown>
 
 /**
@@ -59,9 +73,11 @@ type InjectedDependencies = Record<string, unknown>
  * Le scritture passano dai workflow (src/workflows/app-config), che usano
  * snapshot/applyChanges/restore per la compensazione.
  */
-class AppConfigModuleService extends MedusaService({ ConfigEntry }) {
+class AppConfigModuleService extends MedusaService({ ConfigEntry, ConfigAuditLog }) {
   private readonly encryptionKey_: Buffer | null
   private readonly encryptionKeyError_: string | null
+  /** Cresce a ogni scrittura confermata: chi tiene impostazioni in cache sa che deve rileggerle. */
+  private revision_ = 0
 
   constructor(container: InjectedDependencies, options: AppConfigModuleOptions = {}) {
     // eslint-disable-next-line prefer-rest-params
@@ -75,6 +91,15 @@ class AppConfigModuleService extends MedusaService({ ConfigEntry }) {
     }
     this.encryptionKey_ = key
     this.encryptionKeyError_ = error
+  }
+
+  /**
+   * Revisione delle impostazioni in questa istanza del server: cambia dopo ogni
+   * applyChanges/restore andato a buon fine. Le cache (es. impostazioni Stripe del
+   * provider di pagamento) la confrontano per rileggere subito dopo un salvataggio.
+   */
+  getRevision(): number {
+    return this.revision_
   }
 
   /** true se SETTINGS_ENCRYPTION_KEY è impostata e valida: si possono salvare segreti. */
@@ -115,11 +140,57 @@ class AppConfigModuleService extends MedusaService({ ConfigEntry }) {
   }
 
   /**
-   * Applica le modifiche in una transazione. I segreti vengono cifrati; se manca
+   * Applica le modifiche in una transazione e registra ogni percorso nello storico
+   * (chi, cosa, quando: mai il valore). I segreti vengono cifrati; se manca
    * SETTINGS_ENCRYPTION_KEY non si scrive nulla e si restituisce un errore chiaro.
    */
-  @InjectTransactionManager()
   async applyChanges(
+    changes: ConfigChange[],
+    options: { scope?: ConfigScope; actor_id?: string | null } = {},
+    sharedContext?: Context
+  ): Promise<void> {
+    try {
+      await this.applyChanges_(changes, options, sharedContext)
+    } finally {
+      // Dopo il commit (o un errore): le cache rileggono. Anche dopo un errore, per prudenza.
+      this.revision_++
+    }
+  }
+
+  /** Ripristina lo stato salvato con snapshot (compensazione): righe ricreate o eliminate com'erano. */
+  async restore(snapshots: ConfigSnapshot[], scope: ConfigScope = DEFAULT_CONFIG_SCOPE, sharedContext?: Context): Promise<void> {
+    try {
+      await this.restore_(snapshots, scope, sharedContext)
+    } finally {
+      this.revision_++
+    }
+  }
+
+  /** Ultime modifiche registrate sotto un prefisso (es. "stripe/"), dalla più recente. */
+  async listAuditLog(
+    prefix: string,
+    { limit = 20, scope = DEFAULT_CONFIG_SCOPE }: { limit?: number; scope?: ConfigScope } = {}
+  ): Promise<ConfigAuditEntry[]> {
+    const rows = (await this.listConfigAuditLogs(
+      { path: { $like: `${prefix}%` }, scope: scope.scope, scope_id: scope.scope_id },
+      { take: Math.min(Math.max(limit, 1), 100), order: { created_at: "DESC" } }
+    )) as unknown as ConfigAuditLogRow[]
+    return rows
+      .filter((r) => r.path.startsWith(prefix))
+      .map((r) => ({
+        id: r.id,
+        path: r.path,
+        action: r.action,
+        is_secret: r.is_secret,
+        actor_id: r.actor_id ?? null,
+        scope: r.scope,
+        scope_id: r.scope_id,
+        created_at: new Date(r.created_at),
+      }))
+  }
+
+  @InjectTransactionManager()
+  protected async applyChanges_(
     changes: ConfigChange[],
     options: { scope?: ConfigScope; actor_id?: string | null } = {},
     @MedusaContext() sharedContext: Context = {}
@@ -132,10 +203,14 @@ class AppConfigModuleService extends MedusaService({ ConfigEntry }) {
       scope,
       sharedContext
     )
+    const audit: Omit<ConfigAuditEntry, "id" | "created_at">[] = []
     for (const change of changes) {
       const row = rows.find((r) => r.path === change.path)
       if (change.value === null || change.value === undefined) {
-        if (row) await this.deleteConfigEntries(row.id, sharedContext)
+        if (row) {
+          await this.deleteConfigEntries(row.id, sharedContext)
+          audit.push({ ...scope, path: change.path, action: "reset", is_secret: row.is_secret, actor_id: options.actor_id ?? null })
+        }
         continue
       }
       const is_secret = !!change.is_secret
@@ -145,12 +220,13 @@ class AppConfigModuleService extends MedusaService({ ConfigEntry }) {
       const data = { value, is_secret, updated_by: options.actor_id ?? null }
       if (row) await this.updateConfigEntries({ id: row.id, ...data }, sharedContext)
       else await this.createConfigEntries({ ...scope, path: change.path, ...data }, sharedContext)
+      audit.push({ ...scope, path: change.path, action: "set", is_secret, actor_id: options.actor_id ?? null })
     }
+    if (audit.length) await this.createConfigAuditLogs(audit, sharedContext)
   }
 
-  /** Ripristina lo stato salvato con snapshot (compensazione): righe ricreate o eliminate com'erano. */
   @InjectTransactionManager()
-  async restore(
+  protected async restore_(
     snapshots: ConfigSnapshot[],
     scope: ConfigScope = DEFAULT_CONFIG_SCOPE,
     @MedusaContext() sharedContext: Context = {}
@@ -160,7 +236,9 @@ class AppConfigModuleService extends MedusaService({ ConfigEntry }) {
       scope,
       sharedContext
     )
+    const audit: Omit<ConfigAuditEntry, "id" | "created_at">[] = []
     for (const { path, row: previous } of snapshots) {
+      audit.push({ ...scope, path, action: "restore", is_secret: previous?.is_secret ?? false, actor_id: null })
       const row = rows.find((r) => r.path === path)
       if (!previous) {
         if (row) await this.deleteConfigEntries(row.id, sharedContext)
@@ -170,6 +248,7 @@ class AppConfigModuleService extends MedusaService({ ConfigEntry }) {
         await this.createConfigEntries({ ...scope, path, ...previous }, sharedContext)
       }
     }
+    if (audit.length) await this.createConfigAuditLogs(audit, sharedContext)
   }
 
   private assertCanEncrypt(): void {

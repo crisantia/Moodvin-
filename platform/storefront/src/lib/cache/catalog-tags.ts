@@ -18,6 +18,8 @@ export const CATALOG_TAGS = [
   "regions",
   "product-options",
   "store-settings",
+  // Configurazione pagamenti (Admin → Impostazioni → Stripe): chiave pubblicabile, Stripe attivo, loghi.
+  "payment-config",
   // Contenuti del CMS Payload (home, banner, categorie): avviso da platform/cms.
   "cms",
 ] as const

@@ -5,6 +5,7 @@ import { adminApprovalsMiddlewares } from "./approvals/middlewares";
 import { adminCjMiddlewares } from "./cj/middlewares";
 import { adminStoreSettingsMiddlewares } from "./store-settings/middlewares";
 import { adminBundlesMiddlewares } from "./bundles/middlewares";
+import { adminStripeSettingsMiddlewares } from "./stripe/settings/middlewares";
 
 export const adminMiddlewares: MiddlewareRoute[] = [
   ...adminCompaniesMiddlewares,
@@ -13,4 +14,5 @@ export const adminMiddlewares: MiddlewareRoute[] = [
   ...adminCjMiddlewares,
   ...adminStoreSettingsMiddlewares,
   ...adminBundlesMiddlewares,
+  ...adminStripeSettingsMiddlewares,
 ];

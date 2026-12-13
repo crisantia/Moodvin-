@@ -14,12 +14,17 @@ import StripeWrapper from "./stripe-wrapper"
 
 type WrapperProps = {
   cart: B2BCart
+  /**
+   * Chiave pubblicabile Stripe letta a runtime dal backend (Admin → Impostazioni →
+   * Stripe, vedi lib/data/payment-config.ts). Assente: NEXT_PUBLIC_STRIPE_KEY del build.
+   */
+  stripePublishableKey?: string | null
   children: React.ReactNode
 }
 
 export const StripeContext = createContext(false)
 
-const stripeKey = process.env.NEXT_PUBLIC_STRIPE_KEY
+const envStripeKey = process.env.NEXT_PUBLIC_STRIPE_KEY
 const medusaPaymentsKey =
   process.env.NEXT_PUBLIC_MEDUSA_PAYMENTS_PUBLISHABLE_KEY
 
@@ -40,7 +45,7 @@ const getStripePromise = (key: string, stripeAccount?: string) => {
 
 const paypalClientId = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID
 
-const Wrapper: React.FC<WrapperProps> = ({ cart, children }) => {
+const Wrapper: React.FC<WrapperProps> = ({ cart, stripePublishableKey, children }) => {
   const paymentSession = cart.payment_collection?.payment_sessions?.find(
     (s) => s.status === "pending"
   )
@@ -49,7 +54,7 @@ const Wrapper: React.FC<WrapperProps> = ({ cart, children }) => {
   // so Stripe.js needs to be initialized for that account.
   const key = isMedusaPayments(paymentSession?.provider_id)
     ? medusaPaymentsKey
-    : stripeKey
+    : stripePublishableKey || envStripeKey
   const stripePromise = key
     ? getStripePromise(key, getMedusaPaymentsAccount(paymentSession))
     : null

@@ -7,6 +7,7 @@ import { STORE_SETTINGS_MODULE } from "./src/modules/store-settings";
 import { BUNDLE_MODULE } from "./src/modules/bundle";
 import { APP_CONFIG_MODULE } from "./src/modules/app-config";
 import { cjSettingsFromEnv } from "./src/utils/cj/settings";
+import { stripeProviderOptionsFromEnv } from "./src/utils/stripe/settings";
 import { loadEnv, defineConfig, Modules } from "@medusajs/framework/utils";
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd());
@@ -99,30 +100,31 @@ if (process.env.MEILISEARCH_HOST) {
   };
 }
 
-// Pagamenti: Stripe se STRIPE_API_KEY è impostata (chiavi test in staging, live
-// all'apertura). Il provider di sistema (pagamento manuale) resta sempre attivo.
-// Webhook: https://<api>/hooks/payment/stripe_stripe con STRIPE_WEBHOOK_SECRET.
+// Pagamenti (docs/adr/0007-stripe-configurabile-da-admin.md): Stripe è sempre
+// registrato, anche senza chiavi, così si può attivare sulle regioni. Le chiavi si
+// impostano da Admin → Impostazioni → Stripe (cifrate, valgono senza riavvio) o con
+// STRIPE_* qui sotto (livello ".env": l'Admin ha la precedenza, campo per campo).
+// Senza chiave segreta le operazioni Stripe falliscono con un errore chiaro e lo
+// storefront non offre Stripe (GET /store/payment-config → stripe.enabled = false).
+// Il provider estende quello ufficiale con gli stessi identificatori e id "stripe":
+// id pp_stripe_stripe e webhook https://<api>/hooks/payment/stripe_stripe invariati.
 // automaticPaymentMethods: Stripe mostra nel Payment Element i metodi attivi nella
-// sua dashboard (carta, Klarna, Apple/Google Pay…); senza, solo la carta.
-// STRIPE_AUTOMATIC_PAYMENT_METHODS=false per tornare alla sola carta.
-if (process.env.STRIPE_API_KEY) {
-  modules[Modules.PAYMENT] = {
-    resolve: "@medusajs/medusa/payment",
-    options: {
-      providers: [
-        {
-          resolve: "@medusajs/medusa/payment-stripe",
-          id: "stripe",
-          options: {
-            apiKey: process.env.STRIPE_API_KEY,
-            webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
-            automaticPaymentMethods: process.env.STRIPE_AUTOMATIC_PAYMENT_METHODS !== "false",
-          },
-        },
-      ],
-    },
-  };
-}
+// sua dashboard (carta, Klarna, Apple/Google Pay…); STRIPE_AUTOMATIC_PAYMENT_METHODS=false
+// per la sola carta. Il provider di sistema (pagamento manuale) resta sempre attivo.
+modules[Modules.PAYMENT] = {
+  resolve: "@medusajs/medusa/payment",
+  // appConfig nel container del modulo Payment: il provider legge lì le impostazioni.
+  dependencies: [APP_CONFIG_MODULE],
+  options: {
+    providers: [
+      {
+        resolve: "./src/modules/stripe-configurable",
+        id: "stripe",
+        options: stripeProviderOptionsFromEnv(process.env),
+      },
+    ],
+  },
+};
 
 // Produzione: cache, eventi, workflow e lock su Redis (CLAUDE.md, "da passare a
 // Redis prima della produzione"). In sviluppo restano i default in memoria di

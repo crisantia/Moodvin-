@@ -13,6 +13,9 @@ import {
   updateSalesChannelsWorkflow,
 } from "@medusajs/medusa/core-flows";
 import { missingDefaultTaxRates, missingIds, unknownVatCountries } from "../utils/store-setup";
+import { APP_CONFIG_MODULE, type AppConfigModuleService } from "../modules/app-config";
+import { stripeSettingsFromEnv } from "../utils/stripe/settings";
+import { loadStripeSettings } from "../utils/stripe/settings-source";
 
 const B2C_NAME = "Zampilo B2C";
 const B2B_NAME = "Zampilo B2B";
@@ -27,7 +30,8 @@ const STRIPE_PROVIDER_ID = "pp_stripe_stripe";
  *    mostra il prezzo senza IVA calcolato da Medusa.
  * 3. Canali di vendita: il canale predefinito diventa "Zampilo B2C" e nasce
  *    "Zampilo B2B" con la sua publishable key, lo stesso catalogo e lo stesso magazzino.
- * 4. Stripe: se il provider è configurato (STRIPE_API_KEY), lo abilita nelle region.
+ * 4. Stripe: se c'è una chiave segreta (Admin → Impostazioni → Stripe o STRIPE_API_KEY),
+ *    lo abilita nelle region. Il provider è sempre registrato (docs/adr/0007).
  *
  * Uso:
  *   docker compose exec medusa yarn medusa exec ./src/scripts/setup-store.ts      (locale)
@@ -153,7 +157,11 @@ export default async function setupStore({ container }: ExecArgs) {
 
   // 4. Stripe -----------------------------------------------------------------
   const { data: providers } = await query.graph({ entity: "payment_provider", fields: ["id", "is_enabled"] });
-  if (providers.some((p) => p.id === STRIPE_PROVIDER_ID && p.is_enabled)) {
+  const stripe = await loadStripeSettings(
+    container.resolve<AppConfigModuleService>(APP_CONFIG_MODULE),
+    stripeSettingsFromEnv(process.env)
+  );
+  if (stripe.values.secret_key && providers.some((p) => p.id === STRIPE_PROVIDER_ID && p.is_enabled)) {
     for (const region of regions) {
       const current = (region.payment_providers ?? []).map((p) => p!.id);
       if (!current.includes(STRIPE_PROVIDER_ID)) {
@@ -164,6 +172,6 @@ export default async function setupStore({ container }: ExecArgs) {
     }
     logger.info("Stripe: abilitato in tutte le region.");
   } else {
-    logger.info("Stripe: non configurato (imposta STRIPE_API_KEY per attivarlo).");
+    logger.info("Stripe: non configurato (Admin → Impostazioni → Stripe o STRIPE_API_KEY per attivarlo).");
   }
 }
