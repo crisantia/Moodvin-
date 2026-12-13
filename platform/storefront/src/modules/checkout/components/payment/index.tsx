@@ -3,6 +3,7 @@
 import { getPaymentInfo, isCardPayment, isStripeLike } from "@/lib/constants"
 import { usePaymentMethodTitle } from "@/lib/payments/use-payment-method-title"
 import { initiatePaymentSession } from "@/lib/data/cart"
+import { needsSessionOnSelect } from "@/lib/payments/methods"
 import { getPaymentErrorMessage } from "@/lib/util/payment-error"
 import ErrorMessage from "@/modules/checkout/components/error-message"
 import PaymentContainer from "@/modules/checkout/components/payment-container"
@@ -101,6 +102,26 @@ const Payment = ({
     }
   }
 
+  // Scelta del metodo: per Stripe la sessione si crea subito, così compare il
+  // modulo della carta. Se la creazione fallisce si torna al metodo precedente
+  // (mai una scelta a metà: radio su Stripe ma senza modulo).
+  const handleSelect = async (method: string) => {
+    setError(null)
+    setCardComplete(false)
+    setSelectedPaymentMethod(method)
+    if (!needsSessionOnSelect(method, activeSession?.provider_id)) return
+
+    setIsLoading(true)
+    try {
+      await initiatePaymentSession(cart, { provider_id: method })
+    } catch (err: any) {
+      setSelectedPaymentMethod(activeSession?.provider_id ?? "")
+      setError(err.message)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   useEffect(() => {
     setError(null)
   }, [isOpen])
@@ -141,7 +162,7 @@ const Payment = ({
             <>
               <RadioGroup
                 value={selectedPaymentMethod}
-                onChange={(value: string) => setSelectedPaymentMethod(value)}
+                onChange={handleSelect}
               >
                 {availablePaymentMethods
                   .sort((a, b) => {

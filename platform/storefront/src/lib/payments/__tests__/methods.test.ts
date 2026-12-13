@@ -3,6 +3,7 @@ import {
   isCardPayment,
   isManual,
   isStripeLike,
+  needsSessionOnSelect,
   parsePaymentBadges,
   paymentMethodKey,
   resolvePaymentBadges,
@@ -73,5 +74,25 @@ describe("resolvePaymentBadges", () => {
       "amex",
       "klarna",
     ])
+  })
+})
+
+describe("needsSessionOnSelect", () => {
+  it("Stripe scelto senza sessione: va creata (altrimenti il modulo carta non compare)", () => {
+    expect(needsSessionOnSelect("pp_stripe_stripe", undefined)).toBe(true)
+    expect(needsSessionOnSelect("pp_stripe_stripe", null)).toBe(true)
+  })
+  it("Stripe scelto con una sessione di un altro metodo (es. pagamento su fattura): va creata", () => {
+    expect(needsSessionOnSelect("pp_stripe_stripe", "pp_system_default")).toBe(true)
+  })
+  it("Stripe già attivo: nessuna nuova sessione", () => {
+    expect(needsSessionOnSelect("pp_stripe_stripe", "pp_stripe_stripe")).toBe(false)
+  })
+  it("metodi non Stripe: la sessione si crea al click su Continua, non alla scelta", () => {
+    expect(needsSessionOnSelect("pp_system_default", undefined)).toBe(false)
+    expect(needsSessionOnSelect("pp_paypal_paypal", "pp_stripe_stripe")).toBe(false)
+  })
+  it("Medusa Payments si comporta come Stripe", () => {
+    expect(needsSessionOnSelect("pp_medusa-payments_acct_1", undefined)).toBe(true)
   })
 })

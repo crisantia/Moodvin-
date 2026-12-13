@@ -24,6 +24,15 @@ export const isCardPayment = (providerId?: string) => providerId === STRIPE_CARD
 export const isPaypal = (providerId?: string) => !!providerId?.startsWith(PAYPAL_PREFIX)
 export const isManual = (providerId?: string) => !!providerId?.startsWith(MANUAL_PREFIX)
 
+/**
+ * Scegliendo un metodo Stripe va creata subito la sessione di pagamento: il
+ * Payment Element (il modulo della carta) si monta solo con il suo client_secret.
+ * Senza, il modulo non compare e "Continua" resta disattivato in attesa di una
+ * carta che non si può inserire. Già attiva per lo stesso provider: niente da fare.
+ */
+export const needsSessionOnSelect = (selectedProviderId: string, activeProviderId?: string | null) =>
+  isStripeLike(selectedProviderId) && selectedProviderId !== activeProviderId
+
 /** Chiave di traduzione del nome del metodo (common.paymentMethods.<chiave>). */
 export type PaymentMethodKey = "card" | "cardOrWallet" | "ideal" | "bancontact" | "paypal" | "invoice"
 
