@@ -8,5 +8,7 @@
   "save": "Save",
   "saving": "Updating…",
   "close": "Close",
-  "shipToLabel": "Ship to:"
+  "shipToLabel": "Ship to:",
+  "triggerLabel": "Country and language: {country}, {language}. Change",
+  "change": "Change"
 }

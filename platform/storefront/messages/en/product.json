@@ -50,5 +50,6 @@
     "percent": "-{percent}% in cart",
     "fixed": "-{amount} in cart",
     "tier": "{min}+ pcs: -{percent}%"
-  }
+  },
+  "addToCartLabel": "Add {title} to cart"
 }

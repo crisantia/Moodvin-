@@ -63,5 +63,6 @@
     "checkout": "Ir al pago",
     "requestQuote": "Solicitar presupuesto",
     "emptyCart": "Vaciar carrito"
-  }
+  },
+  "buttonLabel": "{count, plural, =0 {Carrito vacío} one {Carrito: # artículo} other {Carrito: # artículos}}"
 }

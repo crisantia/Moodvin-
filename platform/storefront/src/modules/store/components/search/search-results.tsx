@@ -11,6 +11,7 @@ import { useHits, useInstantSearch, useStats } from "react-instantsearch"
 
 import ProductHitCard from "./product-hit-card"
 import SearchPagination from "./search-pagination"
+import { productGridStyles } from "@/modules/common/components/ui/styles"
 
 const SearchResults = ({ currencyCode }: { currencyCode: string }) => {
   const t = useTranslations("store.filters")
@@ -67,7 +68,7 @@ const SearchResults = ({ currencyCode }: { currencyCode: string }) => {
         </Container>
       ) : (
         <ul
-          className="grid grid-cols-1 w-full small:grid-cols-3 medium:grid-cols-4 gap-3"
+          className={productGridStyles({ bleed: true })}
           data-testid="products-list"
         >
           {items.map((hit) => (

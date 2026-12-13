@@ -5,5 +5,16 @@
   "home": "Zampilo – home",
   "cartNotConnected": "Il carrello non è collegato al tuo account",
   "connectCart": "Collega carrello",
-  "connecting": "Collegamento…"
+  "connecting": "Collegamento…",
+  "allProducts": "Tutti i prodotti",
+  "categories": "Categorie",
+  "menu": "Menu",
+  "openMenu": "Apri il menu",
+  "closeMenu": "Chiudi il menu",
+  "back": "Indietro",
+  "loginRegister": "Accedi / Registrati",
+  "quoteRequest": "Richiedi un preventivo (aziende)",
+  "support": "Assistenza",
+  "showSubcategories": "{category}: mostra le sottocategorie",
+  "viewAllIn": "Vedi tutto in {category}"
 }

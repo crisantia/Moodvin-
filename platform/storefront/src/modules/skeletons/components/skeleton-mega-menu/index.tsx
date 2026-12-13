@@ -5,10 +5,10 @@ export default function SkeletonMegaMenu() {
   const t = useTranslations("nav")
   return (
     <LocalizedClientLink
-      className="hover:text-ui-fg-base hover:bg-neutral-100 rounded-full px-3 py-2"
+      className="inline-flex h-11 items-center text-nav font-medium uppercase tracking-label text-brand-ink hover:text-brand-aqua"
       href="/store"
     >
-      {t("products")}
+      {t("allProducts")}
     </LocalizedClientLink>
   )
 }

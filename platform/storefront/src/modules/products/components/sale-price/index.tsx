@@ -1,6 +1,7 @@
 import { LOCALE_TAGS, type Locale } from "@/i18n/locales"
 import { discountInfo } from "@/lib/products/discount"
 import { convertToLocale } from "@/lib/util/money"
+import { cx } from "@/modules/common/components/ui/styles"
 import { clx } from "@medusajs/ui"
 import { useLocale, useTranslations } from "next-intl"
 
@@ -19,6 +20,12 @@ type Props = {
   size?: "lg" | "md" | "sm"
   /** Solo prezzo e badge (barra fissa su mobile). */
   compact?: boolean
+  /**
+   * "card": schede prodotto (griglie, caroselli), stile minimale: prezzo in
+   * corallo scuro, "-25%" come testo, riferimento barrato con la sua etichetta
+   * (Omnibus) su una riga piccola; niente "Risparmi" né prezzo consigliato.
+   */
+  variant?: "default" | "card"
   testId?: string
 }
 
@@ -39,6 +46,7 @@ export default function SalePrice({
   size = "md",
   compact,
   testId,
+  variant = "default",
 }: Props) {
   const t = useTranslations("product.sale")
   const locale = useLocale() as Locale
@@ -46,6 +54,39 @@ export default function SalePrice({
 
   const discount = discountInfo({ current: amount, original, lowestPrior, omnibus })
   const showList = discount?.source === "lowest30" && original != null && original - discount.reference >= 0.005
+
+  if (variant === "card") {
+    return (
+      <div className="flex flex-col gap-0.5">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <span
+            className={cx(
+              "text-nav font-medium tabular-nums small:text-sm",
+              discount ? "text-brand-sale" : "text-brand-ink"
+            )}
+            data-testid={testId}
+            data-value={amount}
+          >
+            {formatAmount(format(amount))}
+          </span>
+          {discount && (
+            <span className="text-xs font-medium tabular-nums text-brand-sale" data-testid="discount-badge">
+              <span aria-hidden>{t("badge", { percent: discount.percent })}</span>
+              <span className="sr-only">{t("discountSr", { percent: discount.percent })}</span>
+            </span>
+          )}
+        </div>
+        {discount && (
+          <span className="text-caption leading-snug text-brand-muted">
+            {discount.source === "lowest30" ? t("lowest30") : omnibus ? t("listPrice") : t("previous")}{" "}
+            <s className="tabular-nums" data-testid="reference-price" data-value={discount.reference}>
+              {format(discount.reference)}
+            </s>
+          </span>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-0.5">

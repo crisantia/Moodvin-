@@ -15,7 +15,7 @@ const SearchStoreTemplate = ({ currencyCode }: { currencyCode: string }) => {
   const searchClient = useSearchClient()
 
   return (
-  <div className="bg-neutral-100">
+  <div className="bg-white">
     <div
       className="flex flex-col py-6 content-container gap-4"
       data-testid="category-container"

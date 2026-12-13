@@ -1,23 +1,27 @@
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
-import User from "@/modules/common/icons/user"
+import { UserIcon } from "@/modules/common/icons/line-icons"
 import { B2BCustomer } from "@/types/global"
 import { useTranslations } from "next-intl"
+import { iconButtonStyles } from "@/modules/common/components/ui/styles"
 
+/** Icona account nell'header: "Accedi" o "Ciao {nome}" come nome accessibile. */
 export default function AccountButton({
   customer,
 }: {
   customer: B2BCustomer | null
 }) {
   const t = useTranslations("account")
+  const label = customer ? t("nav.hello", { name: customer.first_name ?? "" }) : t("nav.login")
 
   return (
-    <LocalizedClientLink className="hover:text-ui-fg-base" href="/account">
-      <button className="flex gap-1.5 items-center rounded-2xl bg-none shadow-none border-none hover:bg-neutral-100 px-2 py-1">
-        <User />
-        <span className="hidden small:inline-block">
-          {customer ? customer.first_name : t("nav.login")}
-        </span>
-      </button>
+    <LocalizedClientLink
+      href="/account"
+      aria-label={label}
+      title={label}
+      className={iconButtonStyles}
+      data-testid="nav-account-link"
+    >
+      <UserIcon />
     </LocalizedClientLink>
   )
 }

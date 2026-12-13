@@ -7,6 +7,7 @@ import { listProducts } from "@/lib/data/products"
 import { getRegion } from "@/lib/data/regions"
 import ProductPreview from "@/modules/products/components/product-preview"
 import SearchForm from "@/modules/search/components/search-form"
+import { productGridStyles } from "@/modules/common/components/ui/styles"
 
 const RESULT_LIMIT = 24
 
@@ -72,7 +73,7 @@ export default async function SearchPage(props: Props) {
         </p>
       ) : (
         <ul
-          className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
+          className={productGridStyles()}
           data-testid="search-results"
         >
           {response.products.map((product) => (

@@ -5,5 +5,16 @@
   "home": "Zampilo – inicio",
   "cartNotConnected": "Tu carrito no está vinculado a tu cuenta",
   "connectCart": "Vincular carrito",
-  "connecting": "Vinculando…"
+  "connecting": "Vinculando…",
+  "allProducts": "Todos los productos",
+  "categories": "Categorías",
+  "menu": "Menú",
+  "openMenu": "Abrir el menú",
+  "closeMenu": "Cerrar el menú",
+  "back": "Atrás",
+  "loginRegister": "Iniciar sesión / Registrarse",
+  "quoteRequest": "Solicitar un presupuesto (empresas)",
+  "support": "Atención al cliente",
+  "showSubcategories": "{category}: ver subcategorías",
+  "viewAllIn": "Ver todo en {category}"
 }

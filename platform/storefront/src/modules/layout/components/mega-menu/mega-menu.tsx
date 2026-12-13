@@ -1,143 +1,129 @@
 "use client"
 
+import { childCategories, topLevelCategories } from "@/lib/categories/tree"
+import { cx, focusRing } from "@/modules/common/components/ui/styles"
 import { HttpTypes } from "@medusajs/types"
-import { clx } from "@medusajs/ui"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { useTranslations } from "next-intl"
 import { usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
-const MegaMenu = ({
-  categories,
-}: {
-  categories: HttpTypes.StoreProductCategory[]
-}) => {
+/** Categorie principali in fila: 4 da 1024px, 6 da 1280px; il resto da "Tutti i prodotti". */
+const MAX_INLINE = 6
+const MAX_INLINE_SMALL = 4
+
+const linkClass = cx(
+  "inline-flex h-11 items-center text-nav font-medium uppercase tracking-label transition-colors hover:text-brand-aqua",
+  focusRing
+)
+
+/**
+ * Menu categorie dell'header desktop: categorie principali in maiuscoletto
+ * spaziato; passando sopra (o con il fuoco) a una categoria con figli si apre
+ * un pannello a tutta larghezza con sottocategorie e loro figli.
+ */
+const MegaMenu = ({ categories }: { categories: HttpTypes.StoreProductCategory[] }) => {
   const t = useTranslations("nav")
-  const [isHovered, setIsHovered] = useState(false)
-  const [selectedCategory, setSelectedCategory] = useState<
-    HttpTypes.StoreProductCategory["id"] | null
-  >(null)
-
   const pathname = usePathname()
+  // Pannello aperto legato alla pagina: cambiando pagina si chiude da solo (niente effetti).
+  const [opened, setOpened] = useState<{ id: string; path: string } | null>(null)
+  const openId = opened && opened.path === pathname ? opened.id : null
+  const setOpenId = (id: string | null) => setOpened(id ? { id, path: pathname } : null)
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const mainCategories = categories.filter(
-    (category) => !category.parent_category_id
-  )
+  const mainCategories = topLevelCategories(categories).slice(0, MAX_INLINE)
+  const childrenOf = (id: string) => childCategories(categories, id)
 
-  const getSubCategories = (categoryId: string) => {
-    return categories.filter(
-      (category) => category.parent_category_id === categoryId
-    )
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current)
+  }
+  const open = (id: string | null) => {
+    cancelClose()
+    setOpenId(id)
+  }
+  const scheduleClose = () => {
+    cancelClose()
+    closeTimer.current = setTimeout(() => setOpenId(null), 200)
   }
 
-  let menuTimeout: NodeJS.Timeout | null = null
+  useEffect(() => cancelClose, [])
 
-  const handleMenuHover = () => {
-    if (menuTimeout) {
-      clearTimeout(menuTimeout)
-    }
-    setIsHovered(true)
-  }
-
-  const handleMenuLeave = () => {
-    menuTimeout = setTimeout(() => {
-      setIsHovered(false)
-    }, 300)
-
-    return () => {
-      if (menuTimeout) {
-        clearTimeout(menuTimeout)
-      }
-    }
-  }
-
-  let categoryTimeout: NodeJS.Timeout | null = null
-
-  const handleCategoryHover = (categoryId: string) => {
-    categoryTimeout = setTimeout(() => {
-      setSelectedCategory(categoryId)
-    }, 200)
-
-    return () => {
-      if (categoryTimeout) {
-        clearTimeout(categoryTimeout)
-      }
-    }
-  }
-
-  const handleCategoryLeave = () => {
-    if (categoryTimeout) {
-      clearTimeout(categoryTimeout)
-    }
-  }
-
-  useEffect(() => {
-    setIsHovered(false)
-  }, [pathname])
+  const active = openId ? mainCategories.find((c) => c.id === openId) : undefined
+  const activeChildren = active ? childrenOf(active.id) : []
 
   return (
-    <>
-      <div
-        onMouseEnter={handleMenuHover}
-        onMouseLeave={handleMenuLeave}
-        className="z-50"
-      >
-        <LocalizedClientLink
-          className="hover:text-ui-fg-base hover:bg-neutral-100 rounded-full px-3 py-2"
-          href="/store"
+    <div
+      onMouseLeave={scheduleClose}
+      onMouseEnter={cancelClose}
+      onKeyDown={(e) => e.key === "Escape" && setOpenId(null)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpenId(null)
+      }}
+    >
+      <ul className="flex items-center gap-x-6 medium:gap-x-7" data-testid="nav-categories">
+        {mainCategories.map((category, index) => {
+          const hasChildren = childrenOf(category.id).length > 0
+          return (
+            <li key={category.id} className={cx(index >= MAX_INLINE_SMALL && "hidden medium:block")}>
+              <LocalizedClientLink
+                href={`/categories/${category.handle}`}
+                className={cx(linkClass, openId === category.id ? "text-brand-aqua" : "text-brand-ink")}
+                onMouseEnter={() => open(hasChildren ? category.id : null)}
+                onFocus={() => open(hasChildren ? category.id : null)}
+                aria-expanded={hasChildren ? openId === category.id : undefined}
+              >
+                {category.name}
+              </LocalizedClientLink>
+            </li>
+          )
+        })}
+        <li>
+          <LocalizedClientLink
+            href="/store"
+            className={cx(linkClass, "text-brand-ink-soft")}
+            onMouseEnter={() => open(null)}
+            onFocus={() => open(null)}
+          >
+            {t("allProducts")}
+          </LocalizedClientLink>
+        </li>
+      </ul>
+
+      {active && activeChildren.length > 0 && (
+        <div
+          className="absolute inset-x-0 top-full border-y border-brand-line bg-white"
+          data-testid="mega-menu-panel"
         >
-          {t("products")}
-        </LocalizedClientLink>
-        {isHovered && (
-          <div className="fixed left-0 right-0 top-[60px] flex gap-32 py-10 px-20 bg-white border-b border-neutral-200 ">
-            <div className="flex flex-col gap-2">
-              {mainCategories.map((category) => (
+          <div className="content-container grid grid-cols-4 gap-x-12 gap-y-8 py-10">
+            {activeChildren.map((child) => (
+              <div key={child.id} className="flex flex-col gap-3">
                 <LocalizedClientLink
-                  key={category.id}
-                  href={`/categories/${category.handle}`}
-                  className={clx(
-                    "hover:bg-neutral-100 hover:cursor-pointer rounded-full px-3 py-2 w-fit font-medium",
-                    selectedCategory === category.id && "bg-neutral-100"
-                  )}
-                  onMouseEnter={() => handleCategoryHover(category.id)}
-                  onMouseLeave={handleCategoryLeave}
+                  href={`/categories/${child.handle}`}
+                  className="text-[12px] font-medium uppercase tracking-caps text-brand-ink hover:text-brand-aqua"
                 >
-                  {category.name}
+                  {child.name}
                 </LocalizedClientLink>
-              ))}
-            </div>
-            {selectedCategory && (
-              <div className="grid grid-cols-4 gap-16">
-                {getSubCategories(selectedCategory).map((category) => (
-                  <div key={category.id} className="flex flex-col gap-2">
-                    <LocalizedClientLink
-                      className="font-medium text-zinc-500 hover:underline"
-                      href={`/categories/${category.handle}`}
-                    >
-                      {category.name}
-                    </LocalizedClientLink>
-                    <div className="flex flex-col gap-2">
-                      {getSubCategories(category.id).map((subCategory) => (
-                        <LocalizedClientLink
-                          key={subCategory.id}
-                          className="hover:underline"
-                          href={`/categories/${subCategory.handle}`}
-                        >
-                          {subCategory.name}
-                        </LocalizedClientLink>
-                      ))}
-                    </div>
-                  </div>
+                {childrenOf(child.id).map((grandchild) => (
+                  <LocalizedClientLink
+                    key={grandchild.id}
+                    href={`/categories/${grandchild.handle}`}
+                    className="text-sm text-brand-ink-soft hover:text-brand-aqua"
+                  >
+                    {grandchild.name}
+                  </LocalizedClientLink>
                 ))}
               </div>
-            )}
+            ))}
+            <LocalizedClientLink
+              href={`/categories/${active.handle}`}
+              className="col-span-4 text-nav text-brand-ink-soft underline underline-offset-4 hover:text-brand-aqua"
+            >
+              {t("viewAllIn", { category: active.name })}
+            </LocalizedClientLink>
           </div>
-        )}
-      </div>
-      {isHovered && (
-        <div className="fixed inset-0 mt-[60px] blur-sm backdrop-blur-sm z-[-1]" />
+        </div>
       )}
-    </>
+    </div>
   )
 }
 

@@ -50,5 +50,6 @@
     "percent": "-{percent} % au panier",
     "fixed": "-{amount} au panier",
     "tier": "Dès {min} pcs : -{percent} %"
-  }
+  },
+  "addToCartLabel": "Ajouter {title} au panier"
 }

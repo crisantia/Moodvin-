@@ -3,35 +3,41 @@
 import { useSession } from "@/lib/context/session-context"
 import AccountButton from "@/modules/account/components/account-button"
 import CartButton from "@/modules/cart/components/cart-button"
-import FilePlus from "@/modules/common/icons/file-plus"
 import { RequestQuoteConfirmation } from "@/modules/quotes/components/request-quote-confirmation"
 import { RequestQuotePrompt } from "@/modules/quotes/components/request-quote-prompt"
 import { useTranslations } from "next-intl"
+import type { ReactElement } from "react"
+import { cx, navTextStyles } from "@/modules/common/components/ui/styles"
 
-const QuoteButton = () => {
-  const t = useTranslations("nav")
-  return (
-  <button className="flex gap-1.5 items-center rounded-2xl bg-none shadow-none border-none hover:bg-neutral-100 px-2 py-1">
-    <FilePlus />
-    <span className="hidden small:inline-block">{t("quote")}</span>
-  </button>
+/**
+ * Richiesta di preventivo (B2B): con cliente e carrello pieno chiede conferma e
+ * crea il preventivo, altrimenti spiega i passaggi. Usato da header e menu mobile.
+ */
+export function QuoteRequestTrigger({ children }: { children: ReactElement }) {
+  const { customer, cart } = useSession()
+  return customer && cart?.items && cart.items.length > 0 ? (
+    <RequestQuoteConfirmation>{children}</RequestQuoteConfirmation>
+  ) : (
+    <RequestQuotePrompt>{children}</RequestQuotePrompt>
   )
 }
 
 export default function NavSessionActions() {
-  const { customer, cart } = useSession()
+  const { customer } = useSession()
+  const t = useTranslations("nav")
 
   return (
     <>
-      {customer && cart?.items && cart.items.length > 0 ? (
-        <RequestQuoteConfirmation>
-          <QuoteButton />
-        </RequestQuoteConfirmation>
-      ) : (
-        <RequestQuotePrompt>
-          <QuoteButton />
-        </RequestQuotePrompt>
-      )}
+      {/* Preventivo: solo desktop; sul telefono sta nel menu. */}
+      <QuoteRequestTrigger>
+        <button
+          type="button"
+          className={cx(navTextStyles, "hidden small:inline-flex")}
+          data-testid="nav-quote-button"
+        >
+          {t("quote")}
+        </button>
+      </QuoteRequestTrigger>
 
       <AccountButton customer={customer} />
 

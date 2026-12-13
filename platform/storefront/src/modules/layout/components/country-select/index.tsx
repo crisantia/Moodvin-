@@ -1,7 +1,8 @@
 "use client"
 
 import { updateRegion } from "@/lib/data/cart"
-import { stripFirstSegment } from "@/i18n/locales"
+import { stripFirstSegment, type Locale } from "@/i18n/locales"
+import { countryDisplayName } from "@/lib/i18n/preferences-summary"
 import { useCountryCode } from "@/lib/i18n/country-context"
 import { CountryOption } from "@/lib/regions/country-options"
 import Flag from "@/modules/common/components/flag"
@@ -44,23 +45,23 @@ export default function CountrySelect({ options }: { options: CountryOption[] })
   return (
     <Listbox value={current} onChange={handleChange} by="countryCode" disabled={isPending}>
       <div className="relative flex items-center gap-2 text-sm">
-        <span className="text-ui-fg-muted" id="country-select-label">
+        <span className="text-brand-muted" id="country-select-label">
           {t("shipToLabel")}
         </span>
         <ListboxButton
           aria-labelledby="country-select-label country-select-button"
           id="country-select-button"
-          className="inline-flex items-center gap-2 rounded-md border border-ui-border-base bg-white px-3 py-1.5 text-ui-fg-base outline-none hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-neutral-300 disabled:opacity-60"
+          className="inline-flex h-11 items-center gap-2 border border-brand-line-strong bg-white px-3 text-brand-ink outline-none hover:border-brand-ink focus-visible:ring-2 focus-visible:ring-brand-aqua disabled:opacity-60"
           data-testid="country-select-button"
         >
           <Flag countryCode={current.countryCode} />
-          <span>{current.label}</span>
-          <span className="text-ui-fg-muted">· {current.currencyCode}</span>
+          <span>{countryDisplayName(current.countryCode, locale as Locale, current.label)}</span>
+          <span className="text-brand-muted">· {current.currencyCode}</span>
           {isPending ? <Spinner /> : <ChevronUpDown className="text-ui-fg-muted" />}
         </ListboxButton>
         <ListboxOptions
           anchor="top start"
-          className="z-50 mb-1 max-h-72 w-64 overflow-auto rounded-lg border border-ui-border-base bg-white p-1 shadow-lg outline-none [--anchor-gap:4px]"
+          className="z-50 mb-1 max-h-72 w-64 overflow-auto border border-brand-line-strong bg-white py-1 shadow-lg outline-none [--anchor-gap:4px]"
           data-testid="country-select-options"
         >
           {options.map((option) => (
@@ -69,15 +70,15 @@ export default function CountrySelect({ options }: { options: CountryOption[] })
               value={option}
               className={({ focus, selected }) =>
                 clx(
-                  "flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm",
-                  focus && "bg-neutral-100",
+                  "flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm",
+                  focus && "bg-brand-paper",
                   selected && "font-medium"
                 )
               }
               data-testid="country-select-option"
             >
               <Flag countryCode={option.countryCode} />
-              <span className="flex-1">{option.label}</span>
+              <span className="flex-1">{countryDisplayName(option.countryCode, locale as Locale, option.label)}</span>
               <span className="text-xs text-ui-fg-muted">{option.currencyCode}</span>
             </ListboxOption>
           ))}

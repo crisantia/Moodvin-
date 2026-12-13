@@ -4,7 +4,8 @@ import { getAcceptedPaymentBadges } from "@/lib/data/payment"
 import { listRegions } from "@/lib/data/regions"
 import { buildCountryOptions } from "@/lib/regions/country-options"
 import CountrySelect from "@/modules/layout/components/country-select"
-import { Text, clx } from "@medusajs/ui"
+import { cx, focusRing, sectionTitleStyles } from "@/modules/common/components/ui/styles"
+import type { ReactNode } from "react"
 import { getTranslations } from "next-intl/server"
 
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
@@ -35,174 +36,91 @@ export default async function Footer() {
   ])
   const countryOptions = buildCountryOptions(regions ?? [])
 
+  const linkClass = cx(
+    "inline-flex min-h-11 items-center text-sm text-brand-ink-soft transition-colors hover:text-brand-aqua small:min-h-0 small:py-1",
+    focusRing
+  )
+  const service = [
+    { href: "/shipping", label: t("shipping") },
+    { href: "/returns", label: t("returns") },
+    { href: "/terms", label: t("terms") },
+    { href: "/privacy", label: t("privacy") },
+    { href: "/contact", label: t("contact") },
+    { href: "/search", label: t("search") },
+  ]
+
   return (
-    <footer className="border-t border-ui-border-base w-full">
-      <div className="content-container flex flex-col w-full">
-        <div className="flex flex-col gap-y-6 xsmall:flex-row items-start justify-between py-40">
-          <div>
-            <LocalizedClientLink
-              href="/"
-              aria-label={tNav("home")}
-              className="inline-flex rounded-md outline-none focus-visible:ring-2 focus-visible:ring-neutral-300"
-            >
-              <BrandLogo className="h-9" />
+    <footer className="w-full border-t border-brand-line bg-white text-brand-ink">
+      <div className="content-container flex w-full flex-col">
+        <div className="flex flex-col gap-10 py-12 small:flex-row small:justify-between small:gap-16 small:py-16">
+          <div className="max-w-xs">
+            <LocalizedClientLink href="/" aria-label={tNav("home")} className={cx("inline-flex", focusRing)}>
+              <BrandLogo className="h-7" />
             </LocalizedClientLink>
-            <Text className="mt-3 max-w-xs txt-compact-small text-ui-fg-subtle">
-              {t("tagline")}
-            </Text>
+            <p className="mt-4 text-sm leading-relaxed text-brand-ink-soft">{t("tagline")}</p>
           </div>
-          <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
-            {product_categories && product_categories?.length > 0 && (
-              <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus txt-ui-fg-base">
-                  {t("categories")}
-                </span>
-                <ul
-                  className="grid grid-cols-1 gap-2"
-                  data-testid="footer-categories"
-                >
-                  {product_categories?.slice(0, 6).map((c) => {
-                    if (c.parent_category_id) {
-                      return
-                    }
-
-                    const children =
-                      c.category_children?.map((child) => ({
-                        name: child.name,
-                        handle: child.handle,
-                        id: child.id,
-                      })) || null
-
-                    return (
-                      <li
-                        className="flex flex-col gap-2 text-ui-fg-subtle txt-small"
-                        key={c.id}
-                      >
-                        <LocalizedClientLink
-                          className={clx(
-                            "hover:text-ui-fg-base",
-                            children && "txt-small-plus"
-                          )}
-                          href={`/categories/${c.handle}`}
-                          data-testid="category-link"
-                        >
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 small:grid-cols-3 small:gap-x-16">
+            {product_categories && product_categories.length > 0 && (
+              <FooterColumn title={t("categories")}>
+                <ul className="flex flex-col" data-testid="footer-categories">
+                  {product_categories
+                    .filter((c) => !c.parent_category_id)
+                    .slice(0, 6)
+                    .map((c) => (
+                      <li key={c.id}>
+                        <LocalizedClientLink className={linkClass} href={`/categories/${c.handle}`} data-testid="category-link">
                           {c.name}
                         </LocalizedClientLink>
-                        {children && (
-                          <ul className="grid grid-cols-1 ml-3 gap-2">
-                            {children &&
-                              children.map((child) => (
-                                <li key={child.id}>
-                                  <LocalizedClientLink
-                                    className="hover:text-ui-fg-base"
-                                    href={`/categories/${child.handle}`}
-                                    data-testid="category-link"
-                                  >
-                                    {child.name}
-                                  </LocalizedClientLink>
-                                </li>
-                              ))}
-                          </ul>
-                        )}
                       </li>
-                    )
-                  })}
+                    ))}
                 </ul>
-              </div>
+              </FooterColumn>
             )}
             {collections && collections.length > 0 && (
-              <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus txt-ui-fg-base">
-                  {t("collections")}
-                </span>
-                <ul
-                  className={clx(
-                    "grid grid-cols-1 gap-2 text-ui-fg-subtle txt-small",
-                    {
-                      "grid-cols-2": (collections?.length || 0) > 3,
-                    }
-                  )}
-                >
-                  {collections?.slice(0, 6).map((c) => (
+              <FooterColumn title={t("collections")}>
+                <ul className="flex flex-col">
+                  {collections.slice(0, 6).map((c) => (
                     <li key={c.id}>
-                      <LocalizedClientLink
-                        className="hover:text-ui-fg-base"
-                        href={`/collections/${c.handle}`}
-                      >
+                      <LocalizedClientLink className={linkClass} href={`/collections/${c.handle}`}>
                         {c.title}
                       </LocalizedClientLink>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </FooterColumn>
             )}
-            <div className="flex flex-col gap-y-2">
-              <span className="txt-small-plus txt-ui-fg-base">
-                {t("customerService")}
-              </span>
-              <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/shipping"
-                  >
-                    {t("shipping")}
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/returns"
-                  >
-                    {t("returns")}
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/terms"
-                  >
-                    {t("terms")}
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/privacy"
-                  >
-                    {t("privacy")}
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/contact"
-                  >
-                    {t("contact")}
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/search"
-                  >
-                    {t("search")}
-                  </LocalizedClientLink>
-                </li>
+            <FooterColumn title={t("customerService")}>
+              <ul className="flex flex-col">
+                {service.map((link) => (
+                  <li key={link.href}>
+                    <LocalizedClientLink className={linkClass} href={link.href}>
+                      {link.label}
+                    </LocalizedClientLink>
+                  </li>
+                ))}
               </ul>
-            </div>
+            </FooterColumn>
           </div>
         </div>
-        <div className="flex w-full mb-16 flex-col-reverse gap-4 small:flex-row small:items-center justify-between text-ui-fg-muted">
-          <div className="flex flex-col gap-3 small:flex-row small:items-center small:gap-6">
-            <Text className="txt-compact-small">
+        <div className="flex w-full flex-col-reverse gap-5 border-t border-brand-line py-6 small:flex-row small:items-center small:justify-between">
+          <div className="flex flex-col gap-4 small:flex-row small:items-center small:gap-8">
+            <p className="text-caption text-brand-muted">
               {t("rights", { year: new Date().getFullYear(), brand: BRAND.name })}
-            </Text>
+            </p>
             <PaymentBadges badges={paymentBadges} label={tCommon("paymentBadges.accepted")} />
           </div>
           <CountrySelect options={countryOptions} />
         </div>
       </div>
     </footer>
+  )
+}
+
+function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <h2 className={sectionTitleStyles}>{title}</h2>
+      {children}
+    </div>
   )
 }

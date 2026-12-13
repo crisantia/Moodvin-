@@ -1,3 +1,5 @@
+const tokens = require("./src/lib/design-tokens.json")
+
 module.exports = {
   darkMode: "class",
   presets: [require("@medusajs/ui-preset")],
@@ -15,6 +17,10 @@ module.exports = {
       maxWidth: {
         "8xl": "100rem",
       },
+      // Token del marchio: un solo file (src/lib/design-tokens.json), usato anche da src/lib/brand.ts.
+      colors: { brand: tokens.colors },
+      letterSpacing: tokens.letterSpacing,
+      fontSize: tokens.fontSize,
       screens: {
         "2xsmall": "320px",
         xsmall: "512px",
@@ -28,6 +34,14 @@ module.exports = {
         sans: ["var(--font-geist-sans)"],
       },
       keyframes: {
+        "drawer-in-left": {
+          from: { transform: "translateX(-100%)" },
+          to: { transform: "translateX(0)" },
+        },
+        "fade-in": {
+          from: { opacity: 0 },
+          to: { opacity: 1 },
+        },
         "accordion-open": {
           from: { height: 0 },
           to: { height: "var(--radix-accordion-content-height)" },
@@ -38,6 +52,8 @@ module.exports = {
         },
       },
       animation: {
+        "drawer-in-left": "drawer-in-left 0.25s cubic-bezier(0.32, 0.72, 0, 1)",
+        "fade-in": "fade-in 0.2s ease-out",
         "accordion-open": "accordion-open 0.3s ease-out",
         "accordion-close": "accordion-close 0.3s ease-out",
       },

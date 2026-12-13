@@ -8,7 +8,8 @@ type ThumbnailProps = {
   thumbnail?: string | null
   // TODO: Fix image typings
   images?: any[] | null
-  size?: "small" | "medium" | "large" | "full" | "square"
+  /** "card": scheda prodotto minimale, 4:5 su grigio chiarissimo. */
+  size?: "small" | "medium" | "large" | "full" | "square" | "card"
   isFeatured?: boolean
   className?: string
   type?: "preview" | "full"
@@ -31,9 +32,10 @@ const Thumbnail: React.FC<ThumbnailProps> = ({
   return (
     <div
       className={clx("relative w-full overflow-hidden", className, {
-        "aspect-[11/14]": isFeatured,
-        "aspect-[9/16]": !isFeatured && size !== "square",
+        "aspect-[11/14]": isFeatured && size !== "card",
+        "aspect-[9/16]": !isFeatured && size !== "square" && size !== "card",
         "aspect-[1/1]": size === "square",
+        "aspect-[4/5] w-full bg-brand-mist": size === "card",
         "w-[180px]": size === "small",
         "w-[290px]": size === "medium",
         "w-[440px]": size === "large",
@@ -66,10 +68,16 @@ const ImageOrPlaceholder = ({
       className={clx("absolute inset-0 object-contain", {
         "p-4": type === "full",
         "p-2": type === "preview",
+        // fondi bianchi delle foto fusi col grigio della scheda
+        "p-[8%] mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.03]": size === "card",
       })}
       draggable={false}
       quality={50}
-      sizes="(max-width: 576px) 280px, (max-width: 768px) 360px, (max-width: 992px) 480px, 800px"
+      sizes={
+        size === "card"
+          ? "(max-width: 1023px) 50vw, 25vw"
+          : "(max-width: 576px) 280px, (max-width: 768px) 360px, (max-width: 992px) 480px, 800px"
+      }
       fill
     />
   ) : (

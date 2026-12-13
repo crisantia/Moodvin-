@@ -45,7 +45,7 @@ export default function OfferBadges({ badges, variant = "inline", className }: P
       aria-label={t("label")}
       className={clx(
         "flex gap-1",
-        variant === "ribbon" ? "pointer-events-none absolute left-2 top-2 z-[1] flex-col items-start" : "flex-wrap items-center",
+        variant === "ribbon" ? "pointer-events-none absolute left-0 top-2 z-[1] flex-col items-start" : "flex-wrap items-center",
         className
       )}
       data-testid="offer-badges"
@@ -56,9 +56,17 @@ export default function OfferBadges({ badges, variant = "inline", className }: P
           <li
             key={badge.kind}
             className={clx(
-              "rounded font-semibold leading-none tabular-nums",
-              badge.kind === "tier" ? "bg-green-700 text-white" : "bg-red-600 text-white",
-              variant === "ribbon" ? "px-1.5 py-1 text-[0.7rem] shadow-sm" : "px-1.5 py-0.5 text-xs"
+              "leading-none tabular-nums",
+              variant === "ribbon"
+                ? // scheda prodotto: etichetta discreta, bianca, testo piccolo spaziato
+                  clx(
+                    "bg-white px-2 py-1.5 text-[10px] font-medium uppercase tracking-nav",
+                    badge.kind === "tier" ? "text-brand-ink" : "text-brand-sale"
+                  )
+                : clx(
+                    "rounded px-1.5 py-0.5 text-xs font-semibold text-white",
+                    badge.kind === "tier" ? "bg-green-700" : "bg-red-600"
+                  )
             )}
             data-kind={badge.kind}
           >

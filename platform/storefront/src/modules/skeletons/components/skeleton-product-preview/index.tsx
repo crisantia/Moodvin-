@@ -1,9 +1,9 @@
-import { Container } from "@medusajs/ui"
-
 const SkeletonProductPreview = () => {
   return (
-    <div className="animate-pulse">
-      <Container className="aspect-[3/4] w-full bg-gray-100 bg-ui-bg-subtle" />
+    <div className="flex animate-pulse flex-col gap-2">
+      <div className="aspect-[4/5] w-full bg-brand-mist" />
+      <div className="h-3 w-3/4 bg-brand-mist" />
+      <div className="h-3 w-1/3 bg-brand-mist" />
     </div>
   )
 }

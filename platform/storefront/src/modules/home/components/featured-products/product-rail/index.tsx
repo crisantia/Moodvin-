@@ -1,10 +1,10 @@
 import { getProductsById } from "@/lib/data/products"
 import { HttpTypes } from "@medusajs/types"
-import { Text } from "@medusajs/ui"
 import { getTranslations } from "next-intl/server"
 
-import InteractiveLink from "@/modules/common/components/interactive-link"
+import SectionHeader from "@/modules/common/components/ui/section-header"
 import ProductPreview from "@/modules/products/components/product-preview"
+import { productRowStyles } from "@/modules/common/components/ui/styles"
 
 export default async function ProductRail({
   collection,
@@ -26,21 +26,19 @@ export default async function ProductRail({
   })
 
   return (
-    <div className="content-container py-12 small:py-24 bg-neutral-100">
-      <div className="flex justify-between mb-8">
-        <Text className="text-base">{collection.title}</Text>
-        <InteractiveLink href={`/collections/${collection.handle}`}>
-          {t("viewAll")}
-        </InteractiveLink>
-      </div>
-      <ul className="grid grid-cols-1 small:grid-cols-4 gap-x-3 gap-y-3 small:gap-y-36">
+    <section className="content-container py-10 small:py-14">
+      <SectionHeader
+        title={collection.title}
+        viewAll={{ href: `/collections/${collection.handle}`, label: t("viewAll") }}
+      />
+      <ul className={productRowStyles}>
         {productsWithPrices &&
           productsWithPrices.map((product) => (
             <li key={product.id}>
-              <ProductPreview product={product} region={region} isFeatured />
+              <ProductPreview product={product} region={region} />
             </li>
           ))}
       </ul>
-    </div>
+    </section>
   )
 }

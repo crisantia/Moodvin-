@@ -38,7 +38,7 @@ export default function CategoryTemplate({
   if (!currentCategory || !countryCode) notFound()
 
   return (
-    <div className="bg-neutral-100">
+    <div className="bg-white">
       {top && <div data-testid="category-cms-top">{top}</div>}
       <div
         className="flex flex-col py-6 content-container gap-4"

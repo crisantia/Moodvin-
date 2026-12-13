@@ -2,7 +2,7 @@
 
 import { useSearchClient } from "@/lib/hooks/use-search-client"
 import { PRODUCT_INDEX_NAME } from "@/lib/search-client"
-import { MagnifyingGlass } from "@medusajs/icons"
+import { SearchIcon } from "@/modules/common/icons/line-icons"
 import { Drawer } from "@medusajs/ui"
 import type { SearchClient } from "instantsearch.js"
 import Link from "next/link"
@@ -12,6 +12,7 @@ import { useEffect, useState } from "react"
 import { Configure, InstantSearch } from "react-instantsearch"
 
 import SearchPanel from "./panel"
+import { iconButtonStyles } from "@/modules/common/components/ui/styles"
 
 const HITS_PER_PAGE = 12
 
@@ -38,10 +39,10 @@ const Search = ({ currencyCode }: { currencyCode: string }) => {
         }}
         aria-label={t("open")}
         title={t("open")}
-        className="transition-fg inline-flex w-fit items-center justify-center outline-none px-3 py-1.5 rounded-full hover:bg-neutral-100"
+        className={iconButtonStyles}
         data-testid="nav-search-button"
       >
-        <MagnifyingGlass />
+        <SearchIcon />
       </Link>
 
       <Drawer.Content

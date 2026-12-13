@@ -50,5 +50,6 @@
     "percent": "-{percent} % im Warenkorb",
     "fixed": "-{amount} im Warenkorb",
     "tier": "Ab {min} Stk.: -{percent} %"
-  }
+  },
+  "addToCartLabel": "{title} in den Warenkorb legen"
 }

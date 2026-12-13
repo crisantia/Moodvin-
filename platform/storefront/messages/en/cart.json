@@ -63,5 +63,6 @@
     "checkout": "Proceed to checkout",
     "requestQuote": "Request a quote",
     "emptyCart": "Empty cart"
-  }
+  },
+  "buttonLabel": "{count, plural, =0 {Cart is empty} one {Cart: # item} other {Cart: # items}}"
 }

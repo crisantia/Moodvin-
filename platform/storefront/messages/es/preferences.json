@@ -8,5 +8,7 @@
   "save": "Guardar",
   "saving": "Actualizando…",
   "close": "Cerrar",
-  "shipToLabel": "Enviar a:"
+  "shipToLabel": "Enviar a:",
+  "triggerLabel": "País e idioma: {country}, {language}. Cambiar",
+  "change": "Cambiar"
 }

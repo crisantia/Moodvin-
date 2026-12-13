@@ -1,5 +1,6 @@
 import repeat from "@/lib/util/repeat"
 import SkeletonProductPreview from "@/modules/skeletons/components/skeleton-product-preview"
+import { productRowStyles } from "@/modules/common/components/ui/styles"
 
 const SkeletonRelatedProducts = () => {
   return (
@@ -11,7 +12,7 @@ const SkeletonRelatedProducts = () => {
           <div className="w-48 h-10 animate-pulse bg-gray-100"></div>
         </div>
       </div>
-      <ul className="grid grid-cols-2 small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8 flex-1">
+      <ul className={productRowStyles}>
         {repeat(3).map((index) => (
           <li key={index}>
             <SkeletonProductPreview />

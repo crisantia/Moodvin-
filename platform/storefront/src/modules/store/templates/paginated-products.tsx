@@ -6,6 +6,7 @@ import { SortOptions } from "@/modules/store/components/refinement-list/sort-pro
 import { B2BCustomer } from "@/types"
 import { Container } from "@medusajs/ui"
 import { getTranslations } from "next-intl/server"
+import { productGridStyles } from "@/modules/common/components/ui/styles"
 
 const PRODUCT_LIMIT = 12
 
@@ -77,19 +78,19 @@ export default async function PaginatedProducts({
   return (
     <>
       <ul
-        className="grid grid-cols-1 w-full small:grid-cols-3 medium:grid-cols-4 gap-3"
+        className={productGridStyles({ bleed: true })}
         data-testid="products-list"
       >
         {products.length > 0 ? (
           products.map((p) => {
             return (
               <li key={p.id}>
-                <ProductPreview product={p} region={region} />
+                <ProductPreview product={p} region={region} bleed />
               </li>
             )
           })
         ) : (
-          <Container className="text-center text-sm text-neutral-500">
+          <Container className="col-span-full text-center text-sm text-neutral-500">
             {t("noProducts")}
           </Container>
         )}

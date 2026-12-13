@@ -21,7 +21,7 @@ export default function CollectionTemplate({
   const sort = sortBy || "created_at"
 
   return (
-    <div className="bg-neutral-100">
+    <div className="bg-white">
       <div className="flex flex-col py-6 content-container gap-4">
         <CollectionBreadcrumb collection={collection} />
         <div className="flex flex-col small:flex-row small:items-start gap-3">

@@ -1,0 +1,58 @@
+{
+  "colors": {
+    "ink": "#12263A",
+    "ink-hover": "#1D3A56",
+    "ink-soft": "#3D4E5E",
+    "muted": "#5B6B78",
+    "aqua": "#13A3A8",
+    "aqua-light": "#5CD3CF",
+    "coral": "#FF6B4A",
+    "sale": "#C2410C",
+    "paper": "#F6F8F8",
+    "mist": "#F3F5F6",
+    "fog": "#E9EEEF",
+    "line": "#ECEFF1",
+    "line-strong": "#D5DBDF"
+  },
+  "letterSpacing": {
+    "nav": "0.08em",
+    "label": "0.12em",
+    "caps": "0.16em",
+    "eyebrow": "0.18em"
+  },
+  "fontSize": {
+    "caption": [
+      "11px",
+      {
+        "lineHeight": "1.4"
+      }
+    ],
+    "nav": [
+      "13px",
+      {
+        "lineHeight": "1.35"
+      }
+    ],
+    "title": [
+      "26px",
+      {
+        "lineHeight": "1.15",
+        "letterSpacing": "-0.01em"
+      }
+    ],
+    "display-sm": [
+      "34px",
+      {
+        "lineHeight": "1.05",
+        "letterSpacing": "-0.01em"
+      }
+    ],
+    "display": [
+      "52px",
+      {
+        "lineHeight": "1.02",
+        "letterSpacing": "-0.015em"
+      }
+    ]
+  }
+}

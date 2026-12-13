@@ -12,11 +12,11 @@ const ICONS: Record<CmsBlockOf<"uspBar">["items"][number]["icon"], ComponentType
   leaf: Sparkles,
 }
 
-/** Vantaggi (spedizione, resi…): 2 per riga sul telefono, tutti in fila su schermi grandi. */
+/** Vantaggi (spedizione, resi…): fascia chiara e discreta, 2 per riga sul telefono, tutti in fila su schermi grandi. */
 const UspBarBlock = ({ block }: { block: CmsBlockOf<"uspBar"> }) => (
-  <section className="border-y border-ui-border-base bg-white" data-testid="cms-usp-bar">
+  <section className="bg-brand-paper" data-testid="cms-usp-bar">
     <ul
-      className={clx("content-container grid grid-cols-2 gap-x-4 gap-y-3 py-4", {
+      className={clx("content-container grid grid-cols-2 gap-x-4 gap-y-3 py-5 small:justify-items-center", {
         "small:grid-cols-3": block.items.length === 3,
         "small:grid-cols-4": block.items.length === 4,
       })}
@@ -24,8 +24,8 @@ const UspBarBlock = ({ block }: { block: CmsBlockOf<"uspBar"> }) => (
       {block.items.map((item, i) => {
         const Icon = ICONS[item.icon]
         return (
-          <li key={item.id ?? i} className="flex items-center gap-2 text-sm text-ui-fg-base">
-            <Icon className="h-5 w-5 shrink-0 text-ui-fg-subtle" aria-hidden="true" />
+          <li key={item.id ?? i} className="flex items-center gap-2.5 text-nav leading-snug text-brand-ink-soft">
+            <Icon className="h-4 w-4 shrink-0 text-brand-muted" aria-hidden="true" />
             <span>{item.text}</span>
           </li>
         )

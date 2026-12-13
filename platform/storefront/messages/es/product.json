@@ -50,5 +50,6 @@
     "percent": "-{percent} % en el carrito",
     "fixed": "-{amount} en el carrito",
     "tier": "Desde {min} uds.: -{percent} %"
-  }
+  },
+  "addToCartLabel": "Añadir {title} al carrito"
 }

@@ -5,5 +5,16 @@
   "home": "Zampilo – Startseite",
   "cartNotConnected": "Dein Warenkorb ist nicht mit deinem Konto verknüpft",
   "connectCart": "Warenkorb verknüpfen",
-  "connecting": "Wird verknüpft…"
+  "connecting": "Wird verknüpft…",
+  "allProducts": "Alle Produkte",
+  "categories": "Kategorien",
+  "menu": "Menü",
+  "openMenu": "Menü öffnen",
+  "closeMenu": "Menü schließen",
+  "back": "Zurück",
+  "loginRegister": "Anmelden / Registrieren",
+  "quoteRequest": "Angebot anfordern (Unternehmen)",
+  "support": "Kundenservice",
+  "showSubcategories": "{category}: Unterkategorien anzeigen",
+  "viewAllIn": "Alles in {category} ansehen"
 }

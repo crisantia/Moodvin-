@@ -8,5 +8,7 @@
   "save": "Speichern",
   "saving": "Wird aktualisiert…",
   "close": "Schließen",
-  "shipToLabel": "Lieferung nach:"
+  "shipToLabel": "Lieferung nach:",
+  "triggerLabel": "Land und Sprache: {country}, {language}. Ändern",
+  "change": "Ändern"
 }

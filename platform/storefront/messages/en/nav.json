@@ -5,5 +5,16 @@
   "home": "Zampilo – home",
   "cartNotConnected": "Your cart isn't linked to your account",
   "connectCart": "Link cart",
-  "connecting": "Linking…"
+  "connecting": "Linking…",
+  "allProducts": "All products",
+  "categories": "Categories",
+  "menu": "Menu",
+  "openMenu": "Open menu",
+  "closeMenu": "Close menu",
+  "back": "Back",
+  "loginRegister": "Log in / Sign up",
+  "quoteRequest": "Request a quote (business)",
+  "support": "Customer service",
+  "showSubcategories": "{category}: show subcategories",
+  "viewAllIn": "View all in {category}"
 }

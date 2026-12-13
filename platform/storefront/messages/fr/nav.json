@@ -5,5 +5,16 @@
   "home": "Zampilo – accueil",
   "cartNotConnected": "Votre panier n'est pas associé à votre compte",
   "connectCart": "Associer le panier",
-  "connecting": "Association…"
+  "connecting": "Association…",
+  "allProducts": "Tous les produits",
+  "categories": "Catégories",
+  "menu": "Menu",
+  "openMenu": "Ouvrir le menu",
+  "closeMenu": "Fermer le menu",
+  "back": "Retour",
+  "loginRegister": "Se connecter / S'inscrire",
+  "quoteRequest": "Demander un devis (entreprises)",
+  "support": "Service client",
+  "showSubcategories": "{category} : afficher les sous-catégories",
+  "viewAllIn": "Tout voir dans {category}"
 }

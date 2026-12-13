@@ -2,8 +2,10 @@
 
 import { addToCartEventBus } from "@/lib/data/cart-event-bus"
 import { StoreProduct, StoreRegion } from "@medusajs/types"
-import { Button } from "@medusajs/ui"
-import ShoppingBag from "@/modules/common/icons/shopping-bag"
+import { cx, iconButtonStyles } from "@/modules/common/components/ui/styles"
+import { BagIcon } from "@/modules/common/icons/line-icons"
+import Spinner from "@/modules/common/icons/spinner"
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 
 const PreviewAddToCart = ({
@@ -13,6 +15,7 @@ const PreviewAddToCart = ({
   product: StoreProduct
   region: StoreRegion
 }) => {
+  const t = useTranslations("product")
   const [isAdding, setIsAdding] = useState(false)
 
   const handleAddToCart = async () => {
@@ -36,17 +39,20 @@ const PreviewAddToCart = ({
     setIsAdding(false)
   }
   return (
-    <Button
-      className="rounded-full p-3 border-none shadow-none"
-      aria-label={`Add ${product.title} to cart`}
+    <button
+      type="button"
+      className={cx(iconButtonStyles, "hover:bg-white disabled:opacity-60")}
+      aria-label={t("addToCartLabel", { title: product.title ?? "" })}
+      title={t("addToCartLabel", { title: product.title ?? "" })}
       onClick={(e) => {
         e.preventDefault()
         handleAddToCart()
       }}
-      isLoading={isAdding}
+      disabled={isAdding}
+      data-testid="preview-add-to-cart"
     >
-      <ShoppingBag fill="#fff" />
-    </Button>
+      {isAdding ? <Spinner /> : <BagIcon size={18} />}
+    </button>
   )
 }
 

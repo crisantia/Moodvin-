@@ -50,5 +50,6 @@
     "percent": "-{percent}% nel carrello",
     "fixed": "-{amount} nel carrello",
     "tier": "Da {min} pz: -{percent}%"
-  }
+  },
+  "addToCartLabel": "Aggiungi {title} al carrello"
 }
