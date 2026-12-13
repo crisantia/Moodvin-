@@ -229,6 +229,31 @@ medusaIntegrationTestRunner({
       })
     })
 
+    describe("visibilità al checkout (badge dell'Admin)", () => {
+      it("chiavi salvate ma nessuna regione con Stripe: non visibile e dice cosa manca", async () => {
+        expect((await post("/admin/stripe/settings", { secret_key: SK_TEST, publishable_key: PK_TEST })).status).toBe(200)
+        const data = await getSettings()
+        expect(data.status.enabled).toBe(true)
+        expect(data.checkout.visible).toBe(false)
+        expect(data.checkout.missing).toEqual([expect.stringMatching(/regione/)])
+      })
+      it("senza chiave pubblicabile: non visibile anche con la regione", async () => {
+        await api.post("/admin/regions", { name: "Europa test", currency_code: "eur", payment_providers: ["pp_stripe_stripe"] }, adminHeaders)
+        expect((await post("/admin/stripe/settings", { secret_key: SK_TEST })).status).toBe(200)
+        const data = await getSettings()
+        expect(data.checkout.visible).toBe(false)
+        expect(data.checkout.missing).toEqual([expect.stringMatching(/pubblicabile/)])
+      })
+      it("chiavi a posto e una regione con Stripe: visibile, con il nome della regione", async () => {
+        await api.post("/admin/regions", { name: "Europa test", currency_code: "eur", payment_providers: ["pp_stripe_stripe"] }, adminHeaders)
+        await api.post("/admin/regions", { name: "Solo manuale", currency_code: "usd", payment_providers: ["pp_system_default"] }, adminHeaders)
+        expect((await post("/admin/stripe/settings", { secret_key: SK_TEST, publishable_key: PK_TEST })).status).toBe(200)
+        const data = await getSettings()
+        expect(data.checkout).toEqual({ visible: true, missing: [], regions: ["Europa test"] })
+        expectNoSecrets(data)
+      })
+    })
+
     describe("concorrenza e atomicità", () => {
       it("versione vecchia: 409 e nessun insieme mescolato", async () => {
         const { version } = await getSettings()

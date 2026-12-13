@@ -414,10 +414,10 @@ const StripeSettingsPage = () => {
         <div className="flex flex-wrap items-center gap-2">
           <Heading level="h1">Stripe</Heading>
           <ModeBadge mode={data.status.mode} />
-          {data.status.enabled ? (
-            <Badge size="2xsmall" color="green">Attivo al checkout</Badge>
+          {data.checkout.visible ? (
+            <Badge size="2xsmall" color="green">Visibile al checkout</Badge>
           ) : (
-            <Badge size="2xsmall" color="grey">Non offerto ai clienti</Badge>
+            <Badge size="2xsmall" color="grey">Non visibile al checkout</Badge>
           )}
         </div>
         <Text size="small" className="text-ui-fg-subtle">
@@ -432,6 +432,21 @@ const StripeSettingsPage = () => {
           <strong>Modalità LIVE.</strong> I clienti pagano davvero e gli incassi arrivano sull'account Stripe della chiave
           segreta. Cambiare le chiavi sposta gli incassi su un altro account.
         </Alert>
+      )}
+      {!data.checkout.visible && (
+        <Alert variant="warning" className="text-pretty">
+          <strong>I clienti non vedono Stripe al checkout.</strong> Manca:
+          <ul className="mt-1 list-disc pl-4">
+            {data.checkout.missing.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </Alert>
+      )}
+      {data.checkout.visible && (
+        <Text size="small" className="text-ui-fg-subtle px-1">
+          Attivo nelle regioni: {data.checkout.regions.join(", ")}
+        </Text>
       )}
       {data.status.issues.length > 0 && (
         <Alert variant="warning" className="text-pretty">

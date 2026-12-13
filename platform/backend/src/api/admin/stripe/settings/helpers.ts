@@ -1,9 +1,12 @@
 import type { MedusaRequest } from "@medusajs/framework/http"
 import type { IUserModuleService, MedusaContainer } from "@medusajs/framework/types"
-import { Modules } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { APP_CONFIG_MODULE, type AppConfigModuleService } from "../../../../modules/app-config"
 import {
   presentStripeSettings,
+  STRIPE_CARD_PROVIDER_ID,
+  type StripeCheckoutVisibility,
+  stripeCheckoutVisibility,
   STRIPE_SETTINGS_PREFIX,
   STRIPE_WEBHOOK_EVENTS,
   type StripeReadiness,
@@ -27,6 +30,8 @@ export type StripeSettingsHistoryEntry = {
 export type AdminStripeSettingsResponse = {
   settings: StripeSettingsView
   status: StripeReadiness
+  /** Cosa vede il cliente al checkout: chiavi + regioni con Stripe. */
+  checkout: StripeCheckoutVisibility
   /** Da rimandare con il salvataggio (409 se nel frattempo qualcuno ha salvato). */
   version: string
   /** false = SETTINGS_ENCRYPTION_KEY mancante: chiave segreta e segreto webhook non si salvano dall'Admin. */
@@ -68,6 +73,15 @@ const loadHistory = async (scope: MedusaContainer, appConfig: AppConfigModuleSer
   }))
 }
 
+/** Nomi delle regioni con Stripe (pp_stripe_stripe) tra i fornitori di pagamento. */
+export const loadRegionsWithStripe = async (scope: MedusaContainer): Promise<string[]> => {
+  const query = scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({ entity: "region", fields: ["name", "payment_providers.id"] })
+  return (data as { name: string; payment_providers?: ({ id: string } | null)[] | null }[])
+    .filter((r) => r.payment_providers?.some((p) => p?.id === STRIPE_CARD_PROVIDER_ID))
+    .map((r) => r.name)
+}
+
 /** Impostazioni lette ora dal database: segreti solo mascherati. */
 export const loadStripeSettingsResponse = async (req: MedusaRequest): Promise<AdminStripeSettingsResponse> => {
   const appConfig = req.scope.resolve<AppConfigModuleService>(APP_CONFIG_MODULE)
@@ -75,6 +89,7 @@ export const loadStripeSettingsResponse = async (req: MedusaRequest): Promise<Ad
   return {
     settings: presentStripeSettings(state, state.audit),
     status: stripeReadiness(state.values),
+    checkout: stripeCheckoutVisibility(state.values, await loadRegionsWithStripe(req.scope)),
     version: stripeSettingsVersion(state.audit),
     encryption_available: appConfig.canEncrypt(),
     propagation_seconds: Math.round(STRIPE_SETTINGS_TTL_MS / 1000),

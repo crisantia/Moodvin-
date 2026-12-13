@@ -12,6 +12,7 @@ import {
   stripeKeyMode,
   stripeProviderOptionsFromEnv,
   stripeReadiness,
+  stripeCheckoutVisibility,
   stripeSettingsChanges,
   stripeSettingsFromEnv,
   StripeSettingsUpdateSchema,
@@ -321,5 +322,33 @@ describe("stripeWebhookUrl", () => {
   it("URL del backend + percorso del provider (pp_stripe_stripe)", () => {
     expect(stripeWebhookUrl("https://api.example.com/")).toBe("https://api.example.com/hooks/payment/stripe_stripe")
     expect(stripeWebhookUrl("http://localhost:9000")).toBe("http://localhost:9000/hooks/payment/stripe_stripe")
+  })
+})
+
+describe("stripeCheckoutVisibility (badge dell'Admin = ciò che vede il cliente)", () => {
+  const ready = values({ secret_key: SK_TEST, publishable_key: PK_TEST, webhook_secret: WHSEC })
+  it("chiavi a posto e una regione con Stripe: visibile", () => {
+    expect(stripeCheckoutVisibility(ready, ["Europe"])).toEqual({ visible: true, missing: [], regions: ["Europe"] })
+  })
+  it("solo chiave segreta (il caso reale): non visibile, manca la pubblicabile e la regione", () => {
+    const v = stripeCheckoutVisibility(values({ secret_key: SK_TEST }), [])
+    expect(v.visible).toBe(false)
+    expect(v.missing).toHaveLength(2)
+    expect(v.missing[0]).toMatch(/pubblicabile/)
+    expect(v.missing[1]).toMatch(/regione/)
+  })
+  it("chiavi a posto ma nessuna regione: non visibile e dice dove attivarlo", () => {
+    const v = stripeCheckoutVisibility(ready, [])
+    expect(v.visible).toBe(false)
+    expect(v.missing).toEqual([expect.stringMatching(/Regioni/)])
+  })
+  it("senza chiave segreta: non visibile anche con la regione", () => {
+    const v = stripeCheckoutVisibility(values({ publishable_key: PK_TEST }), ["Europe"])
+    expect(v.visible).toBe(false)
+    expect(v.missing[0]).toMatch(/Chiave segreta/)
+  })
+  it("modalità diverse (live + test): non visibile", () => {
+    const v = stripeCheckoutVisibility(values({ secret_key: SK_LIVE, publishable_key: PK_TEST }), ["Europe"])
+    expect(v.visible).toBe(false)
   })
 })

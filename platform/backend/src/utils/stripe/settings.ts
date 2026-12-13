@@ -318,6 +318,39 @@ export const stripeReadiness = (values: StripeSettings): StripeReadiness => {
   }
 }
 
+/** Provider Stripe (carta + metodi automatici) da attivare sulle regioni. */
+export const STRIPE_CARD_PROVIDER_ID = "pp_stripe_stripe"
+
+export type StripeCheckoutVisibility = {
+  /** I clienti vedono Stripe al checkout: chiavi a posto e almeno una regione con Stripe. */
+  visible: boolean
+  /** Cosa manca, in ordine, con dove si sistema. Vuoto se visibile. */
+  missing: string[]
+  /** Regioni con Stripe attivo. */
+  regions: string[]
+}
+
+/**
+ * Stripe compare al checkout solo con: chiave segreta valida (readiness), chiave
+ * pubblicabile (serve al browser per il modulo carta) e Stripe attivo su almeno
+ * una regione. Lo stesso criterio dello storefront (isStripeAvailable + provider
+ * della regione), così il badge dell'Admin non promette ciò che il cliente non vede.
+ */
+export const stripeCheckoutVisibility = (
+  values: StripeSettings,
+  regionsWithStripe: readonly string[]
+): StripeCheckoutVisibility => {
+  const missing: string[] = []
+  if (!stripeReadiness(values).enabled) missing.push("Chiave segreta mancante o non valida")
+  if (!PUBLISHABLE_KEY_RE.test(values.publishable_key)) {
+    missing.push("Chiave pubblicabile mancante: senza, il modulo della carta non può comparire")
+  }
+  if (regionsWithStripe.length === 0) {
+    missing.push("Stripe non è attivo su nessuna regione: Impostazioni → Regioni → Modifica → Fornitori di pagamento")
+  }
+  return { visible: missing.length === 0, missing, regions: [...regionsWithStripe] }
+}
+
 /** Configurazione pubblica per lo storefront (GET /store/payment-config): mai segreti. */
 export type PublicPaymentConfig = {
   stripe: { enabled: boolean; publishable_key: string | null; mode: StripeMode | null }
